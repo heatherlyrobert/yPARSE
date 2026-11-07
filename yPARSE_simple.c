@@ -117,7 +117,7 @@ yPARSE_uconfig          (char a_ifile [LEN_PATH], char a_ofile [LEN_PATH])
 }
 
 /* this is a simplified call to yPARSE_handler_max used internnally for one-time verbs */
-char yparse_uhandler    (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE]) { return yPARSE_handler_max (a_verb, a_specs, '-', -1, NULL, NULL, 0.0, NULL, NULL, NULL); }
+char yparse_uhandler    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]) { return yPARSE_handler_max (a_verb, a_speclist, '-', -1, NULL, NULL, 0.0, NULL, NULL, NULL); }
 
 
 
@@ -133,7 +133,7 @@ yPARSE_uread            (int *r_nread, char r_verb [LEN_LABEL], char r_recd [LEN
 }
 
 char
-yPARSE_uscanf           (char a_verb [LEN_LABEL], char *a_specs, ...)
+yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -142,7 +142,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char *a_specs, ...)
    va_list     x_vlist;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   rc = yPARSE_handler (a_verb, a_specs, NULL);
+   rc = yPARSE_handler (a_verb, a_speclist, NULL);
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -164,7 +164,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char *a_specs, ...)
       return rce;
    }
    /*---(create variadic)----------------*/
-   va_start (x_vlist, a_specs);
+   va_start (x_vlist, a_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
    rc = yparse_in_variadic (x_vlist, n);
@@ -189,7 +189,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char *a_specs, ...)
 static void      o___OUT_____________________o (void) {;}
 
 char
-yPARSE_uprintf          (char a_verb [LEN_LABEL], char *a_specs, ...)
+yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -199,7 +199,7 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char *a_specs, ...)
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(handler)------------------------*/
-   rc = yPARSE_handler (a_verb, a_specs, NULL);
+   rc = yPARSE_handler (a_verb, a_speclist, NULL);
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -220,7 +220,7 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char *a_specs, ...)
       return rce;
    }
    /*---(create variadic)----------------*/
-   va_start (x_vlist, a_specs);
+   va_start (x_vlist, a_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
    rc = yparse_out_variadic (x_vlist, n);
@@ -252,15 +252,15 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char *a_specs, ...)
 static void      o___PLANNED_________________o (void) {;}
 
 char
-yPARSE_handler          (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], void *a_reader)
+yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader)
 {
-   return yPARSE_handler_max (a_verb, a_specs, '-', -1, a_reader, NULL, 0.0, NULL, NULL, NULL);
+   return yPARSE_handler_max (a_verb, a_speclist, '-', -1, a_reader, NULL, 0.0, NULL, NULL, NULL);
 }
 
 char
-yPARSE_handler_plus    (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
+yPARSE_handler_plus    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
 {
-   return yPARSE_handler_max (a_verb, a_specs, '-', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
+   return yPARSE_handler_max (a_verb, a_speclist, '-', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
 }
 
 char

@@ -234,7 +234,7 @@ yPARSE_section          (char *a_title)
 }
 
 char
-yparse_fancy__columns    (uchar *a_specs, uchar *a_labels)
+yparse_fancy__columns    (char a_speclist [LEN_TITLE], char a_labels [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        x_labels    [LEN_RECD]  = "";
@@ -259,12 +259,12 @@ yparse_fancy__columns    (uchar *a_specs, uchar *a_labels)
    /*---(default)------------------------*/
    ystrlcpy (s_div, "#---verb---- § ", LEN_RECD);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_specs"   , a_specs);
-   if (a_specs == NULL) {
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   if (a_speclist == NULL) {
       DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
       return 0;
    }
-   DEBUG_YPARSE   yLOG_info    ("a_specs"   , a_specs);
+   DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
    /*---(prepare)------------------------*/
    if (a_labels != NULL)  ystrlcpy (x_labels, a_labels, LEN_RECD);
    l = strlen (x_labels);
@@ -276,7 +276,7 @@ yparse_fancy__columns    (uchar *a_specs, uchar *a_labels)
    for (i = 0; i < MAX_COLS; ++i) {
       DEBUG_YPARSE   yLOG_value   ("loop"      , i);
       /*---(filter)----------------------*/
-      x_spec = a_specs [i];
+      x_spec = a_speclist [i];
       DEBUG_YPARSE   yLOG_char    ("x_spec"    , x_spec);
       if (x_spec == '-')  break;
       if (x_spec ==  0 )  break;
@@ -327,11 +327,11 @@ yparse_fancy__columns    (uchar *a_specs, uchar *a_labels)
 }
 
 char
-yPARSE_columns          (int c, char *a_specs, char *a_labels)
+yPARSE_columns          (int c, char a_speclist [LEN_TITLE], char a_labels [LEN_RECD])
 {
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    if (c % 5 == 0) {
-      yparse_fancy__columns (a_specs, a_labels);
+      yparse_fancy__columns (a_speclist, a_labels);
       yparse_fancy__write (s_div);
    }
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
@@ -364,7 +364,7 @@ yPARSE_spacer           (char a_lines)
 }
 
 char
-yparse_fancy__begin     (uchar *a_verb, uchar *a_specs, uchar *a_labels, uchar *a_desc)
+yparse_fancy__begin     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -389,7 +389,7 @@ yparse_fancy__begin     (uchar *a_verb, uchar *a_specs, uchar *a_labels, uchar *
    DEBUG_YPARSE   yLOG_info    ("t"         , t);
    yPARSE_section (t);
    /*---(create divider)-----------------*/
-   yparse_fancy__columns (a_specs, a_labels);
+   yparse_fancy__columns (a_speclist, a_labels);
    /*> yparse_fancy_break    (0);                                                     <*/
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);

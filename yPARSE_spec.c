@@ -58,29 +58,38 @@ struct cTYPES {
    char        t_mask      [LEN_TITLE];     /* masking for output when wrong  */
    /*---(done)--------------*/
 };
+
+/*
+ *  é  binary
+ *  ö  octal
+ *  õ  hexidecimal
+ *
+ *
+ */
+
 static const tTYPES  S_specs [MAX_TYPES] = {
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
    { '-' , "nothing"     , '-' , "spacer"          , '-' , '-' ,     1 , ""                , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
    { 'c' , "char"        , 'n' , "single char"     , 'c' , 'c' ,     1 , "%c"              , 'u' ,               31   ,              255   ,                0.0 ,                0.0 , "¬"                        },
-   { 's' , "short"       , 'n' , "short integer"   , 'i' , 's' ,     3 , "%3d"             , 'i' ,              -99   ,               99   ,                0.0 ,                0.0 , "¬¬¬"                      },
-   { 'i' , "integer"     , 'n' , "normal integer"  , 'i' , 'i' ,     6 , "%6d"             , 'i' ,           -99999   ,            99999   ,                0.0 ,                0.0 , "¬¬¬¬¬¬"                   },
-   { 'l' , "long"        , 'n' , "long integer"    , 'l' , 'L' ,    10 , "%10ld"           , 'L' ,       -999999999LL ,        999999999LL ,                0.0 ,                0.0 , "¬¬¬¬¬¬¬¬¬¬"               },
-   { 'h' , "huge"        , 'n' , "llong integer"   , 'L' , 'L' ,    16 , "%16ld"           , 'L' , -999999999999998LL ,  999999999999998LL ,                0.0 ,                0.0 , "¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬"         },
+   { 's' , "short"       , 'n' , "short integer"   , 'i' , 's' ,     4 , "%4d"             , 'i' ,             -999   ,              999   ,                0.0 ,                0.0 , "˜¬¬¬"                     },
+   { 'i' , "integer"     , 'n' , "normal integer"  , 'i' , 'i' ,     8 , "%6d"             , 'i' ,          -999999   ,           999999   ,                0.0 ,                0.0 , "˜¬¬¬´¬¬¬"                 },
+   { 'l' , "long"        , 'n' , "long integer"    , 'l' , 'L' ,    12 , "%10ld"           , 'L' ,       -999999999LL ,        999999999LL ,                0.0 ,                0.0 , "˜¬¬¬´¬¬¬´¬¬¬"             },
+   { 'h' , "huge"        , 'n' , "llong integer"   , 'L' , 'L' ,    20 , "%16ld"           , 'L' , -999999999999999LL ,  999999999999998LL ,                0.0 ,                0.0 , "˜¬¬¬´¬¬¬´¬¬¬´¬¬¬´¬¬¬"     },
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { ',' , "comma"       , 'n' , "comma"           , 'i' , 'i' ,    10 , ""                , 'i' ,         -9999999LL ,          9999999LL ,                0.0 ,                0.0 , "¬¬´¬¬¬´¬¬¬"               },
-   { ';' , "hcomma"      , 'n' , "long comma"      , 'L' , 'L' ,    19 , ""                , 'L' ,  -99999999999998LL ,   99999999999998LL ,                0.0 ,                0.0 , "¬¬¬´¬¬¬´¬¬¬´¬¬¬´¬¬¬"      },
+   { ',' , "comma"       , 'n' , "comma"           , 'i' , 'i' ,    10 , ""                , 'i' ,         -9999999LL ,          9999999LL ,                0.0 ,                0.0 , "˜¬´¬¬¬´¬¬¬"               },
+   { ';' , "hcomma"      , 'n' , "long comma"      , 'L' , 'L' ,    19 , ""                , 'L' ,  -99999999999998LL ,   99999999999998LL ,                0.0 ,                0.0 , "˜¬¬´¬¬¬´¬¬¬´¬¬¬´¬¬¬"      },
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'u' , "micro"       , 'f' , "micro float"     , 'f' , 'f' ,     6 , "%6.3f"           , 'f' ,                0   ,                0   ,             -9.999 ,              9.999 , "¬¬á¬¬¬"                   },
-   { 'n' , "nano"        , 'f' , "nano float"      , 'f' , 'f' ,     9 , "%9.6f"           , 'f' ,                0   ,                0   ,          -9.999999 ,           9.999999 , "¬¬á¬¬¬¬¬¬"                },
-   { 'k' , "ykine"       , 'f' , "short float"     , 'f' , 'f' ,     6 , "%6.1f"           , 'f' ,                0   ,                0   ,             -999.9 ,              999.9 , "¬¬¬¬á¬"                   },
-   { 'f' , "float"       , 'f' , "normal float"    , 'f' , 'f' ,     8 , "%8.2f"           , 'f' ,                0   ,                0   ,           -9999.99 ,            9999.99 , "¬¬¬¬¬á¬¬"                 },
-   { 'd' , "double"      , 'f' , "double float"    , 'D' , 'D' ,    10 , "%11.3lf"         , 'f' ,                0   ,                0   ,        -999999.999 ,         999999.999 , "¬¬¬¬¬¬¬á¬¬¬"              },
-   { 't' , "technical"   , 'f' , "technical"       , 'D' , 'D' ,    21 , ""                , 'D' ,                0   ,                0   ,  -999999999.999999 ,   999999999.999999 , "¬¬¬´¬¬¬´¬¬¬á¬¬¬´¬¬¬²¬"    },
+   { 'u' , "micro"       , 'f' , "micro float"     , 'f' , 'f' ,     6 , "%6.3f"           , 'f' ,                0   ,                0   ,             -9.999 ,              9.999 , "˜¬´¬¬¬"                   },
+   { 'n' , "nano"        , 'f' , "nano float"      , 'f' , 'f' ,    10 , "%9.6f"           , 'f' ,                0   ,                0   ,          -9.999999 ,           9.999999 , "˜¬´¬¬¬á¬¬¬"               },
+   { 'k' , "ykine"       , 'f' , "short float"     , 'f' , 'f' ,     6 , "%6.1f"           , 'f' ,                0   ,                0   ,             -999.9 ,              999.9 , "˜¬¬¬´¬"                   },
+   { 'f' , "float"       , 'f' , "normal float"    , 'f' , 'f' ,     9 , "%8.2f"           , 'f' ,                0   ,                0   ,           -9999.99 ,            9999.99 , "˜¬á¬¬¬´¬¬"                },
+   { 'd' , "double"      , 'f' , "double float"    , 'D' , 'D' ,    12 , "%11.3lf"         , 'f' ,                0   ,                0   ,        -999999.999 ,         999999.999 , "˜¬¬¬á¬¬¬´¬¬¬"             },
+   { 't' , "technical"   , 'f' , "technical"       , 'D' , 'D' ,    21 , ""                , 'D' ,                0   ,                0   ,  -999999999.999999 ,   999999999.999999 , "¬¬¬á¬¬¬á¬¬¬´¬¬¬á¬¬¬²˜"    },
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'e' , "sml-exp"     , 'f' , "small exponent"  , 'f' , 'D' ,    10 , "%2.3e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "¬¬á¬¬¬e¬¬"                },
-   { 'm' , "med-exp"     , 'f' , "normal exponent" , 'f' , 'D' ,    14 , "%2.7e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "¬¬á¬¬¬¬¬¬¬e¬¬"            },
-   { 'b' , "big-exp"     , 'f' , "large exponent"  , 'D' , 'D' ,    19 , "%2.12e"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "¬¬á¬¬¬¬¬¬¬¬¬¬¬¬e¬¬"       },
+   { 'e' , "sml-exp"     , 'f' , "small exponent"  , 'D' , 'D' ,    10 , "%2.3e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬Ë˜¬¬"               },
+   { 'm' , "med-exp"     , 'f' , "normal exponent" , 'D' , 'D' ,    14 , "%2.6e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬Ë˜¬¬"           },
+   { 'b' , "big-exp"     , 'f' , "large exponent"  , 'D' , 'D' ,    22 , "%2.12e"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬á¬¬¬á¬¬¬Ë˜¬¬"   },
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
    { 'C' , "one-char"    , 's' , "1 char string"   , 's' , 's' ,     1 , "%-1.1s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
    { 'S' , "short"       , 's' , "short string"    , 's' , 's' ,     5 , "%-5.5s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
@@ -502,11 +511,19 @@ yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_RECD])
          return RC_ACK;
       }
    }
+   /*---(handle char first)--------------*/
+   if (strchr ("cs", a_spec) != NULL) {
+      DEBUG_YPARSE yLOG_note    ("handle non-comma char and short formats");
+      DEBUG_YPARSE yLOG_info    ("x_format"  , x_format);
+      switch (x_save) {
+      case  'c' : sprintf (r_out, x_format, (uchar) a_val);        break;
+      case  's' : sprintf (r_out, x_format, (short) a_val);        break;
+      }
+   }
    /*---(comma formats)------------------*/
-   DEBUG_YPARSE yLOG_info    ("x_format"  , x_format);
-   if (strchr (",;", a_spec) != NULL) {
+   else {
       DEBUG_YPARSE yLOG_note    ("handling comma formats");
-      rc = ystrl4comma (a_val, t, 0, 'c', '-', LEN_LABEL);
+      rc = ystrl4comma (a_val, t, 0, 'c', '-', LEN_TITLE);
       DEBUG_YPARSE   yLOG_value   ("comma"     , rc);
       if (rc < 0)  {
          ystrlcpy (r_out, x_mask, LEN_RECD);
@@ -518,13 +535,13 @@ yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_RECD])
       return RC_POSITIVE;
    }
    /*---(normal formats)-----------------*/
-   --rce;  switch (x_save) {
-   case  'c' : sprintf (r_out, x_format, (uchar) a_val);        break;
-   case  's' : sprintf (r_out, x_format, (short) a_val);        break;
-   case  'i' : sprintf (r_out, x_format, (int)   a_val);        break;
-   case  'l' : sprintf (r_out, x_format, (long)  a_val);        break;
-   case  'L' : sprintf (r_out, x_format, (llong) a_val);        break;
-   }
+   /*> --rce;  switch (x_save) {                                                      <* 
+    *> case  'c' : sprintf (r_out, x_format, (uchar) a_val);        break;            <* 
+    *> case  's' : sprintf (r_out, x_format, (short) a_val);        break;            <* 
+    *> case  'i' : sprintf (r_out, x_format, (int)   a_val);        break;            <* 
+    *> case  'l' : sprintf (r_out, x_format, (long)  a_val);        break;            <* 
+    *> case  'L' : sprintf (r_out, x_format, (llong) a_val);        break;            <* 
+    *> }                                                                              <*/
    /*---(debug)--------------------------*/
    DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
    /*---(complete)-----------------------*/
@@ -553,6 +570,7 @@ yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_RECD])
    /*---(default)-----------------------*/
    if (r_out   != NULL)  strcpy (r_out, "");
    /*---(defense)-----------------------*/
+   DEBUG_YPARSE yLOG_double  ("a_val"     , a_val);
    DEBUG_YPARSE yLOG_point   ("r_out"     , r_out);
    --rce;  if (r_out  == NULL) {
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
@@ -598,21 +616,18 @@ yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_RECD])
    }
    /*---(normal formats)-----------------*/
    --rce;  switch (a_spec) {
-   case  'u' : case  'n' : case  'k' : case  'f' :
+   case  'u' : case  'k' :
+      DEBUG_YPARSE   yLOG_note    ("small, non-comma float type");
       sprintf (r_out, x_format, (float) a_val);
       break;
-   case  'd' :
-      sprintf (r_out, x_format, (double) a_val);
-      break;
-   case  'e' : case  'm' : case  'b' :
-      sprintf (t, x_format, (double) a_val);
-      DEBUG_YPARSE   yLOG_info    ("t"         , t);
-      DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
-      sprintf (r_out, "%*.*s", x_size, x_size, t);
-      break;
-   case  't' :
-      DEBUG_YPARSE   yLOG_note    ("technical type");
-      rc = ystrl4comma (a_val, t, 6, '#', '-', LEN_TITLE);
+   case  'n' : case  'f' : case  'd' : case  't' :
+      DEBUG_YPARSE   yLOG_note    ("comma-float/technical type");
+      switch (a_spec) {
+      case 'n' : rc = ystrl4comma (a_val, t, 6, 'F', '-', LEN_TITLE);  break;
+      case 'f' : rc = ystrl4comma (a_val, t, 2, 'F', '-', LEN_TITLE);  break;
+      case 'd' : rc = ystrl4comma (a_val, t, 3, 'F', '-', LEN_TITLE);  break;
+      case 't' : rc = ystrl4comma (a_val, t, 6, '#', '-', LEN_TITLE);  break;
+      }
       DEBUG_YPARSE   yLOG_value   ("comma"     , rc);
       if (rc < 0)  {
          ystrlcpy (r_out, x_mask, LEN_RECD);
@@ -622,6 +637,18 @@ yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_RECD])
       DEBUG_YPARSE   yLOG_info    ("t"         , t);
       DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
       sprintf (r_out, "%*.*s", x_size, x_size, t);
+      break;
+   case  'e' : case  'm' : case  'b' :
+      DEBUG_YPARSE   yLOG_note    ("exponent type");
+      switch (a_spec) {
+      case 'e' : rc = ystrl4sci   (a_val, t,  3, 'E', LEN_TITLE);  break;
+      case 'm' : rc = ystrl4sci   (a_val, t,  6, 'E', LEN_TITLE);  break;
+      case 'b' : rc = ystrl4sci   (a_val, t, 12, 'E', LEN_TITLE);  break;
+      }
+      DEBUG_YPARSE   yLOG_info    ("t"         , t);
+      DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
+      sprintf (r_out, "%*.*s", x_size, x_size, t);
+      if (r_out [0] == '+')  r_out [0] = ' ';
       break;
    }
    /*---(debug)--------------------------*/
@@ -648,6 +675,12 @@ yparse_spec__out_string (char a_spec, char a_string [LEN_RECD], char r_out [LEN_
    /*---(default)-----------------------*/
    if (r_out   != NULL)  strcpy (r_out, "");
    /*---(defense)-----------------------*/
+   DEBUG_YPARSE yLOG_point   ("a_string"  , a_string);
+   --rce;  if (a_string  == NULL) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE yLOG_info    ("a_string"  , a_string);
    DEBUG_YPARSE yLOG_point   ("r_out"     , r_out);
    --rce;  if (r_out  == NULL) {
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
@@ -749,7 +782,7 @@ yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_
       case 'i' : x_llong   = va_arg (a_vlist, int);    break;
       case 'l' : x_llong   = va_arg (a_vlist, long);   break;
       case 'L' : x_llong   = va_arg (a_vlist, llong);  break;
-      case 'f' : x_double  = va_arg (a_vlist, float);  break;
+      case 'f' : x_double  = va_arg (a_vlist, double); break;
       case 'D' : x_double  = va_arg (a_vlist, double); break;
       case 's' : x_string  = va_arg (a_vlist, char*);  break;
       default  :
@@ -796,3 +829,6 @@ yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return c;
 }
+
+
+

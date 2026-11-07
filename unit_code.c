@@ -368,8 +368,19 @@ static struct {
    char       *d_string    [LEN_RECD];
    /*---(done)--------------*/
 } s_mocks [MAX_MOCK];
+/*> } s_mocks [MAX_MOCK] = {                                                                                                                                                                                                                                                                       <* 
+ *>    /+--name-------- +/                                                                                                                                                                                                                                                                         <* 
+ *>    { 'i' , "i"           , "num"         , "num § 15 § "                                                                                     , "num          §     15 § "                                                                                                                 },   <* 
+ *>    { 't' , "c"           , "tiny"        , "tiny § y § "                                                                                     , "tiny         § y § "                                                                                                                      },   <* 
+ *>    { 's' , "TL"          , "small"       , "small        § twelve     § eight hundred two    § "                                             , "small        § twelve     § eight hundred two    § "                                                                                      },   <* 
+ *>    { 'm' , "TidcO"       , "medium"      , "medium § label § 32 § 3.14159265359 § a § arstieanrstieanrstie §"                                , "medium       § label      §     32 §  3.1415927 § arstieanrstieanrstie § "                                                                },   <* 
+ *>    { 'l' , "LTfdcileTO"  , "large"       , "large § one § 25.6 § 3.14159265359 § a § 99 § 86 § 2.689e+11 § address § arstieanrstieanrstie §" , "large        § one                  §     25.6 §  3.1415927 § a §     99 §         86 §  2.689e+11 § address    § arstieanrstieanrstie §" },   <* 
+ *>    { 'P' , "TO"          , "#]"          , "#] § program § gyges § "                                                                         , "#]           § program    § gyges § "                                                                                                     },   <* 
+ *>    { 'O' , "TO"          , "#]"          , "#] § oneline § gyges-hekatonkheires²(hundred-handed)²wicked²technical²spreadsheet § "            , "#]           § oneline    § gyges-hekatonkheires²(hundred-handed)²wicked²technical²spreadsheet § "                                        },   <* 
+ *>    { 'V' , "TSO"         , "#]"          , "#] § version § 5.6i§ dictionary²view²back²after²the²massive²re-write²for²new²structures § "      , "#]           § version    § 5.6i  § dictionary²view²back²after²the²massive²re-write²for²new²structures § "                                },   <* 
+ *>    {  0  , ""            , ""            , ""                                                                                                , ""                                                                                                                                         },   <* 
+ *> };                                                                                                                                                                                                                                                                                             <*/
 static char   s_nmock   = 0;
-
 
 char
 yparse_mock_clear       (void)

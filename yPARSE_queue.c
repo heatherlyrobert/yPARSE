@@ -674,11 +674,14 @@ yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tNODE **r_node
       if (x_node->n_prev != NULL) {
          if (x_node->n_prev->n_item != NULL) snprintf (x_prev, 31, "%s······························", x_node->n_prev->n_item);
          else                                strcpy   (x_prev, "(null)························");
+         ystrldchg (x_prev, ' ', '²', LEN_TITLE);
       }
       if (x_node->n_item != NULL) snprintf (x_curr, 31, "%s······························", x_node->n_item);
+      ystrldchg (x_curr, ' ', '²', LEN_TITLE);
       if (x_node->n_next != NULL) {
          if (x_node->n_next->n_item != NULL) snprintf (x_next, 31, "%s······························", x_node->n_next->n_item);
          else                                strcpy   (x_next, "(null)························");
+         ystrldchg (x_next, ' ', '²', LEN_TITLE);
       }
       sprintf (d_entry, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->n_ref, x_curr, x_prev, x_next);
    }

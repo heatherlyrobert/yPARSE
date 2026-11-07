@@ -454,7 +454,7 @@ char yparse_verb_mask        (int n) { return G_verbs [n].v_mask; }
 static void      o___HANDLER_________________o (void) {;};
 
 char
-yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC])
+yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -478,12 +478,12 @@ yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], char
       return rce;
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   DEBUG_YPARSE   yLOG_point   ("a_specs"   , a_specs);
-   --rce;  if (a_specs == NULL) {
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   --rce;  if (a_speclist == NULL) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE   yLOG_info    ("a_specs"   , a_specs);
+   DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
    /*---(note)---------------------------*/
    if (a_desc != NULL) {
       DEBUG_YPARSE   yLOG_info    ("a_desc"    , a_desc);
@@ -503,9 +503,9 @@ yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], char
    if (n < 0)  n = G_nverb;
    DEBUG_YPARSE   yLOG_value   ("n"         , n);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_specs"   , a_specs);
-   if (a_specs != NULL && strlen (a_specs) >  0) {
-      ystrlcpy (x_specs, a_specs, LEN_TITLE);
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   if (a_speclist != NULL && strlen (a_speclist) >  0) {
+      ystrlcpy (x_specs, a_speclist, LEN_TITLE);
    }
    ystrltrim (x_specs, ySTR_BOTH, LEN_TITLE);
    /*> ystrlddel (x_specs, '-', LEN_TITLE);                                           <*/

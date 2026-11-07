@@ -105,9 +105,9 @@ char        yPARSE_reconfig         (char a_auto, void *a_verber, char a_reusing
 char        yPARSE_uconfig          (char a_ifile [LEN_PATH], char a_ofile [LEN_PATH]);
 /*········´ ´···········incomming·´ ´·········································*/
 char        yPARSE_uread            (int *r_nread, char r_verb [LEN_LABEL], char r_recd [LEN_RECD]);
-char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char *a_specs, ...);
+char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´············outgoing·´ ´·········································*/
-char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char *a_specs, ...);
+char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´··············finish·´ ´·········································*/
 char        yPARSE_uwrap            (void);
 /*········´ ´················DONE·´ ´·········································*/
@@ -164,7 +164,7 @@ char        yPARSE_in_close         (void);
 char        yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH]);
 char        yPARSE_out_close        (char a_fancy);
 char        yPARSE_section          (char *a_title);
-char        yPARSE_columns          (int c, char *a_specs, char *a_labels);
+char        yPARSE_columns          (int c, char a_speclist [LEN_TITLE], char a_labels [LEN_RECD]);
 char        yPARSE_footer           (int c);
 
 
@@ -221,9 +221,9 @@ char        yPARSE_sect_end         (int c);
 
 
 char*       yPARSE_verb             (int a_num);
-char        yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
-char        yPARSE_handler_plus     (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD]);
-char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_specs [LEN_TITLE], void *a_reader);
+char        yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
+char        yPARSE_handler_plus     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD]);
+char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader);
 
 char        yPARSE_outclear         (void);
 char*       yPARSE_outrecd          (void);
