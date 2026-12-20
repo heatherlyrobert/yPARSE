@@ -2,6 +2,7 @@
 /*········´ ´·············headers·´ ´·········································*/
 #include    "yPARSE.h"
 #include    "yPARSE_priv.h"
+/*········´ ´·····················´ ´·········································*/
 
 
 
@@ -87,7 +88,7 @@ yparse_init             (void)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(specifications)-----------------*/
-   rc = yparse_spec_init  ();
+   rc = yparse_spec_init  (NULL);
    DEBUG_YPARSE  yLOG_value   ("spec"      , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);

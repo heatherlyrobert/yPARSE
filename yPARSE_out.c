@@ -2,6 +2,7 @@
 /*········´ ´·············headers·´ ´·········································*/
 #include    "yPARSE.h"
 #include    "yPARSE_priv.h"
+/*········´ ´·····················´ ´·········································*/
 
 
 
@@ -555,7 +556,7 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
       if      (a_val < -9999999)      ystrlcpy (t, "¬¬¬¬¬¬¬¬¬¬", LEN_RECD);
       else if (a_val > 99999999)      ystrlcpy (t, "¬¬¬¬¬¬¬¬¬¬", LEN_RECD);
       else  {
-         ystrl4comma (a_val, s, 0, 'c', '-', LEN_LABEL);
+         yconv_4float (0, a_val, LEN_LABEL, 'I', '0', '?', s);
          sprintf (t, "%10.10s", s);
       }
       break;
@@ -564,7 +565,7 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
       if      (a_val < -99999999999998LL)  ystrlcpy (t, "¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬", LEN_RECD);
       else if (a_val > 999999999999998LL)  ystrlcpy (t, "¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬¬", LEN_RECD);
       else {
-         ystrl4comma (a_val, s, 0, 'c', '-', LEN_LABEL);
+         yconv_4float (0, a_val, LEN_LABEL, 'I', '0', '?', s);
          sprintf (t, "%19.19s", s);
       }
       break;

@@ -2,6 +2,7 @@
 /*········´ ´···············guard·´ ´·········································*/
 #ifndef     YPARSE_priv_guard
 #define     YPARSE_priv_guard       loaded
+/*········´ ´·····················´ ´·········································*/
 
 
 
@@ -34,12 +35,7 @@
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 /*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
-#include    "yPARSE.h"
 
-
-
-/*===[[ BEG_HEADER ]]=========================================================*/
-/*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-12345678901-12345678901-*/
 
 /*===[[ ONE_LINERS ]]=========================================================*/
 /*                      ´·········1·········2·········3·········4·········5·········6·········7*/
@@ -87,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5l"
-#define     P_VERTXT    "updated output specs to comma/apostrophe delimited for human use"
+#define     P_VERNUM    "0.5m"
+#define     P_VERTXT    "converted from ystrl4 to yconv_4 and unit-tested spec init/typing"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -121,6 +117,7 @@
 #include    <yLOG.h>                /* CUSTOM heatherly program logging       */
 #include    <ySTR.h>                /* CUSTOM heatherly string handling       */
 #include    <yENV.h>                /* CUSTOM heatherly string handling       */
+#include    <yCONV.h>               /* HEATHERLY : human-accessable numbers   */
 #include    <yCOLOR_solo.h>
 #include    <yDLST_solo.h>
 
@@ -379,14 +376,19 @@ char        yPARSE_reuse_set        (void);
 
 /*===[[ yPARSE_spec.c ]]======================================================*/
 /*········´ ´·············program·´ ´·········································*/
-char        yparse_spec_init        (void);
+char        yparse_spec_init        (char d_result [LEN_FULL]);
 char        yparse_spec_wrap        (void);
 /*········´ ´··············search·´ ´·········································*/
-char        yparse_spec__search     (char a_func [LEN_TITLE], char a_spec, char a_dir, char a_index, char *r_spec, char r_name [LEN_LABEL], char *r_cat, char r_desc [LEN_LABEL], char *r_varg, char *r_save, char *r_size, char r_format [LEN_LABEL], char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_TITLE], char d_entry [LEN_RECD]);
-char*       yparse_spec_entry       (char a_spec, char a_dir, char a_index);
+char        yparse_spec__search     (char a_spec, char a_dir, char a_index, char *r_spec, char r_name [LEN_LABEL], char *r_cat, char r_desc [LEN_LABEL], char *r_varg, char *r_save, char *r_size, char *r_sigs, char *r_decs, char r_format [LEN_LABEL], char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_TITLE], char d_entry [LEN_FULL]);
+char        yparse_spec_by_abbr     (char a_spec);
+char*       yparse_spec_abbr_unit   (char a_spec);
+char*       yparse_spec_cursor_unit (char a_dir);
+char*       yparse_spec_index_unit  (char a_index);
 int         yparse_spec_size        (char a_spec);
 /*········´ ´············checking·´ ´·········································*/
 char        yparse_spec_string      (char a_spec);
+char        yparse_spec_integer     (char a_spec);
+char        yparse_spec_float       (char a_spec);
 char        yparse_spec_numeric     (char a_spec);
 char        yparse_spec__in_next    (void);
 char        yparse_spec_len         (tQUEUE *a_queue);
@@ -394,10 +396,15 @@ char        yparse_spec_len         (tQUEUE *a_queue);
 char        yparse_spec__in_next    (void);
 /*········´ ´··············output·´ ´·········································*/
 char        yparse_spec__out_next   (void);
-char        yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_RECD]);
-char        yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_RECD]);
+char        yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_TITLE]);
+char        yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_TITLE]);
 char        yparse_spec__out_string (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
 char        yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_LABEL]);
+/*········´ ´···········debugging·´ ´·········································*/
+char*       yparse_spec__entry      (char n);
+char*       yparse_spec_titles      (void);
+char*       yparse_spec_empty       (void);
+char*       yparse_spec_entry       (char n);
 /*········´ ´················DONE·´ ´·········································*/
 
 

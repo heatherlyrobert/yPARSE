@@ -2,6 +2,7 @@
 /*········´ ´·············headers·´ ´·········································*/
 #include    "yPARSE.h"
 #include    "yPARSE_priv.h"
+/*········´ ´·····················´ ´·········································*/
 
 
 
@@ -212,6 +213,15 @@ yparse_peek_verb        (int *a_index, char *a_verb)
 /*===----                    numerical adjustments                     ----===*/
 /*====================------------------------------------====================*/
 static void      o___ADJUSTMENTS_____________o (void) {;};
+
+/*
+ *  c double can reliably, precicely represent 15 significant digits
+ *
+ *   123456789012345
+ *   123,456,789.012'345
+ *
+ *
+ */
 
 char
 yPARSE_adjval           (double a_old, const char *a_item, double *a_new)
@@ -507,7 +517,7 @@ yPARSE_popexp           (double *a_new)
    DEBUG_YPARSE yLOG_info    ("t"         , t);
    if (a_new != NULL) 
       if (t [0] == (uchar) '¬')  a = -666.0;
-      else                       ystrl2real (t, &a, LEN_RECD);
+      else                       yconv_2float (t, NULL, &a);
    DEBUG_YPARSE yLOG_double  ("a"         , a);
    if (a_new != NULL)  *a_new = a;
    return rc;
@@ -655,7 +665,7 @@ yparse_in_variadic      (va_list a_vlist, int n)
          }
          rc = yPARSE_popstr    (x_work);
          if (x_work [0] == (uchar) '¬')  x_val = -666.0;
-         else  ystrl2comma (x_work, &x_val, LEN_LABEL);
+         else  yconv_2float (x_work, NULL, &x_val);
          *x_int = (int) x_val;
          DEBUG_YPARSE   yLOG_complex ("comma"     , "%d, %c, %3d, %s, %lf, %p, %d", i, x_type, rc, x_work, x_val, x_int, *x_int);
          break;
@@ -678,7 +688,7 @@ yparse_in_variadic      (va_list a_vlist, int n)
          }
          rc = yPARSE_popstr    (x_work);
          if (x_work [0] == (uchar) '¬')  x_val = -666.0;
-         else  ystrl2comma (x_work, &x_val, LEN_LABEL);
+         else  yconv_2float (x_work, NULL, &x_val);
          *x_long = (llong) x_val;
          DEBUG_YPARSE   yLOG_complex ("hcomma"    , "%d, %c, %3d, %s, %lf, %p, %ld", i, x_type, rc, x_work, x_val, x_long, *x_long);
          break;

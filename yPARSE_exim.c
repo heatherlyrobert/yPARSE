@@ -2,6 +2,7 @@
 /*········´ ´·············headers·´ ´·········································*/
 #include    "yPARSE.h"
 #include    "yPARSE_priv.h"
+/*········´ ´·····················´ ´·········································*/
 
 
 
@@ -34,6 +35,25 @@
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 /*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
 
+
+/*
+ *    #ö    o  oneline from program of origin
+ *    #÷    p  purpose of source program
+ *    #ý    c  version information
+ *    #î    h  heartbeat/timestamp
+ *    #ó    m  source machine
+ *    #ø    r  source/runtime pid
+ *    #ú    t  report/overall title for all data
+ *
+ *    #ï    y  using/yparse version to help debugging
+ *
+ *    #é    b  bounds/location of data for pasting
+ *    #ù    s  sizing/parsing information
+ *    #ò    l  labels for sub-title lines
+ *
+ *    #>    >  saved macros
+ *
+ */
 
 
 /*====================------------------------------------====================*/
@@ -290,22 +310,22 @@ yparse__exim_field      (char *b_count, char a_ch, char a_width, char a_gap, cha
    else                x_algn = a_algn;
    /*---(add gap)------------------*/
    if (a_gap > 0) {
-      ystrlpad (""      , t, '²', '<'    , a_gap);
+      yconv_pad (""    , a_gap, '<', '.', '*', t);
       strlcat  (b_header, t, LEN_RECD);
       strlcat  (b_break , t, LEN_RECD);
    }
    /*---(add header)---------------*/
-   ystrlpad (a_field, t, '·', x_algn, a_width);
+   yconv_pad  (a_field, a_width, x_algn, '.', '*', t);
    DEBUG_YPARSE   yLOG_info    ("t"         , t);
    strlcat  (b_header, t, LEN_RECD);
    DEBUG_YPARSE   yLOG_info    ("b_header"  , b_header);
    /*---(add break)----------------*/
-   ystrlpad ("-"    , t, '·', x_algn, a_width);
+   yconv_pad  ("-"    , a_width, x_algn, '.', '*', t);
    DEBUG_YPARSE   yLOG_info    ("t"         , t);
    strlcat  (b_break , t, LEN_RECD);
    DEBUG_YPARSE   yLOG_info    ("b_break"   , b_break);
    /*---(add control)--------------*/
-   ystrlpadn (a_width, x_val, '·', '>'    , 3);
+   yconv_padn (a_width, 3      , '>'   , '.', '*', x_val);
    sprintf (t, "%c%s%c%c%c%c  ", a_delm, x_val, a_algn, a_form, a_decs, a_unit);
    DEBUG_YPARSE   yLOG_info    ("t"         , t);
    strlcat  (b_control, t, LEN_RECD);
