@@ -14,6 +14,7 @@ char         /*-> set up programgents/debugging ------[ light  [uz.320.011.05]*/
 yparse__unit_quiet      (void)
 {
    yparse_config_clear ();
+   yparse_init   ();
    return 0;
 }
 
@@ -27,6 +28,7 @@ yparse__unit_loud       (void)
    yURG_by_name  ("yparse", 'y');
    yURG_by_name  ("ystr"  , 'y');
    yparse_config_clear ();
+   yparse_init   ();
    return 0;
 }
 
