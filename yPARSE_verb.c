@@ -587,7 +587,7 @@ yparse__unit_verb       (char *a_question, char *a_verb, int a_seq)
    int         n           =    0;
    char        t           [LEN_RECD]  = "";
    /*---(preprare)-----------------------*/
-   ystrlcpy  (yparse_print, "VERB unit        : question not understood", LEN_STR);
+   ystrlcpy  (yparse_print, "VERB unit        : question not understood", LEN_FULL);
    /*---(check existing)-----------------*/
    if      (strcmp (a_question, "count"    ) == 0) {
       sprintf (yparse_print, "VERB count       : %d", G_nverb);

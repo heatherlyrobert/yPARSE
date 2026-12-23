@@ -21,12 +21,13 @@ yparse__unit_quiet      (void)
 char         /*-> set up programgents/debugging ------[ light  [uz.320.011.05]*/ /*-[00.0000.00#.!]-*/ /*-[--.---.---.--]-*/
 yparse__unit_loud       (void)
 {
-   int         x_narg       = 1;
-   char       *x_args [ 1]  = {"yPARSE_unit" };
+   int         x_narg       = 2;
+   char       *x_args [ 2]  = {"yPARSE_unit" , "@@yconv"  };
    yURG_logger   (x_narg, x_args);
    yURG_urgs     (x_narg, x_args);
    yURG_by_name  ("yparse", 'y');
    yURG_by_name  ("ystr"  , 'y');
+   yURG_by_name  ("yconv" , 'y');
    yparse_config_clear ();
    yparse_init   ();
    return 0;
@@ -157,8 +158,8 @@ yparse_queue_status     (tQUEUE *a_queue)
    if (a_queue->q_verb     != NULL)  ystrldisplay (a_queue->q_verb , LEN_USER , x_verb );
    if (a_queue->q_spec     != NULL)  ystrldisplay (a_queue->q_spec , LEN_USER , x_spec );
    if (a_queue->q_recd [0] != '\0')  ystrldisplay (a_queue->q_recd , 40       , x_recd );
-   if (a_queue->q_head     != NULL)  ystrldisplay (a_queue->q_head->n_item , LEN_TERSE, x_head );
-   if (a_queue->q_tail     != NULL)  ystrldisplay (a_queue->q_tail->n_item , LEN_TERSE, x_tail );
+   if (a_queue->q_head     != NULL)  ystrldisplay (a_queue->q_head->fe_data , LEN_TERSE, x_head );
+   if (a_queue->q_tail     != NULL)  ystrldisplay (a_queue->q_tail->fe_data , LEN_TERSE, x_tail );
    sprintf (yparse_print, "%c %-5.5s %-3.3s  %c %c  %-20.20s %3d %3d %3d  %2d %-12.12s %-12.12s %2d %3d %-40.40s %2d  %-10.10s %-10.10s %3d %3d %3d %3d  Ï",
          a_queue->q_dir, x_label, x_handler,
          a_queue->q_good, a_queue->q_hidden,
@@ -206,7 +207,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
  *>    char        x_prev      [LEN_DESC]  = "´·····························";                                                                           <* 
  *>    char        x_curr      [LEN_DESC]  = "´·····························";                                                                           <* 
  *>    char        x_next      [LEN_DESC]  = "´·····························";                                                                           <* 
- *>    tNODE      *x_node      = NULL;                                                                                                                   <* 
+ *>    tFIELD     *x_node      = NULL;                                                                                                                   <* 
  *>    /+---(header)-------------------------+/                                                                                                          <* 
  *>    DEBUG_YDLST  yLOG_senter  (__FUNCTION__);                                                                                                         <* 
  *>    /+---(quick-out)----------------------+/                                                                                                          <* 
@@ -262,7 +263,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
  *>       DEBUG_YDLST   yLOG_sexitr  (__FUNCTION__, rce);                                                                                                <* 
  *>       return yparse_print;                                                                                                                    <* 
  *>    }                                                                                                                                                 <* 
- *>    --rce;  if (n >= MAX_NODE) {                                                                                                                      <* 
+ *>    --rce;  if (n >= MAX_FIELD) {                                                                                                                      <* 
  *>       strcpy (yparse_print, "(over)");                                                                                                        <* 
  *>       DEBUG_YDLST   yLOG_sexitr  (__FUNCTION__, rce);                                                                                                <* 
  *>       return yparse_print;                                                                                                                    <* 
@@ -270,8 +271,8 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
  *>    /+---(find)---------------------------+/                                                                                                          <* 
  *>    x_node = a_queue->q_head;                                                                                                                         <* 
  *>    while (x_node != NULL) {                                                                                                                          <* 
- *>       /+> printf ("%2d %2d %2d %-20.20s", a_queue->q_count, n, c, x_node->n_item);    <+/                                                            <* 
- *>       DEBUG_YDLST  yLOG_snote   (x_node->n_item);                                                                                                    <* 
+ *>       /+> printf ("%2d %2d %2d %-20.20s", a_queue->q_count, n, c, x_node->fe_data);    <+/                                                            <* 
+ *>       DEBUG_YDLST  yLOG_snote   (x_node->fe_data);                                                                                                    <* 
  *>       if (c == n) {                                                                                                                                  <* 
  *>          /+> printf ("  FOUND\n");                                                    <+/                                                            <* 
  *>          DEBUG_YDLST  yLOG_snote   ("found it");                                                                                                     <* 
@@ -279,7 +280,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
  *>       }                                                                                                                                              <* 
  *>       ++c;                                                                                                                                           <* 
  *>       /+> printf ("  nope\n");                                                        <+/                                                            <* 
- *>       x_node = x_node->n_next;                                                                                                                       <* 
+ *>       x_node = x_node->fe_next;                                                                                                                       <* 
  *>    }                                                                                                                                                 <* 
  *>    if (x_node == NULL) {                                                                                                                             <* 
  *>       strcpy (yparse_print, "(n/a)");                                                                                                         <* 
@@ -287,16 +288,16 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
  *>       return yparse_print;                                                                                                                    <* 
  *>    }                                                                                                                                                 <* 
  *>    /+---(output)-------------------------+/                                                                                                          <* 
- *>    if (x_node->n_prev != NULL) {                                                                                                                     <* 
- *>       if (x_node->n_prev->n_item != NULL) snprintf (x_prev, 31, "%s······························", x_node->n_prev->n_item);                         <* 
+ *>    if (x_node->fe_prev != NULL) {                                                                                                                     <* 
+ *>       if (x_node->fe_prev->fe_data != NULL) snprintf (x_prev, 31, "%s······························", x_node->fe_prev->fe_data);                         <* 
  *>       else                                strcpy   (x_prev, "(null)························");                                                       <* 
  *>    }                                                                                                                                                 <* 
- *>    if (x_node->n_item != NULL) snprintf (x_curr, 31, "%s······························", x_node->n_item);                                            <* 
- *>    if (x_node->n_next != NULL) {                                                                                                                     <* 
- *>       if (x_node->n_next->n_item != NULL) snprintf (x_next, 31, "%s······························", x_node->n_next->n_item);                         <* 
+ *>    if (x_node->fe_data != NULL) snprintf (x_curr, 31, "%s······························", x_node->fe_data);                                            <* 
+ *>    if (x_node->fe_next != NULL) {                                                                                                                     <* 
+ *>       if (x_node->fe_next->fe_data != NULL) snprintf (x_next, 31, "%s······························", x_node->fe_next->fe_data);                         <* 
  *>       else                                strcpy   (x_next, "(null)························");                                                       <* 
  *>    }                                                                                                                                                 <* 
- *>    sprintf (yparse_print, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->n_ref, x_curr, x_prev, x_next);                             <* 
+ *>    sprintf (yparse_print, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->fe_seq, x_curr, x_prev, x_next);                             <* 
  *>    /+---(save-back)----------------------+/                                                                                                          <* 
  *>    a_queue->q_curr = n;                                                                                                                              <* 
  *>    /+---(complete)-----------------------+/                                                                                                          <* 
@@ -709,7 +710,7 @@ yparse_mock__unit       (char *a_question, int a_num)
     *> char        rc          =    0;                                                                                                                                                                                <* 
     *> char        t           [LEN_RECD];                                                                                                                                                                            <* 
     *> /+---(preprare)-----------------------+/                                                                                                                                                                       <* 
-    *> ystrlcpy  (yparse_print, "MOCK unit        : question not understood", LEN_STR);                                                                                                                        <* 
+    *> ystrlcpy  (yparse_print, "MOCK unit        : question not understood", LEN_FULL);                                                                                                                        <* 
     *> /+---(answer)------------------------------------------+/                                                                                                                                                      <* 
     *> if      (strcmp (a_question, "count"    ) == 0) {                                                                                                                                                              <* 
     *>    sprintf (yparse_print, "MOCK count     : %2d", g_nmock);                                                                                                                                             <* 

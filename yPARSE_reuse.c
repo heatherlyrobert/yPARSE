@@ -430,7 +430,7 @@ yparse_reuse__reformat  (tQUEUE *a_queue, char r_recd [LEN_RECD])
    /*> /+---(locals)-----------+-----+-----+-+/                                                        <* 
     *> char        rce         =  -10;                                                                 <* 
     *> char        rc          =    0;                                                                 <* 
-    *> tNODE      *x_curr      = NULL;                                                                 <* 
+    *> tFIELD     *x_curr      = NULL;                                                                 <* 
     *> char        x_recd      [LEN_RECD] = "";                                                        <* 
     *> int         c           =    0;                                                                 <* 
     *> int         l           =    0;                                                                 <* 
@@ -443,25 +443,25 @@ yparse_reuse__reformat  (tQUEUE *a_queue, char r_recd [LEN_RECD])
     *>    DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                             <* 
     *>    return rce;                                                                                  <* 
     *> }                                                                                               <* 
-    *> DEBUG_YPARSE  yLOG_point   ("->n_item"  , x_curr->n_item);                                      <* 
-    *> --rce;  if (x_curr->n_item == NULL) {                                                           <* 
+    *> DEBUG_YPARSE  yLOG_point   ("->fe_data"  , x_curr->fe_data);                                      <* 
+    *> --rce;  if (x_curr->fe_data == NULL) {                                                           <* 
     *>    DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                             <* 
     *>    return rce;                                                                                  <* 
     *> }                                                                                               <* 
-    *> DEBUG_YPARSE  yLOG_info    ("->n_item"  , x_curr->n_item);                                      <* 
+    *> DEBUG_YPARSE  yLOG_info    ("->fe_data"  , x_curr->fe_data);                                      <* 
     *> /+---(start with verb)----------------+/                                                        <* 
-    *> sprintf (x_recd, "%s (", x_curr->n_item);                                                       <* 
-    *> DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %-20.20s, %s", c, x_curr->n_item, x_recd);      <* 
+    *> sprintf (x_recd, "%s (", x_curr->fe_data);                                                       <* 
+    *> DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %-20.20s, %s", c, x_curr->fe_data, x_recd);      <* 
     *> /+---(walk fields)--------------------+/                                                        <* 
-    *> x_curr = x_curr->n_next;                                                                        <* 
-    *> DEBUG_YPARSE  yLOG_point   ("x_curr"    , x_curr->n_item);                                      <* 
+    *> x_curr = x_curr->fe_next;                                                                        <* 
+    *> DEBUG_YPARSE  yLOG_point   ("x_curr"    , x_curr->fe_data);                                      <* 
     *> while (x_curr != NULL) {                                                                        <* 
     *>    ++c;                                                                                         <* 
     *>    if (a_mask == c)   ystrlcat (x_recd, "¢¢"          , LEN_RECD);                              <* 
-    *>    else               ystrlcat (x_recd, x_curr->n_item, LEN_RECD);                              <* 
+    *>    else               ystrlcat (x_recd, x_curr->fe_data, LEN_RECD);                              <* 
     *>    ystrlcat (x_recd, ","         , LEN_RECD);                                                   <* 
-    *>    DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %-20.20s, %s", c, x_curr->n_item, x_recd);   <* 
-    *>    x_curr = x_curr->n_next;                                                                     <* 
+    *>    DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %-20.20s, %s", c, x_curr->fe_data, x_recd);   <* 
+    *>    x_curr = x_curr->fe_next;                                                                     <* 
     *> }                                                                                               <* 
     *> /+---(fix end)------------------------+/                                                        <* 
     *> l = strlen (x_recd);                                                                            <* 
@@ -480,7 +480,7 @@ yparse_reusable         (char a_masked)
    char        rce         =  -10;
    char        rc          =    0;
    char        x_recd      [LEN_RECD] = "";
-   tNODE      *x_curr      = NULL;
+   tFIEL     *x_curr      = NULL;
    int         c           =    1;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
@@ -525,10 +525,10 @@ yparse_reusable         (char a_masked)
    x_curr = s_qin.q_head;
    while (x_curr != NULL) {
       if (a_masked == c)   ystrlcat (x_recd, "¢¢"          , LEN_RECD);
-      else                 ystrlcat (x_recd, x_curr->n_item, LEN_RECD);
+      else                 ystrlcat (x_recd, x_curr->fe_data, LEN_RECD);
       ystrlcat (x_recd, ","         , LEN_RECD);
-      DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %20.20s, %s", c, x_curr->n_item, x_recd);
-      x_curr = x_curr->n_next;
+      DEBUG_YPARSE  yLOG_complex ("reusable"  , "%2d, %20.20s, %s", c, x_curr->fe_data, x_recd);
+      x_curr = x_curr->fe_next;
       ++c;
    }
    /*---(fix end)------------------------*/

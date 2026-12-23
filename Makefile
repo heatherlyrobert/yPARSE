@@ -8,7 +8,7 @@ NAME_BASE  = yPARSE
 # additional standard and outside libraries
 LIB_STD    = 
 # all heatherly libraries used, debug versions whenever available
-LIB_MINE   = -lySTR_debug -lyENV_debug -lyCONV
+LIB_MINE   = -lySTR_debug -lyENV_debug -lyCONV_debug
 # directory for production code, no trailing slash
 INST_DIR   = 
 

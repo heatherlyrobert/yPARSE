@@ -215,7 +215,7 @@ yparse_base__unit       (char *a_question, int a_num)
    char        x_del       [LEN_TERSE];
    char        x_ver       [LEN_TERSE];
    /*---(preprare)-----------------------*/
-   ystrlcpy  (yparse_print, "BASE unit        : question not understood", LEN_STR);
+   ystrlcpy  (yparse_print, "BASE unit        : question not understood", LEN_FULL);
    /*---(answer)------------------------------------------*/
    if      (strcmp (a_question, "ready"    ) == 0) {
       yPARSE_qin_info   (NULL, x_in , NULL, NULL, NULL, NULL);

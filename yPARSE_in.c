@@ -800,7 +800,7 @@ yparse__unit_line       (char *a_question, int a_num)
    char        rc          =    0;
    char        t           [LEN_RECD];
    /*---(preprare)-----------------------*/
-   ystrlcpy  (yparse_print, "LINE unit        : question not understood", LEN_STR);
+   ystrlcpy  (yparse_print, "LINE unit        : question not understood", LEN_FULL);
    /*---(answer)------------------------------------------*/
    if      (strcmp (a_question, "stats"    ) == 0) {
       /*> sprintf (yparse_print, "LINE stats     : nline %2d, cline %2d, total %2d", s_qin.q_nused, s_qin.q_ncurr, s_count);   <*/
