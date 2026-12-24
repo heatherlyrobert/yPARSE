@@ -58,37 +58,6 @@ char yparse_out_wrap         (void) { return yparse_queue_purge (&G_qout);      
 /*====================------------------------------------====================*/
 static void      o___FILE____________________o (void) {;};
 
-/*> fprintf (f, "#!%s\n"                   , P_FULLPATH);                           <* 
- *> fprintf (f, "\n");                                                              <* 
- *> fprintf (f, "#ö origin···´··å%sæ\n"    , P_FORMAL);                             <* 
- *> fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);                            <* 
- *> fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);                   <* 
- *> fprintf (f, "#è cmdline··´··å%sæ\n"    , a_cmdline);                            <* 
- fprintf (f, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
- *> fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);                              <* 
- *> fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);                               <* 
- *> fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());                            <* 
- *> fprintf (f, "\n");                                                              <* 
- *> fprintf (f, "#ú title····´··å%sæ\n"    , a_title);                              <* 
- *> if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);    <* 
- *> if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);    <* 
- *> if (a_context  != NULL)  fprintf (f, "#ñ context··´··å%sæ\n"    , a_context);   <*/
-
-/*> theia header                                                                                                                                                                                                                                                                                           <* 
- *> #!/usr/local/bin/theia                                                                                                                                                                                                                                                                                 <* 
- *>                                                                                                                                                                                                                                                                                                        <* 
- *> #ö origin···´··åtheia-euryphaessa (wide-shinning) light of the clear blue skyæ                                                                                                                                                                                                                         <* 
- *> #÷ focus····´··åaesthetic configuration and tracking for terminal windowsæ                                                                                                                                                                                                                             <* 
- *> #ý version··´··å1.1n: --spin option works again, demonstrating background colorsæ                                                                                                                                                                                                                      <* 
- *> #î time·····´··å26.12.24.02.55.30.4.51.358  1798109730    6244æ                                                                                                                                                                                                                                        <* 
- *> #ó machine··´··åsiqueiæ                                                                                                                                                                                                                                                                                <* 
- *> #ø process··´··å6244æ                                                                                                                                                                                                                                                                                  <* 
- *>                                                                                                                                                                                                                                                                                                        <* 
- *> #ú title····´··åinventory of current eterm run-time dataæ                                                                                                                                                                                                                                              <* 
- *> #ò labels···´··åhn § ---------winid § hex------ § bg---- § fg § I § V § epid-- § --bash § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § æ   <* 
- *> #ù sizing···´··å´· § ·············- § ´········ § ´····· § ´· § ´ § ´ § ·····- § ·····- § ·····- § ´ § ´·············· § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § æ   <* 
- *> #ñ context··´··åmax=bp,prv=--æ                                                                                                                                                                                                                                                                         <*/
-
 char
 yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD])
 {
@@ -153,16 +122,24 @@ yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [
    /*---(flush)--------------------------*/
    fflush  (G_qout.qu_file);
    /*---(check result)-------------------*/
-   DEBUG_YPARSE  yLOG_value   ("x_exp"     , x_exp);
-   x_act = yENV_lines (G_qout.qu_loc);
-   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
-   --rce;  if (x_act != x_exp) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+   if (strcmp (G_qout.qu_loc, "stdout") != 0) {
+      DEBUG_YPARSE  yLOG_value   ("x_exp"     , x_exp);
+      x_act = yENV_lines (G_qout.qu_loc);
+      DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+      --rce;  if (x_act != x_exp) {
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
    }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;
+}
+
+char
+yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH])
+{
+   return yPARSE_out_config (a_name, '-', a_fullpath, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 }
 
 char
@@ -183,11 +160,12 @@ yPARSE_out_complete     (char c_fancy, int a_count, int a_total)
       return rce;
    }
    DEBUG_YPARSE  yLOG_info    ("qu_loc"     , G_qout.qu_loc);
-   /*---(flush output)-------------------*/
-   fflush   (G_qout.qu_file);
    /*---(get before lines)---------------*/
-   x_beg = yENV_lines (G_qout.qu_loc);
-   DEBUG_YPARSE  yLOG_value   ("x_beg"     , x_beg);
+   if (strcmp (G_qout.qu_loc, "stdout") != 0) {
+      fflush   (G_qout.qu_file);
+      x_beg = yENV_lines (G_qout.qu_loc);
+      DEBUG_YPARSE  yLOG_value   ("x_beg"     , x_beg);
+   }
    /*---(footer)-------------------------*/
    DEBUG_YPARSE  yLOG_value   ("c_fancy"   , c_fancy);
    if (c_fancy == 'y') {
@@ -202,11 +180,13 @@ yPARSE_out_complete     (char c_fancy, int a_count, int a_total)
       /*---(done)------------------------*/
    }
    /*---(flush output)-------------------*/
-   fflush   (G_qout.qu_file);
-   x_act = yENV_lines (G_qout.qu_loc);
-   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
-   x_act -= x_beg;
-   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+   if (strcmp (G_qout.qu_loc, "stdout") != 0) {
+      fflush   (G_qout.qu_file);
+      x_act = yENV_lines (G_qout.qu_loc);
+      DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+      x_act -= x_beg;
+      DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+   }
    /*---(close)--------------------------*/
    rc = yparse_queue_close (&G_qout);
    DEBUG_YPARSE  yLOG_value   ("close"     , rc);
@@ -226,76 +206,9 @@ yPARSE_out_complete     (char c_fancy, int a_count, int a_total)
 }
 
 char
-yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        x_spacer    =  '-';
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
-   --rce;  if (G_qout.qu_file != NULL) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YPARSE  yLOG_info    ("qu_file"    , G_qout.qu_file);
-   /*---(open file)----------------------*/
-   rc = yparse_queue_open  (&G_qout, a_name);
-   DEBUG_YPARSE  yLOG_value   ("open"      , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(shebang)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("a_fullpath", a_fullpath);
-   if (a_fullpath != NULL) {
-      DEBUG_YPARSE  yLOG_note    ("header block requested");
-      fprintf (G_qout.qu_file, "#!%s\n", a_fullpath);
-      fprintf (G_qout.qu_file, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
-      fprintf (G_qout.qu_file, "##\n");
-      fflush  (G_qout.qu_file);
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return RC_POSITIVE;
-}
-
-char
 yPARSE_out_close  (char c_fancy)
 {
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
-   --rce;  if (G_qout.qu_file == NULL) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YPARSE  yLOG_info    ("qu_file"    , G_qout.qu_file);
-   /*---(footer)-------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("c_fancy"   , c_fancy);
-   /*> if (a_fancy == 'y') {                                                                                                              <* 
-    *>    yPARSE_spacer  (1);                                                                                                             <* 
-    *>    fprintf (G_qout.qu_file, "##¦");                                                                                                <* 
-    *>    fprintf (G_qout.qu_file, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)¦");   <* 
-    *> }                                                                                                                                  <*/
-   /*---(flush output)-------------------*/
-   fflush   (G_qout.qu_file);
-   /*---(close)--------------------------*/
-   rc = yparse_queue_close (&G_qout);
-   DEBUG_YPARSE  yLOG_value   ("close"     , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return RC_POSITIVE;
+   return yPARSE_out_complete (c_fancy, -1, -1);
 }
 
 
@@ -365,8 +278,14 @@ yparse_out__defense     (char a_type)
 static void      o___VERB____________________o (void) {;};
 
 char
+yparse_push_verb        (char a_verb [LEN_LABEL])
+{
+}
+
+char
 yPARSE_pushverb         (char a_verb [LEN_LABEL])
 {
+   /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    int         n           =    0;
@@ -422,12 +341,314 @@ yPARSE_pushverb         (char a_verb [LEN_LABEL])
 
 
 /*====================------------------------------------====================*/
+/*===----                   detaild handlers                           ----===*/
+/*====================------------------------------------====================*/
+static void      o___DETAILS_________________o (void) {;};
+
+char
+yparse_out_integer      (char a_spec, llong a_llong, char r_out [LEN_TITLE])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_save      =  '-';
+   short       x_size      =    0;
+   char        x_format    [LEN_LABEL] = "";
+   char        x_mask      [LEN_TITLE] = "";
+   char        t           [LEN_RECD];
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
+   /*---(default)-----------------------*/
+   if (r_out   != NULL)  strcpy (r_out, "");
+   /*---(defense)-----------------------*/
+   DEBUG_YPARSE yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out  == NULL) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(gather data)--------------------*/
+   DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
+   rc = yparse_spec__check (a_spec, 'n', &x_save, &x_size, x_format, x_mask);
+   DEBUG_YPARSE yLOG_value   ("check"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check ranege)-------------------*/
+   rc = yparse_spec__range (a_spec, a_llong, 0.0, r_out);
+   DEBUG_YPARSE yLOG_value   ("range"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   if (rc == 0) {  /* was out of range and then masked */
+      DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(handle char first)--------------*/
+   if (strchr ("cs", a_spec) != NULL) {
+      DEBUG_YPARSE yLOG_note    ("handle non-comma char and short formats");
+      DEBUG_YPARSE yLOG_info    ("x_format"  , x_format);
+      switch (x_save) {
+      case  'c' : sprintf (r_out, x_format, (uchar) a_llong);        break;
+      case  's' : sprintf (r_out, x_format, (short) a_llong);        break;
+      }
+   }
+   /*---(comma formats)------------------*/
+   else {
+      DEBUG_YPARSE yLOG_note    ("handling comma formats");
+      rc = yconv_4float (0, (double) a_llong, LEN_TITLE, 'F', '0', '?', t);
+      DEBUG_YPARSE   yLOG_value   ("comma"     , rc);
+      if (rc < 0)  {
+         ystrlcpy (r_out, x_mask, LEN_TITLE);
+         DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+         return RC_ACK;
+      }
+      sprintf (r_out, "%*.*s", x_size, x_size, t);
+      DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+      return RC_POSITIVE;
+   }
+   /*---(debug)--------------------------*/
+   DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yparse_out_float        (char a_spec, double a_double, char r_out [LEN_TITLE])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_save      =  '-';
+   short       x_size      =    0;
+   char        x_format    [LEN_LABEL] = "";
+   char        x_mask      [LEN_TITLE] = "";
+   char        t           [LEN_RECD];
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
+   /*---(default)-----------------------*/
+   if (r_out   != NULL)  strcpy (r_out, "");
+   /*---(defense)-----------------------*/
+   DEBUG_YPARSE yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out  == NULL) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(gather data)--------------------*/
+   DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
+   rc = yparse_spec__check (a_spec, 'f', &x_save, &x_size, x_format, x_mask);
+   DEBUG_YPARSE yLOG_value   ("check"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   //*---(check ranege)-------------------*
+   rc = yparse_spec__range (a_spec, 0, a_double, r_out);
+   DEBUG_YPARSE yLOG_value   ("range"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   if (rc == 0) {  /* was out of range and then masked */
+      DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   /*---(normal formats)-----------------*/
+   --rce;  switch (a_spec) {
+   case  'u' : case  'k' :
+      DEBUG_YPARSE   yLOG_note    ("small, non-comma float type");
+      sprintf (r_out, x_format, (float) a_double);
+      break;
+   case  'n' : case  'f' : case  'd' : case  't' :
+      DEBUG_YPARSE   yLOG_note    ("comma-float/technical type");
+      switch (a_spec) {
+      case 'n' : rc = yconv_4float (0, a_double, LEN_TITLE, 'F', '6', '?', t);  break;
+      case 'f' : rc = yconv_4float (0, a_double, LEN_TITLE, 'F', '2', '?', t);  break;
+      case 'd' : rc = yconv_4float (0, a_double, LEN_TITLE, 'F', '3', '?', t);  break;
+      case 't' : rc = yconv_4float (0, a_double, LEN_TITLE, '#', '6', '?', t);  break;
+      }
+      DEBUG_YPARSE   yLOG_value   ("comma"     , rc);
+      if (rc < 0)  {
+         ystrlcpy (r_out, x_mask, LEN_TITLE);
+         DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+         return RC_ACK;
+      }
+      DEBUG_YPARSE   yLOG_info    ("t"         , t);
+      DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
+      sprintf (r_out, "%*.*s", x_size, x_size, t);
+      break;
+   case  'e' : case  'm' : case  'b' :
+      DEBUG_YPARSE   yLOG_note    ("exponent type");
+      switch (a_spec) {
+      case 'e' : rc = yconv_4sci   (0, a_double, LEN_TITLE, 'E', '3', t);  break;
+      case 'm' : rc = yconv_4sci   (0, a_double, LEN_TITLE, 'E', '6', t);  break;
+      case 'b' : rc = yconv_4sci   (0, a_double, LEN_TITLE, 'E', 'C', t);  break;
+      }
+      DEBUG_YPARSE   yLOG_info    ("t"         , t);
+      DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
+      sprintf (r_out, "%*.*s", x_size, x_size, t);
+      if (r_out [0] == '+')  r_out [0] = ' ';
+      break;
+   }
+   /*---(debug)--------------------------*/
+   DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_name      [LEN_LABEL] = "";
+   char        x_cat       =  '-';
+   char        x_save      =  '-';
+   char        x_format    [LEN_LABEL] = "";
+   char        t           [LEN_RECD]  = "";
+   int         l           =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
+   /*---(default)-----------------------*/
+   if (r_out   != NULL)  strcpy (r_out, "");
+   /*---(defense)-----------------------*/
+   DEBUG_YPARSE yLOG_point   ("a_string"  , a_string);
+   --rce;  if (a_string  == NULL) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE yLOG_info    ("a_string"  , a_string);
+   DEBUG_YPARSE yLOG_point   ("r_out"     , r_out);
+   --rce;  if (r_out  == NULL) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*--(gather data)--------------------*/
+   DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
+   rc = yparse_spec__check (a_spec, 's', &x_save, NULL, x_format, NULL);
+   DEBUG_YPARSE yLOG_value   ("check"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(prepare field)------------------*/
+   l = strlen (a_string);
+   DEBUG_YPARSE   yLOG_value   ("l"         , l);
+   if (l == 0)  ystrlcpy (t, "¤"     , LEN_RECD);
+   else         ystrlcpy (t, a_string, LEN_RECD);
+   DEBUG_YPARSE   yLOG_info    ("t"         , t);
+   ystrlmark  (t, ySTR_HEATH, LEN_RECD);
+   DEBUG_YPARSE   yLOG_info    ("marked"    , r_out);
+   ystrlstore (t, LEN_RECD);
+   DEBUG_YPARSE   yLOG_info    ("stored"    , r_out);
+   DEBUG_YPARSE   yLOG_info    ("x_format"  , x_format);
+   snprintf   (r_out, LEN_RECD, x_format, t);
+   DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+
+
+/*====================------------------------------------====================*/
 /*===----                   variadic driver                            ----===*/
 /*====================------------------------------------====================*/
 static void      o___DRIVER__________________o (void) {;};
 
 char
-yparse_out_variadic    (va_list a_vlist, int n)
+yparse_out_variadic    (char a_speclist [LEN_TITLE], va_list a_vlist)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   int         x_len       =    0;
+   int         i           =    0;
+   char        x_spec      =  '-';
+   char        x_cat       =  '-';
+   llong       x_llong     =    0;
+   double      x_double    =  0.0;
+   uchar      *x_string    = NULL;
+   char        x_out       [LEN_RECD]  = "";
+   int         c           =    0;
+   double      x_val       =  0.0;
+   int         x_end       = NULL;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE  yLOG_point   ("a_speclist", a_speclist);
+   --rce;  if (a_speclist == NULL) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE  yLOG_info    ("a_speclist", a_speclist);
+   x_len = strlen (a_speclist);
+   DEBUG_YPARSE  yLOG_point   ("x_len"     , x_len);
+   --rce;  if (x_len < 1) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(walk fields)--------------------*/
+   --rce;  for (i = 1; i < x_len; ++i) {
+      /*---(get specificition)-----------*/
+      DEBUG_YPARSE  yLOG_value   ("LOOP"      , i);
+      x_spec = a_speclist [i];
+      DEBUG_YPARSE  yLOG_char    ("x_spec"    , x_spec);
+      /*---(get attributes)--------------*/
+      x_cat = yparse_spec_cat  (x_spec);
+      DEBUG_YPARSE  yLOG_char    ("x_cat"     , x_cat);
+      /*---(handle integers)-------------*/
+      if (x_cat == 'i') {
+         x_llong   = va_arg (a_vlist, llong);
+         rc = yparse_out_integer (x_spec, x_llong, x_out);
+         DEBUG_YPARSE  yLOG_value   ("integer"   , rc);
+      }
+      /*---(handle floats)---------------*/
+      else if (x_cat == 'f') {
+         x_double   = va_arg (a_vlist, double);
+         rc = yparse_out_float   (x_spec, x_double, x_out);
+         DEBUG_YPARSE  yLOG_value   ("float"     , rc);
+      }
+      /*---(handle strings)--------------*/
+      else if (x_cat == 's') {
+         x_string   = va_arg (a_vlist, char*);
+         rc = yparse_out_string  (x_spec, x_string, x_out);
+         DEBUG_YPARSE  yLOG_value   ("string"    , rc);
+      }
+      /*---(handle illegal cat)----------*/
+      else {
+         DEBUG_YPARSE  yLOG_note    ("not a legal specification category");
+         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(handle failed write)---------*/
+      if (rc < 0) {
+         DEBUG_YPARSE  yLOG_note    ("failed conversion to field");
+         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(enqueue)------------------------*/
+      rc = yparse_queue_enqueue (&G_qout, x_out);
+      DEBUG_YPARSE  yLOG_value   ("enqueue"   , rc);
+      if (rc < 0) {
+         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(next)------------------------*/
+      ++c;
+      /*---(done)------------------------*/
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return c;
+}
+
+char
+yparse_out_variadic_OLD    (va_list a_vlist, int n)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;

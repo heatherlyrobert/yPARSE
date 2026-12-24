@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5o"
-#define     P_VERTXT    "unit-tested improved yPARSE_out_config and _complete to integrate fancy"
+#define     P_VERNUM    "0.5p"
+#define     P_VERTXT    "reworked yparse_out_variadic to eliminate lots of code"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -390,6 +390,7 @@ char        yparse_spec_by_abbr     (char a_spec, char r_name [LEN_TERSE], char 
 char*       yparse_spec_abbr_unit   (char a_spec);
 char*       yparse_spec_cursor_unit (char a_dir);
 int         yparse_spec_size        (char a_spec);
+char        yparse_spec_cat         (char a_spec);
 /*········´ ´············checking·´ ´·········································*/
 char        yparse_spec__in_next    (void);
 char        yparse_spec_len         (tQUEUE *a_queue);
@@ -431,22 +432,22 @@ char        yPARSE_out_reset        (void);
 char        yparse_out_wrap         (void);
 /*········´ ´················file·´ ´·········································*/
 char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
+char        yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH]);
 char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
-char        yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH]);
 char        yPARSE_out_close        (char a_fancy);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_out__defense     (char a_type);
-/*········´ ´··············string·´ ´·········································*/
-char        yparse__push_string     (char a_func [LEN_TITLE], char a_str [LEN_RECD]);
-char        yPARSE_pushempty        (void);
-char        yPARSE_pushstr          (char a_str [LEN_RECD]);
-/*········´ ´·············numeric·´ ´·········································*/
-char        yparse__push_numeric    (char a_func [LEN_TITLE], double a_val);
-char        yPARSE_pushchar         (uchar  a_val);
-char        yPARSE_pushint          (llong  a_val);
-char        yPARSE_pushfloat        (double a_val);
+/*········´ ´·············details·´ ´·········································*/
+char        yparse_out_integer      (char a_spec, llong a_llong, char r_out [LEN_TITLE]);
+char        yparse_out_float        (char a_spec, double a_double, char r_out [LEN_TITLE]);
+char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
+/*········´ ´············variadic·´ ´·········································*/
+char        yparse_out_variadic     (char a_speclist [LEN_TITLE], va_list a_vlist);
 /*········´ ´···········aggregate·´ ´·········································*/
+char        yparse__popout          (char *a_item);
+char        yparse_aggregate        (void);
 /*········´ ´··············output·´ ´·········································*/
+char        yPARSE_write            (int *n, int *c);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -487,7 +488,7 @@ char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [L
 
 
 char        yparse_in_variadic      (va_list a_vlist, int n);
-char        yparse_out_variadic     (va_list a_vlist, int n);
+char        yparse_out_variadic_OLD (va_list a_vlist, int n);
 
 char*       yparse_base__unit       (char *a_question, int a_num);
 

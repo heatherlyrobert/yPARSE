@@ -224,7 +224,7 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    va_start (x_vlist, a_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   rc = yparse_out_variadic (x_vlist, n);
+   rc = yparse_out_variadic_OLD (x_vlist, n);
    DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
    --rce;  if (n < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -339,7 +339,7 @@ yPARSE_vprintf        (int c, uchar *a_verb, ...)
    /*---(call variadic)------------------*/
    va_start (x_vlist, a_verb);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
-   yparse_out_variadic (x_vlist, n);
+   yparse_out_variadic_OLD (x_vlist, n);
    va_end (x_vlist);
    /*---(write)--------------------------*/
    rc = yPARSE_write (NULL, NULL);

@@ -48,6 +48,7 @@ struct cTYPES {
    /*---(usage)-------------*/
    char        sp_varg;                     /* use with vargs                 */
    char        sp_save;                     /* save-to type                   */
+   short       sp_store;                    /* recommended str size to handle */
    short       sp_size;                     /* final text width               */
    char        sp_sigs;                     /* significant digits             */
    char        sp_decs;                     /* number of decimal digits       */
@@ -80,47 +81,47 @@ struct cTYPES {
  */
 
 static const tTYPES  S_specs [MAX_TYPES] = {
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { '-' , "nothing"     , '-' , "spacer"          , '-' , '-' ,     1 ,     0 ,     0 , ""                , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'c' , "char"        , 'n' , "single char"     , 'c' , 'c' ,     1 ,     3 ,     0 , "%c"              , 'u' ,               31   ,              255   ,                0.0 ,                0.0 , "¬"                        },
-   { 's' , "short"       , 'n' , "short integer"   , 'i' , 's' ,     4 ,     3 ,     0 , "%4d"             , 'i' ,             -999   ,              999   ,                0.0 ,                0.0 , "˜¬¬¬"                     },
-   { 'i' , "integer"     , 'n' , "normal integer"  , 'i' , 'i' ,     8 ,     6 ,     0 , "%7d"             , 'i' ,          -999999   ,           999999   ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬"                 },
-   { 'l' , "long"        , 'n' , "long integer"    , 'l' , 'l' ,    12 ,     9 ,     0 , "%10ld"           , 'L' ,       -999999999LL ,        999999999LL ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬á¬¬¬"             },
-   { 'h' , "huge"        , 'n' , "llong integer"   , 'L' , 'L' ,    20 ,    15 ,     0 , "%16ld"           , 'L' , -999999999999999LL ,  999999999999999LL ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬á¬¬¬á¬¬¬á¬¬¬"     },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { ',' , "comma"       , 'n' , "comma"           , 'i' , 'i' ,    10 ,    10 ,     0 , ""                , 'i' ,         -9999999LL ,          9999999LL ,                0.0 ,                0.0 , "˜¬á¬¬¬á¬¬¬"               },
-   { ';' , "hcomma"      , 'n' , "long comma"      , 'L' , 'L' ,    19 ,    19 ,     0 , ""                , 'L' ,  -99999999999998LL ,   99999999999999LL ,                0.0 ,                0.0 , "˜¬¬á¬¬¬á¬¬¬á¬¬¬á¬¬¬"      },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'u' , "micro"       , 'f' , "micro float"     , 'f' , 'f' ,     6 ,     4 ,     3 , "%6.3f"           , 'f' ,                0   ,                0   ,             -9.999 ,              9.999 , "˜¬´¬¬¬"                   },
-   { 'n' , "nano"        , 'f' , "nano float"      , 'f' , 'f' ,    10 ,     7 ,     6 , "%9.6f"           , 'f' ,                0   ,                0   ,          -9.999999 ,           9.999999 , "˜¬´¬¬¬á¬¬¬"               },
-   { 'k' , "ykine"       , 'f' , "short float"     , 'f' , 'f' ,     6 ,     4 ,     1 , "%6.1f"           , 'f' ,                0   ,                0   ,             -999.9 ,              999.9 , "˜¬¬¬´¬"                   },
-   { 'f' , "float"       , 'f' , "normal float"    , 'f' , 'f' ,     9 ,     6 ,     2 , "%8.2f"           , 'f' ,                0   ,                0   ,           -9999.99 ,            9999.99 , "˜¬á¬¬¬´¬¬"                },
-   { 'd' , "double"      , 'f' , "double float"    , 'D' , 'D' ,    12 ,     9 ,     3 , "%11.3lf"         , 'f' ,                0   ,                0   ,        -999999.999 ,         999999.999 , "˜¬¬¬á¬¬¬´¬¬¬"             },
-   { 't' , "technical"   , 'f' , "technical"       , 'D' , 'D' ,    21 ,    15 ,     6 , ""                , 'D' ,                0   ,                0   ,  -999999999.999999 ,   999999999.999999 , "¬¬¬á¬¬¬á¬¬¬´¬¬¬á¬¬¬·˜"    },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'e' , "sml-exp"     , 'f' , "small exponent"  , 'D' , 'D' ,    10 ,     4 ,     3 , "%2.3e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬Ë˜¬¬"               },
-   { 'm' , "med-exp"     , 'f' , "normal exponent" , 'D' , 'D' ,    14 ,     7 ,     6 , "%2.6e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬Ë˜¬¬"           },
-   { 'b' , "big-exp"     , 'f' , "large exponent"  , 'D' , 'D' ,    22 ,    13 ,    12 , "%2.12e"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬á¬¬¬á¬¬¬Ë˜¬¬"   },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   { 'C' , "single"      , 's' , "one char string" , 's' , '*' ,     2 ,     0 ,     0 , "%-1.1s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'S' , "short"       , 's' , "short string"    , 's' , '*' ,     5 ,     0 ,     0 , "%-4.4s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'T' , "terse"       , 's' , "terse string"    , 's' , '*' ,    10 ,     0 ,     0 , "%-9.9s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'U' , "user"        , 's' , "user string"     , 's' , '*' ,    12 ,     0 ,     0 , "%-11.11s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'L' , "label"       , 's' , "label string"    , 's' , '*' ,    20 ,     0 ,     0 , "%-19.19s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { '3' , "thirty"      , 's' , "thirty string"   , 's' , '*' ,    30 ,     0 ,     0 , "%-29.29s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { '4' , "forty"       , 's' , "forty string"    , 's' , '*' ,    40 ,     0 ,     0 , "%-39.39s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'D' , "desc"        , 's' , "desc string"     , 's' , '*' ,    50 ,     0 ,     0 , "%-49.49s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { '6' , "sixty"       , 's' , "sixty string"    , 's' , '*' ,    60 ,     0 ,     0 , "%-59.59s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { '7' , "seventy"     , 's' , "seventy string"  , 's' , '*' ,    70 ,     0 ,     0 , "%-69.69s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { '8' , "eighty"      , 's' , "eighty string"   , 's' , '*' ,    80 ,     0 ,     0 , "%-79.79s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'H' , "hundred"     , 's' , "hundred string"  , 's' , '*' ,   100 ,     0 ,     0 , "%-99.99s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'F' , "full"        , 's' , "two-hundred"     , 's' , '*' ,   200 ,     0 ,     0 , "%-199.199s"      , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'R' , "recd"        , 's' , "two-thousand"    , 's' , '*' ,  2000 ,     0 ,     0 , "%-1999.1999s"    , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   { 'O' , "open"        , 's' , "open string"     , 's' , '*' ,  2000 ,     0 ,     0 , "%s"              , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
-   {  0  , "end-of-types", '-' , ""                , '-' , '-' ,     0 ,     0 ,     0 , ""                , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
-   /*-A-   ---name-------  -C-   ---description----  -V-   -S-  -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { '-' , "nothing"     , '-' , "spacer"          , '-' , '-' , 0        ,    1 ,     0 ,     0 , ""                , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { 'c' , "char"        , 'n' , "single char"     , 'c' , 'c' , LEN_SHORT,    1 ,     3 ,     0 , "%c"              , 'u' ,               31   ,              255   ,                0.0 ,                0.0 , "¬"                        },
+   { 's' , "short"       , 'n' , "short integer"   , 'i' , 's' , LEN_SHORT,    4 ,     3 ,     0 , "%4d"             , 'i' ,             -999   ,              999   ,                0.0 ,                0.0 , "˜¬¬¬"                     },
+   { 'i' , "integer"     , 'n' , "normal integer"  , 'i' , 'i' , LEN_TERSE,    8 ,     6 ,     0 , "%7d"             , 'i' ,          -999999   ,           999999   ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬"                 },
+   { 'l' , "long"        , 'n' , "long integer"    , 'l' , 'l' , LEN_LABEL,   12 ,     9 ,     0 , "%10ld"           , 'L' ,       -999999999LL ,        999999999LL ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬á¬¬¬"             },
+   { 'h' , "huge"        , 'n' , "llong integer"   , 'L' , 'L' , LEN_TITLE,   20 ,    15 ,     0 , "%16ld"           , 'L' , -999999999999999LL ,  999999999999999LL ,                0.0 ,                0.0 , "˜¬¬¬á¬¬¬á¬¬¬á¬¬¬á¬¬¬"     },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { ',' , "comma"       , 'n' , "comma"           , 'i' , 'i' , LEN_USER ,   10 ,    10 ,     0 , ""                , 'i' ,         -9999999LL ,          9999999LL ,                0.0 ,                0.0 , "˜¬á¬¬¬á¬¬¬"               },
+   { ';' , "hcomma"      , 'n' , "long comma"      , 'L' , 'L' , LEN_LABEL,   19 ,    19 ,     0 , ""                , 'L' ,  -99999999999998LL ,   99999999999999LL ,                0.0 ,                0.0 , "˜¬¬á¬¬¬á¬¬¬á¬¬¬á¬¬¬"      },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { 'u' , "micro"       , 'f' , "micro float"     , 'f' , 'f' , LEN_TERSE,    6 ,     4 ,     3 , "%6.3f"           , 'f' ,                0   ,                0   ,             -9.999 ,              9.999 , "˜¬´¬¬¬"                   },
+   { 'n' , "nano"        , 'f' , "nano float"      , 'f' , 'f' , LEN_LABEL,   10 ,     7 ,     6 , "%9.6f"           , 'f' ,                0   ,                0   ,          -9.999999 ,           9.999999 , "˜¬´¬¬¬á¬¬¬"               },
+   { 'k' , "ykine"       , 'f' , "short float"     , 'f' , 'f' , LEN_TERSE,    6 ,     4 ,     1 , "%6.1f"           , 'f' ,                0   ,                0   ,             -999.9 ,              999.9 , "˜¬¬¬´¬"                   },
+   { 'f' , "float"       , 'f' , "normal float"    , 'f' , 'f' , LEN_TERSE,    9 ,     6 ,     2 , "%8.2f"           , 'f' ,                0   ,                0   ,           -9999.99 ,            9999.99 , "˜¬á¬¬¬´¬¬"                },
+   { 'd' , "double"      , 'f' , "double float"    , 'D' , 'D' , LEN_LABEL,   12 ,     9 ,     3 , "%11.3lf"         , 'f' ,                0   ,                0   ,        -999999.999 ,         999999.999 , "˜¬¬¬á¬¬¬´¬¬¬"             },
+   { 't' , "technical"   , 'f' , "technical"       , 'D' , 'D' , LEN_TITLE,   21 ,    15 ,     6 , ""                , 'D' ,                0   ,                0   ,  -999999999.999999 ,   999999999.999999 , "¬¬¬á¬¬¬á¬¬¬´¬¬¬á¬¬¬·˜"    },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { 'e' , "sml-exp"     , 'f' , "small exponent"  , 'D' , 'D' , LEN_LABEL,   10 ,     4 ,     3 , "%2.3e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬Ë˜¬¬"               },
+   { 'm' , "med-exp"     , 'f' , "normal exponent" , 'D' , 'D' , LEN_LABEL,   14 ,     7 ,     6 , "%2.6e"           , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬Ë˜¬¬"           },
+   { 'b' , "big-exp"     , 'f' , "large exponent"  , 'D' , 'D' , LEN_TITLE,   22 ,    13 ,    12 , "%2.12e"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , "˜¬´¬¬¬á¬¬¬á¬¬¬á¬¬¬Ë˜¬¬"   },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   { 'C' , "single"      , 's' , "one char string" , 's' , '*' , LEN_SHORT,    1 ,     0 ,     0 , "%-1.1s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'S' , "short"       , 's' , "short string"    , 's' , '*' , LEN_SHORT,    4 ,     0 ,     0 , "%-4.4s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'T' , "terse"       , 's' , "terse string"    , 's' , '*' , LEN_TERSE,    9 ,     0 ,     0 , "%-9.9s"          , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'U' , "user"        , 's' , "user string"     , 's' , '*' , LEN_USER ,   11 ,     0 ,     0 , "%-11.11s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'L' , "label"       , 's' , "label string"    , 's' , '*' , LEN_LABEL,   19 ,     0 ,     0 , "%-19.19s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { '3' , "thirty"      , 's' , "thirty string"   , 's' , '*' , LEN_TITLE,   29 ,     0 ,     0 , "%-29.29s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { '4' , "forty"       , 's' , "forty string"    , 's' , '*' , LEN_DESC ,   39 ,     0 ,     0 , "%-39.39s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'D' , "desc"        , 's' , "desc string"     , 's' , '*' , LEN_DESC ,   49 ,     0 ,     0 , "%-49.49s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { '6' , "sixty"       , 's' , "sixty string"    , 's' , '*' , LEN_HUND ,   59 ,     0 ,     0 , "%-59.59s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { '7' , "seventy"     , 's' , "seventy string"  , 's' , '*' , LEN_HUND ,   69 ,     0 ,     0 , "%-69.69s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { '8' , "eighty"      , 's' , "eighty string"   , 's' , '*' , LEN_HUND ,   79 ,     0 ,     0 , "%-79.79s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'H' , "hundred"     , 's' , "hundred string"  , 's' , '*' , LEN_HUND ,   99 ,     0 ,     0 , "%-99.99s"        , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'F' , "full"        , 's' , "two-hundred"     , 's' , '*' , LEN_FULL ,  199 ,     0 ,     0 , "%-199.199s"      , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'R' , "recd"        , 's' , "two-thousand"    , 's' , '*' , LEN_RECD , 1999 ,     0 ,     0 , "%-1999.1999s"    , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   { 'O' , "open"        , 's' , "open string"     , 's' , '*' , LEN_RECD , 1999 ,     0 ,     0 , "%s"              , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
+   {  0  , "end-of-types", '-' , ""                , '-' , '-' , 0        ,    0 ,     0 ,     0 , ""                , '-' ,                0   ,                0   ,                0.0 ,                0.0 , ""                         },
+   /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
 };
 static char  S_valid       [LEN_DESC]   = "";
 static char  S_strings     [LEN_LABEL]  = "";
@@ -410,11 +411,19 @@ yparse_spec_cursor_unit (char a_dir)
 }
 
 int
-yparse_spec_size         (char a_spec)
+yparse_spec_size        (char a_spec)
 {
    short  l = 0;
    yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, &l  , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
    return l;
+}
+
+char
+yparse_spec_cat         (char a_spec)
+{
+   char x_cat = '-';
+   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, &x_cat, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   return x_cat;
 }
 
 
