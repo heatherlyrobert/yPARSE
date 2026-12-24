@@ -56,8 +56,8 @@ yparse_fancy__write     (char a_line [LEN_RECD])
    /*---(header)-------------------------*/
    DEBUG_YPARSE yLOG_senter  (__FUNCTION__);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE yLOG_spoint  (s_qout.q_file);
-   --rce;  if (s_qout.q_file == NULL) {
+   DEBUG_YPARSE yLOG_spoint  (G_qout.qu_file);
+   --rce;  if (G_qout.qu_file == NULL) {
       DEBUG_YPARSE yLOG_snote   ("file not open");
       DEBUG_YPARSE yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
@@ -69,7 +69,7 @@ yparse_fancy__write     (char a_line [LEN_RECD])
       return rce;
    }
    /*---(print)--------------------------*/
-   fprintf (s_qout.q_file, "%s\n", a_line);
+   fprintf (G_qout.qu_file, "%s¦", a_line);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE yLOG_sexit   (__FUNCTION__);
    return RC_POSITIVE;
@@ -150,10 +150,10 @@ yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE],
       DEBUG_YPARSE   yLOG_value   ("oneline"   , rc);
    }
    /*---(output file)--------------------*/
-   DEBUG_YPARSE   yLOG_point   ("q_loc"     , s_qout.q_loc);
-   if (s_qout.q_loc != NULL) {
-      DEBUG_YPARSE   yLOG_info    ("q_loc"     , s_qout.q_loc);
-      rc = yPARSE_uprintf ("#]", "TO"  , "filename", s_qout.q_loc);
+   DEBUG_YPARSE   yLOG_point   ("qu_loc"     , G_qout.qu_loc);
+   if (G_qout.qu_loc != NULL) {
+      DEBUG_YPARSE   yLOG_info    ("qu_loc"     , G_qout.qu_loc);
+      rc = yPARSE_uprintf ("#]", "TO"  , "filename", G_qout.qu_loc);
       DEBUG_YPARSE   yLOG_value   ("file"      , rc);
    }
    DEBUG_YPARSE   yLOG_point   ("a_content" , a_content);
@@ -185,7 +185,7 @@ yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE],
    }
    /*---(call for more)------------------*/
    if (a_additional != NULL) {
-      fprintf  (s_qout.q_file, "##\n");
+      fprintf  (G_qout.qu_file, "##¦");
       a_additional   ();
    }
    /*---(complete)-----------------------*/
@@ -348,8 +348,8 @@ yPARSE_spacer           (char a_lines)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_senter  (__FUNCTION__);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_spoint  (s_qout.q_file);
-   --rce;  if (s_qout.q_file == NULL) {
+   DEBUG_YPARSE  yLOG_spoint  (G_qout.qu_file);
+   --rce;  if (G_qout.qu_file == NULL) {
       DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
@@ -358,7 +358,7 @@ yPARSE_spacer           (char a_lines)
    DEBUG_YPARSE  yLOG_snote   ("print");
    if (a_lines < 1)  a_lines = 1;
    if (a_lines > 5)  a_lines = 5;
-   for (i = 0; i < a_lines; ++i)   fprintf  (s_qout.q_file, "\n");
+   for (i = 0; i < a_lines; ++i)   fprintf  (G_qout.qu_file, "¦");
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_sexit   (__FUNCTION__);
    return 0;

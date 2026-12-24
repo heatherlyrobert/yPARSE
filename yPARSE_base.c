@@ -55,21 +55,32 @@ char yparse_print [LEN_RECD];
 /*====================------------------------------------====================*/
 static void      o___UTILITY_________________o (void) {;}
 
+
 char*      /* ---- : return library versioning information -------------------*/
 yPARSE_version          (void)
-{
-   char    t [20] = "";
+{  /*---(design notes)-------------------*/
+   /*
+    *    123456789-12 123456789-12  1234 å>
+    *    hepthaestus· [gcc·built·]  0.5n åall yparse_spec detailed functions unit-tested, variadic nextæ 
+    */
+   /*---(locals)-----------+-----+-----+-*/
+   char        x_comp      [LEN_LABEL] = "";
+   char        x_name      [LEN_LABEL] = "";
+   /*---(compilier check)----------------*/
 #if    __TINYC__ > 0
-   strncpy (t, "[tcc built  ]", 15);
-#elif  __GNUC__  > 0
-   strncpy (t, "[gnu gcc    ]", 15);
+   strcpy (x_comp, "[tcc·built·]");
 #elif  __HEPH__  > 0
-   strncpy (t, "[hephaestus ]", 18);
+   strcpy (x_comp, "[cbang·made]");
+#elif  __GNUC__  > 0
+   strcpy (x_comp, "[gcc·built·]");
 #else
-   strncpy (t, "[unknown    ]", 15);
+   strcpy (x_comp, "[··········]");
 #endif
-   snprintf (yPARSE_ver, 100, "%s   %s : %s", t, P_VERNUM, P_VERTXT);
-   return yPARSE_ver;
+   /*---(format result)------------------*/
+   snprintf (x_name, LEN_LABEL, "%s························", P_BASENAME);
+   sprintf (yparse_print, "%-12.12s %-12.12s  %-4.4s å%sæ", x_name, x_comp, P_VERNUM, P_VERTXT);
+   /*---(complete)-----------------------*/
+   return yparse_print;
 }
 
 

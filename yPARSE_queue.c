@@ -62,55 +62,55 @@ yparse_queue__wipe      (tQUEUE *a_queue, char a_type)
    tFIELD     *x_curr      = NULL;
    /*---(naming)-------------------------*/
    if (a_type != 0 && strchr ("*"   , a_type) != 0) {
-      a_queue->q_dir      =  '-';
-      strcpy (a_queue->q_label, "");
+      a_queue->qu_dir      =  '-';
+      strcpy (a_queue->qu_label, "");
    }
    /*---(handler)------------------------*/
    if (a_type != 0 && strchr ("*i"  , a_type) != 0) {
-      a_queue->q_handler  = NULL;
+      a_queue->qu_handler  = NULL;
    }
    /*---(master data)--------------------*/
    if (a_type != 0 && strchr ("*ipr", a_type) != 0) {
-      a_queue->q_iverb    =   -1;
-      strcpy (a_queue->q_verb, "");
-      strcpy (a_queue->q_spec, "");
-      a_queue->q_nspec    =    0;
-      a_queue->q_good     =  '-';
-      a_queue->q_hidden   =  '-';
+      a_queue->qu_iverb    =   -1;
+      strcpy (a_queue->qu_verb, "");
+      strcpy (a_queue->qu_spec, "");
+      a_queue->qu_nspec    =    0;
+      a_queue->qu_good     =  '-';
+      a_queue->qu_hidden   =  '-';
    }
    /*---(file)---------------------------*/
    if (a_type != 0 && strchr ("*i"  , a_type) != 0) {
-      strcpy (a_queue->q_loc, "");
-      a_queue->q_file     = NULL;
+      strcpy (a_queue->qu_loc, "");
+      a_queue->qu_file     = NULL;
    }
    /*---(statistics)---------------------*/
    if (a_type != 0 && strchr ("*ir" , a_type) != 0) {
-      a_queue->q_nfull    =    0;
-      a_queue->q_nused    =    0;
-      a_queue->q_ncurr    =    0;
+      a_queue->qu_nfull    =    0;
+      a_queue->qu_nused    =    0;
+      a_queue->qu_ncurr    =    0;
    }
    /*---(record)-------------------------*/
    if (a_type != 0 && strchr ("*ipr", a_type) != 0) {
-      ystrlcpy (a_queue->q_recd , ""     , LEN_RECD);
-      a_queue->q_len      =    0;
-      a_queue->q_nfield   =    0;
+      ystrlcpy (a_queue->qu_recd , ""     , LEN_RECD);
+      a_queue->qu_len      =    0;
+      a_queue->qu_nfield   =    0;
    }
    /*---(fields)-------------------------*/
    if (a_type != 0 && strchr ("pr", a_type) != 0) {
-      x_curr = a_queue->q_head;
+      x_curr = a_queue->qu_head;
       while (x_curr != NULL) {
          yparse_queue_dequeue (a_queue, NULL);
-         x_curr = a_queue->q_head;
+         x_curr = a_queue->qu_head;
       }
    }
    /*---(field counters)-----------------*/
    if (a_type != 0 && strchr ("*ipr", a_type) != 0) {
-      a_queue->q_head     = NULL;
-      a_queue->q_tail     = NULL;
-      a_queue->q_count    =    0;
-      a_queue->q_first    =   -1;
-      a_queue->q_last     =   -1;
-      a_queue->q_curr     =    0;
+      a_queue->qu_head     = NULL;
+      a_queue->qu_tail     = NULL;
+      a_queue->qu_count    =    0;
+      a_queue->qu_first    =   -1;
+      a_queue->qu_last     =   -1;
+      a_queue->qu_curr     =    0;
    }
    /*---(complete)-----------------------*/
    return 1;
@@ -132,8 +132,8 @@ yparse_queue_init       (tQUEUE *a_queue, char a_dir, char a_label [LEN_SHORT])
    --rce;  if (a_dir   == 0    || strchr ("IO", a_dir) == NULL)  return rce;
    --rce;  if (a_label == NULL || a_label [0] == '\0')           return rce;
    /*---(master data)--------------------*/
-   a_queue->q_dir      = a_dir;
-   ystrlcpy (a_queue->q_label, a_label, LEN_SHORT);
+   a_queue->qu_dir      = a_dir;
+   ystrlcpy (a_queue->qu_label, a_label, LEN_SHORT);
    /*---(complete)-----------------------*/
    return 1;
 }
@@ -181,15 +181,15 @@ yparse_queue__defense   (tQUEUE *a_queue, char a_action)
       return 0;
    }
    /*---(check direction)----------*/
-   DEBUG_YPARSE  yLOG_schar   (a_queue->q_dir);
-   --rce;  if (a_queue->q_dir == 0 || strchr ("IO", a_queue->q_dir) == NULL) {
+   DEBUG_YPARSE  yLOG_schar   (a_queue->qu_dir);
+   --rce;  if (a_queue->qu_dir == 0 || strchr ("IO", a_queue->qu_dir) == NULL) {
       DEBUG_YPARSE  yLOG_snote   ("queue direction not legal");
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
    /*---(queue label check)--------------*/
-   DEBUG_YPARSE  yLOG_snote   (a_queue->q_label);
-   l = ystrllen (a_queue->q_label, LEN_SHORT);
+   DEBUG_YPARSE  yLOG_snote   (a_queue->qu_label);
+   l = ystrllen (a_queue->qu_label, LEN_SHORT);
    DEBUG_YPARSE  yLOG_sint    (l);
    --rce;  if (l <= 0  || l >= LEN_SHORT) {
       DEBUG_YPARSE  yLOG_snote   ("file label empty or too long (>4 char)");
@@ -197,16 +197,16 @@ yparse_queue__defense   (tQUEUE *a_queue, char a_action)
       return rce;
    }
    /*---(check loc/file)-----------*/
-   DEBUG_YPARSE  yLOG_snote   (a_queue->q_loc);
-   DEBUG_YPARSE  yLOG_spoint  (a_queue->q_file);
+   DEBUG_YPARSE  yLOG_snote   (a_queue->qu_loc);
+   DEBUG_YPARSE  yLOG_spoint  (a_queue->qu_file);
    /*---(check input)--------------*/
    --rce;  if (a_action == '<') {
-      if (strcmp (a_queue->q_loc, "") != 0) {
+      if (strcmp (a_queue->qu_loc, "") != 0) {
          DEBUG_YPARSE  yLOG_snote   ("file loc already filled");
          DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
-      if (a_queue->q_file != NULL) {
+      if (a_queue->qu_file != NULL) {
          DEBUG_YPARSE  yLOG_snote   ("file already open");
          DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
@@ -214,12 +214,12 @@ yparse_queue__defense   (tQUEUE *a_queue, char a_action)
    }
    /*---(check output)-------------*/
    --rce;  if (a_action == '>') {
-      if (strcmp (a_queue->q_loc, "") == 0) {
+      if (strcmp (a_queue->qu_loc, "") == 0) {
          DEBUG_YPARSE  yLOG_snote   ("file location is empty");
          DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
       }
-      if (a_queue->q_file == NULL) {
+      if (a_queue->qu_file == NULL) {
          DEBUG_YPARSE  yLOG_snote   ("file already closed");
          DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
          return rce;
@@ -255,13 +255,13 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
    }
    DEBUG_YPARSE  yLOG_info    ("a_name"    , a_name);
    /*---(check for special files)--------*/
-   --rce;  switch (a_queue->q_dir) {
+   --rce;  switch (a_queue->qu_dir) {
    case 'I'  :
       DEBUG_YPARSE  yLOG_note    ("openning for input/reading");
       ystrlcpy (x_dir, "rt", LEN_LABEL);
       if (strcmp ("stdin"  , a_name) == 0) {
-         ystrlcpy (a_queue->q_loc, a_name, LEN_PATH);
-         a_queue->q_file  = stdin;
+         ystrlcpy (a_queue->qu_loc, a_name, LEN_PATH);
+         a_queue->qu_file  = stdin;
          DEBUG_YPARSE  yLOG_note    ("stdin is ready");
          DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
          return 2;
@@ -271,15 +271,15 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
       DEBUG_YPARSE  yLOG_note    ("openning for output/writing");
       ystrlcpy (x_dir, "wt", LEN_LABEL);
       if (strcmp ("stdout" , a_name) == 0) {
-         ystrlcpy (a_queue->q_loc, a_name, LEN_PATH);
-         a_queue->q_file  = stdout;
+         ystrlcpy (a_queue->qu_loc, a_name, LEN_PATH);
+         a_queue->qu_file  = stdout;
          DEBUG_YPARSE  yLOG_note    ("stdout is ready");
          DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
          return 3;
       }
       if (strcmp ("unit"   , a_name) == 0) {
-         ystrlcpy (a_queue->q_loc, a_name, LEN_PATH);
-         a_queue->q_file  = NULL;
+         ystrlcpy (a_queue->qu_loc, a_name, LEN_PATH);
+         a_queue->qu_file  = NULL;
          DEBUG_YPARSE  yLOG_note    ("unit-testing null file is ready");
          DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
          return 4;
@@ -310,7 +310,7 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
       break;
    }
    /*---(check status)-------------------*/
-   --rce;  if (a_queue->q_dir == 'I') {
+   --rce;  if (a_queue->qu_dir == 'I') {
       if (x_type == YENV_NONE) {
          DEBUG_YPARSE  yLOG_note    ("input file does not exist");
          DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -326,16 +326,16 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
       }
    }
    /*---(open file)----------------------*/
-   a_queue->q_file = fopen (a_name, x_dir);
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , a_queue->q_file);
-   --rce;  if (a_queue->q_file == NULL) {
+   a_queue->qu_file = fopen (a_name, x_dir);
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , a_queue->qu_file);
+   --rce;  if (a_queue->qu_file == NULL) {
       DEBUG_YPARSE  yLOG_note    ("file could not be openned");
-      strcpy (a_queue->q_loc, "");
+      strcpy (a_queue->qu_loc, "");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(prepare)------------------*/
-   ystrlcpy (a_queue->q_loc, a_name, LEN_PATH);
+   ystrlcpy (a_queue->qu_loc, a_name, LEN_PATH);
    /*---(complete)-----------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 1;
@@ -357,39 +357,39 @@ yparse_queue_close      (tQUEUE *a_queue)
       return rce;
    }
    /*---(check for pipes)----------------*/
-   if (strcmp ("stdin" , a_queue->q_loc) == 0) {
+   if (strcmp ("stdin" , a_queue->qu_loc) == 0) {
       DEBUG_YPARSE  yLOG_note    ("deassigning stdin (not close)");
-      a_queue->q_file = NULL;
-      strcpy (a_queue->q_loc, "");
+      a_queue->qu_file = NULL;
+      strcpy (a_queue->qu_loc, "");
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return 2;
    }
-   if (strcmp ("stdout", a_queue->q_loc) == 0) {
+   if (strcmp ("stdout", a_queue->qu_loc) == 0) {
       DEBUG_YPARSE  yLOG_note    ("deassigning stdout (not close)");
-      a_queue->q_file = NULL;
-      strcpy (a_queue->q_loc, "");
+      a_queue->qu_file = NULL;
+      strcpy (a_queue->qu_loc, "");
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return 3;
    }
-   if (strcmp ("unit"  , a_queue->q_loc) == 0) {
+   if (strcmp ("unit"  , a_queue->qu_loc) == 0) {
       DEBUG_YPARSE  yLOG_note    ("deassigning unit (not close)");
-      a_queue->q_file = NULL;
-      strcpy (a_queue->q_loc, "");
+      a_queue->qu_file = NULL;
+      strcpy (a_queue->qu_loc, "");
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return 4;
    }
    /*---(flush)--------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("q_dir"     , a_queue->q_dir);
-   if (a_queue->q_dir == 'O') {
+   DEBUG_YPARSE  yLOG_char    ("qu_dir"     , a_queue->qu_dir);
+   if (a_queue->qu_dir == 'O') {
       DEBUG_YPARSE  yLOG_note    ("flushing output");
-      fflush (a_queue->q_file);
+      fflush (a_queue->qu_file);
    }
    /*---(close file)---------------------*/
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , a_queue->q_file);
-   fclose  (a_queue->q_file);
-   strcpy (a_queue->q_loc, "");
-   a_queue->q_file = NULL;
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , a_queue->q_file);
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , a_queue->qu_file);
+   fclose  (a_queue->qu_file);
+   strcpy (a_queue->qu_loc, "");
+   a_queue->qu_file = NULL;
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , a_queue->qu_file);
    /*---(complete)-----------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 1;
@@ -426,16 +426,17 @@ yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD])
    }
    DEBUG_YPARSE  yLOG_info    ("a_data"    , a_data);
    /*---(full queue)---------------------*/
-   DEBUG_YPARSE  yLOG_value   ("q_last"    , a_queue->q_last);
-   --rce;  if (a_queue->q_last >= MAX_FIELD)  {
+   DEBUG_YPARSE  yLOG_value   ("qu_last"    , a_queue->qu_last);
+   --rce;  if (a_queue->qu_last >= MAX_FIELD)  {
       DEBUG_YPARSE  yLOG_note    ("already full");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(create)-------------------------*/
-   x_new = (tFIELD *) malloc (sizeof (tFIELD));
+   rc = yENV_new ("field", sizeof (tFIELD), &x_new, NULL, '-', NULL);
+   DEBUG_YPARSE  yLOG_value   ("new"       , rc);
    DEBUG_YPARSE  yLOG_point   ("x_new"     , x_new);
-   --rce;  if (x_new == NULL) {
+   --rce;  if (rc < 0 || x_new == NULL) {
       DEBUG_YPARSE  yLOG_note    ("malloc failed");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -444,27 +445,27 @@ yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD])
    x_new->fe_next = NULL;
    x_new->fe_prev = NULL;
    /*---(attatch)------------------------*/
-   if (a_queue->q_head == NULL) {
+   if (a_queue->qu_head == NULL) {
       DEBUG_YPARSE  yLOG_note    ("first");
-      a_queue->q_head       = x_new;
-      a_queue->q_tail       = x_new;
+      a_queue->qu_head   = x_new;
+      a_queue->qu_tail   = x_new;
    } else  {
       DEBUG_YPARSE  yLOG_note    ("append");
-      a_queue->q_tail->fe_next = x_new;
-      x_new->fe_prev           = a_queue->q_tail;
-      a_queue->q_tail         = x_new;
+      a_queue->qu_tail->fe_next = x_new;
+      x_new->fe_prev    = a_queue->qu_tail;
+      a_queue->qu_tail   = x_new;
    }
    /*---(update counters)----------------*/
-   ++a_queue->q_count;
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , a_queue->q_count);
-   ++a_queue->q_last;
-   DEBUG_YPARSE  yLOG_value   ("q_last"    , a_queue->q_last);
-   if (a_queue->q_first <  0) a_queue->q_first = 0;
-   if (a_queue->q_count == 1) a_queue->q_first = a_queue->q_last;
-   DEBUG_YPARSE  yLOG_value   ("q_first"   , a_queue->q_first);
+   ++a_queue->qu_count;
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , a_queue->qu_count);
+   ++a_queue->qu_last;
+   DEBUG_YPARSE  yLOG_value   ("qu_last"    , a_queue->qu_last);
+   if (a_queue->qu_first <  0) a_queue->qu_first = 0;
+   if (a_queue->qu_count == 1) a_queue->qu_first = a_queue->qu_last;
+   DEBUG_YPARSE  yLOG_value   ("qu_first"   , a_queue->qu_first);
    /*---(populate)-----------------------*/
    DEBUG_YPARSE  yLOG_note    ("populate");
-   x_new->fe_seq  = a_queue->q_last;
+   x_new->fe_seq  = a_queue->qu_last;
    x_new->fe_data = strdup (a_data);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
@@ -490,45 +491,45 @@ yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD])
       return rce;
    }
    /*---(empty queue)--------------------*/
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , a_queue->q_count);
-   --rce;  if (a_queue->q_count <= 0) {
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , a_queue->qu_count);
+   --rce;  if (a_queue->qu_count <= 0) {
       DEBUG_YPARSE  yLOG_note    ("empty, nothing to do");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(empty queue)--------------------*/
-   DEBUG_YPARSE  yLOG_point   ("q_head"    , a_queue->q_head);
-   --rce;  if (a_queue->q_head == NULL)  {
+   DEBUG_YPARSE  yLOG_point   ("qu_head"    , a_queue->qu_head);
+   --rce;  if (a_queue->qu_head == NULL)  {
       DEBUG_YPARSE  yLOG_note    ("empty queue");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(copy and clear)-----------------*/
-   if (r_data != NULL)  ystrlcpy (r_data, a_queue->q_head->fe_data, LEN_RECD);
-   if (a_queue->q_head->fe_data != NULL) {
+   if (r_data != NULL)  ystrlcpy (r_data, a_queue->qu_head->fe_data, LEN_RECD);
+   if (a_queue->qu_head->fe_data != NULL) {
       DEBUG_YPARSE  yLOG_note    ("free item");
-      free (a_queue->q_head->fe_data);
+      free (a_queue->qu_head->fe_data);
    }
    /*---(single entry)-------------------*/
-   if (a_queue->q_tail == a_queue->q_head) {
+   if (a_queue->qu_tail == a_queue->qu_head) {
       DEBUG_YPARSE  yLOG_note    ("single item");
-      free (a_queue->q_head);
-      a_queue->q_tail  = a_queue->q_head = NULL;
+      free (a_queue->qu_head);
+      a_queue->qu_tail  = a_queue->qu_head = NULL;
    }
    /*---(multi entry)--------------------*/
    else {
       DEBUG_YPARSE  yLOG_note    ("multiple items");
-      x_save  = a_queue->q_head->fe_next;
+      x_save  = a_queue->qu_head->fe_next;
       x_save->fe_prev = NULL;
-      free (a_queue->q_head);
-      a_queue->q_head  = x_save;
+      free (a_queue->qu_head);
+      a_queue->qu_head  = x_save;
    }
    /*---(update counters)----------------*/
-   --a_queue->q_count;
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , a_queue->q_count);
-   DEBUG_YPARSE  yLOG_value   ("q_last"    , a_queue->q_last);
-   if (a_queue->q_count > 0)  ++a_queue->q_first;
-   DEBUG_YPARSE  yLOG_value   ("q_first"   , a_queue->q_first);
+   --a_queue->qu_count;
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , a_queue->qu_count);
+   DEBUG_YPARSE  yLOG_value   ("qu_last"    , a_queue->qu_last);
+   if (a_queue->qu_count > 0)  ++a_queue->qu_first;
+   DEBUG_YPARSE  yLOG_value   ("qu_first"   , a_queue->qu_first);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 1;
@@ -547,83 +548,24 @@ yparse_queue_count      (tQUEUE *a_queue)
    char        rc          =    0;
    rc = yparse_queue__defense   (a_queue, '´');
    if (rc < 0)  return rc;
-   return a_queue->q_count;
-}
-
-   if (d_entry != NULL) {
-      DEBUG_YDLST  yLOG_note    ("requested d_entry");
-      if (x_node->fe_prev != NULL) {
-         if (x_node->fe_prev->fe_data != NULL) snprintf (x_prev, 31, "%s······························", x_node->fe_prev->fe_data);
-         else                                strcpy   (x_prev, "(null)························");
-         ystrldchg (x_prev, ' ', '²', LEN_TITLE);
-      }
-      if (x_node->fe_data != NULL) snprintf (x_curr, 31, "%s······························", x_node->fe_data);
-      ystrldchg (x_curr, ' ', '²', LEN_TITLE);
-      if (x_node->fe_next != NULL) {
-         if (x_node->fe_next->fe_data != NULL) snprintf (x_next, 31, "%s······························", x_node->fe_next->fe_data);
-         else                                strcpy   (x_next, "(null)························");
-         ystrldchg (x_next, ' ', '²', LEN_TITLE);
-      }
-      sprintf (d_entry, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->fe_seq, x_curr, x_prev, x_next);
-   }
-
-char*
-yparse_queue__entry     (char a_seq)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        x_seq       [LEN_SHORT] = "";
-
-
-   char        x_terse     [LEN_TERSE] = "";
-   char        x_name      [LEN_TITLE] = "";
-   char        x_hex       [LEN_TERSE] = "";
-   char        x_value     [LEN_LABEL] = "";
-   /*---(defenses)-----------------------*/
-   if (n <  -3)        return "(underflow)";
-   if (n >= G_nback)   return "(n/a)";
-   if (n >= MAX_BACK)  return "(overflow)";
-   /*---(helpers)------------------------*/
-   if (n <  -1) {
-      ystrlcpy (G_print, "seq  terse--  name----------------  hex----  -----value  Ï", LEN_HUND);
-      if (n == -2)  G_print [0] = G_print [1] = '#';
-      return G_print;
-   }
-   if (n == -1) {
-      ystrlcpy (G_print, "´·  ´······  ´···················  ´······  ·········-  Ï", LEN_HUND);
-      return G_print;
-   }
-   /*---(back line)----------------------*/
-   ystrlcpy (x_seq  , yconv_padn_direct (x_node->fe_seq       ,  3, '†', '.', '*'), LEN_SHORT);
-
-   ystrlcpy (x_terse, yconv_pad_direct  (G_backs [n].bg_terse,  8, '‡', '.', '*'), LEN_TERSE);
-   ystrlcpy (x_name , yconv_pad_direct  (G_backs [n].bg_name , 20, '‡', '.', '*'), LEN_TITLE);
-   ystrlcpy (x_hex  , yconv_pad_direct  (G_backs [n].bg_hex  ,  7, '‡', '.', '*'), LEN_TERSE);
-   ystrlcpy (x_value, yconv_padn_direct (G_backs [n].bg_value, 10, '†', '.', '*'), LEN_LABEL);
-   sprintf (G_print, "%-2.2s  %-7.7s  %-20.20s  %-7.7s  %-10.10s  Ï",
-         G_backs [n].bg_abbr , x_terse, x_name, x_hex, x_value);
-   sprintf (G_print, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->fe_seq, x_curr, x_prev, x_next);
-   /*---(complete)-----------------------*/
-   return G_print;
+   return a_queue->qu_count;
 }
 
 char 
-yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_node, char r_data [LEN_RECD], char d_entry [LEN_RECD])
+yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    1;
    char        n           =    0;
    char        c           =    0;
-   char        x_prev      [LEN_DESC]  = "´·····························";
-   char        x_curr      [LEN_DESC]  = "´·····························";
-   char        x_next      [LEN_DESC]  = "´·····························";
-   tFIELD     *x_node      = NULL;
+   tFIELD     *x_field     = NULL;
    /*---(header)-------------------------*/
    DEBUG_YDLST  yLOG_enter   (__FUNCTION__);
    /*---(default)------------------------*/
-   if (r_node  != NULL)  *r_node  = NULL;
+   if (r_field != NULL)  *r_field  = NULL;
    if (r_data  != NULL)  strcpy (r_data , "");
-   if (d_entry != NULL)  strcpy (d_entry, "");
+   if (d_entry != NULL)  ystrlcpy (d_entry, yparse_queue_empty (), LEN_FULL);
    /*---(defense)------------------------*/
    rc = yparse_queue__defense   (a_queue, '´');
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
@@ -633,21 +575,14 @@ yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_nod
       return rce;
    }
    /*---(quick-out)----------------------*/
-   if (a_dir == 'T') {
-      if (d_entry != NULL)  strcpy (d_entry, "seq  ref  ---curr-----------------------  ---prev-----------------------  ---next-----------------------  Ï");
-      DEBUG_YDLST   yLOG_exit    (__FUNCTION__);
-      return 0;
-   }
-   if (d_entry != NULL)  strcpy (d_entry, "··-  ··-  ´·····························  ´·····························  ´·····························  Ï");
-   /*---(quick-out)----------------------*/
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , a_queue->q_count);
-   --rce;  if (a_queue->q_count == 0) {
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , a_queue->qu_count);
+   --rce;  if (a_queue->qu_count == 0) {
       if (d_entry != NULL)  strcpy (d_entry, "(empty)");
       DEBUG_YDLST   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(preparse)-----------------------*/
-   n = a_queue->q_curr;
+   n = a_queue->qu_curr;
    DEBUG_YDLST  yLOG_value   ("n"         , n);
    /*---(handle cursor)------------------*/
    DEBUG_YDLST  yLOG_char    ("a_dir"     , a_dir);
@@ -668,7 +603,7 @@ yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_nod
          ++n;
          break;
       case YDLST_TAIL : case YDLST_DTAIL :
-         n = a_queue->q_count - 1;
+         n = a_queue->qu_count - 1;
          break;
       default         :
          DEBUG_YDLST  yLOG_exitr   (__FUNCTION__, rce);
@@ -689,60 +624,118 @@ yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_nod
    /*---(handle endpoints)---------------*/
    DEBUG_YDLST  yLOG_value   ("n"         , n);
    --rce;  if (n < 0) {
-      if (d_entry != NULL)  strcpy (d_entry, "(under)");
-      a_queue->q_curr = 0;
+      if (d_entry != NULL)  strcpy (d_entry, "(underflow)");
+      a_queue->qu_curr = 0;
       DEBUG_YDLST   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    --rce;  if (n >= MAX_FIELD) {
-      if (d_entry != NULL)  strcpy (d_entry, "(over)");
-      a_queue->q_curr = a_queue->q_count - 1;
+      if (d_entry != NULL)  strcpy (d_entry, "(overflow)");
+      a_queue->qu_curr = a_queue->qu_count - 1;
       DEBUG_YDLST   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(find)---------------------------*/
-   x_node = a_queue->q_head;
-   while (x_node != NULL) {
-      DEBUG_YDLST  yLOG_info    ("fe_data", x_node->fe_data);
+   x_field = a_queue->qu_head;
+   while (x_field != NULL) {
+      DEBUG_YDLST  yLOG_info    ("fe_data", x_field->fe_data);
       if (c == n) {
          DEBUG_YDLST  yLOG_note    ("found it");
          break;
       }
       ++c;
-      x_node = x_node->fe_next;
+      x_field = x_field->fe_next;
    }
-   if (x_node == NULL) {
+   if (x_field == NULL) {
       if (d_entry != NULL)  strcpy (d_entry, "(n/a)");
       DEBUG_YDLST  yLOG_exit    (__FUNCTION__);
       return 0;
    }
    /*---(save-back)----------------------*/
-   a_queue->q_curr = n;
-   if (r_node  != NULL)  *r_node  = x_node;
-   if (r_data  != NULL)  ystrlcpy (r_data , x_node->fe_data, LEN_RECD);
-   /*---(output)-------------------------*/
-   if (d_entry != NULL) {
-      DEBUG_YDLST  yLOG_note    ("requested d_entry");
-      if (x_node->fe_prev != NULL) {
-         if (x_node->fe_prev->fe_data != NULL) snprintf (x_prev, 31, "%s······························", x_node->fe_prev->fe_data);
-         else                                strcpy   (x_prev, "(null)························");
-         ystrldchg (x_prev, ' ', '²', LEN_TITLE);
-      }
-      if (x_node->fe_data != NULL) snprintf (x_curr, 31, "%s······························", x_node->fe_data);
-      ystrldchg (x_curr, ' ', '²', LEN_TITLE);
-      if (x_node->fe_next != NULL) {
-         if (x_node->fe_next->fe_data != NULL) snprintf (x_next, 31, "%s······························", x_node->fe_next->fe_data);
-         else                                strcpy   (x_next, "(null)························");
-         ystrldchg (x_next, ' ', '²', LEN_TITLE);
-      }
-      sprintf (d_entry, "%3d  %3d  %-30.30s  %-30.30s  %-30.30s  Ï", n, x_node->fe_seq, x_curr, x_prev, x_next);
-   }
+   a_queue->qu_curr = n;
+   if (r_field != NULL)  *r_field  = x_field;
+   if (r_data  != NULL)  ystrlcpy (r_data , x_field->fe_data, LEN_RECD);
+   if (d_entry != NULL)  ystrlcpy (d_entry, yparse_queue_entry (a_queue, x_field), LEN_FULL);
    /*---(complete)-----------------------*/
    DEBUG_YDLST  yLOG_exit    (__FUNCTION__);
    return 1;
 }
 
-char* yparse_queue_entry     (tQUEUE *a_queue, char a_dir)                         { yparse_queue_by_cursor (a_queue, a_dir, -1, NULL, NULL, yparse_print); return yparse_print; }
-char  yparse_queue_top       (tQUEUE *a_queue, char r_data [LEN_RECD])             { return yparse_queue_by_cursor (a_queue, '[', -1, NULL, r_data, NULL); }
-char  yparse_queue_peek      (tQUEUE *a_queue, char a_seq, char r_data [LEN_RECD]) { return yparse_queue_by_cursor (a_queue, -1, a_seq, NULL, r_data, NULL); }
+char
+yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL])
+{
+   return yparse_queue__search (a_queue, a_dir, -1   , r_field, r_data, d_entry);
+}
+
+char*
+yparse_queue_curs_unit  (tQUEUE *a_queue, char a_dir)
+{
+   yparse_queue__search (a_queue, a_dir, -1   , NULL , NULL, yparse_print);
+   return yparse_print;
+}
+
+char
+yparse_queue_by_seq     (tQUEUE *a_queue, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL])
+{
+   return yparse_queue__search (a_queue, -1   , a_seq, r_field, r_data, d_entry);
+}
+
+char*
+yparse_queue_seq_unit   (tQUEUE *a_queue, char a_seq)
+{
+   yparse_queue__search (a_queue, -1   , a_seq, NULL, NULL, yparse_print);
+   return yparse_print;
+}
+
+char
+yparse_queue_top        (tQUEUE *a_queue, char r_data [LEN_RECD])
+{
+   return yparse_queue__search (a_queue, '['  , -1   , NULL, r_data, NULL);
+}
+
+char
+yparse_queue_peek       (tQUEUE *a_queue, char a_seq, char r_data [LEN_RECD])
+{
+   return yparse_queue__search (a_queue, -1   , a_seq, NULL, r_data, NULL);
+}
+
+
+
+/*====================------------------------------------====================*/
+/*===----                       debugging support                      ----===*/
+/*====================------------------------------------====================*/
+static void      o___DEBUGGING_______________o (void) {;};
+
+char*
+yparse_queue__entry     (tQUEUE *a_queue, tFIELD *a_field)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        x_seq       [LEN_SHORT] = "";
+   char        x_curr      [LEN_DESC]  = "";
+   char        x_prev      [LEN_DESC]  = "";
+   char        x_next      [LEN_DESC]  = "";
+   /*---(helpers)------------------------*/
+   if (a_field ==  2)     return "seq  curr--------------------------  prev--------------------------  next--------------------------  Ï";
+   if (a_field ==  1)     return "··-  ´·····························  ´·····························  ´·····························  Ï";
+   /*---(defenses)-----------------------*/
+   if (a_queue == NULL)   return "(null queue)";
+   if (a_field == NULL)   return "(null)";
+   /*---(prepare fields)-----------------*/
+   ystrlcpy (x_seq  , yconv_padn_direct (a_field->fe_seq       ,  3, '†', '.', '?'), LEN_SHORT);
+   ystrlcpy (x_curr , yconv_pad_direct  (a_field->fe_data      , 30, '‡', '@', '*'), LEN_DESC);
+   if (a_field->fe_prev == NULL)  ystrlcpy (x_prev , yconv_pad_direct  (a_field->fe_prev         , 30, '‡', '@', '*'), LEN_DESC);
+   else                           ystrlcpy (x_prev , yconv_pad_direct  (a_field->fe_prev->fe_data, 30, '‡', '@', '*'), LEN_DESC);
+   if (a_field->fe_next == NULL)  ystrlcpy (x_next , yconv_pad_direct  (a_field->fe_next         , 30, '‡', '@', '*'), LEN_DESC);
+   else                           ystrlcpy (x_next , yconv_pad_direct  (a_field->fe_next->fe_data, 30, '‡', '@', '*'), LEN_DESC);
+   /*---(create output-------------------*/
+   sprintf (yparse_print, "%-3.3s  %-30.30s  %-30.30s  %-30.30s  Ï", x_seq, x_curr, x_prev, x_next);
+   /*---(complete)-----------------------*/
+   return yparse_print;
+}
+
+char*  yparse_queue_titles (void)                              { return yparse_queue__entry (NULL,  2); }
+char*  yparse_queue_empty  (void)                              { return yparse_queue__entry (NULL,  1); }
+char*  yparse_queue_entry  (tQUEUE *a_queue, tFIELD *a_field)  { return yparse_queue__entry (a_queue, a_field); }
+
+
 

@@ -5,10 +5,10 @@ char        yparse__unit_quiet      (void);
 char        yparse__unit_loud       (void);
 char        yparse__unit_end        (void);
 /*········´ ´················data·´ ´·········································*/
-char       *yparse_config_status    (void);
+char*       yparse_config_status    (void);
 char        yparse_queue_rando      (tQUEUE *a_queue);
-char       *yparse_queue_status     (tQUEUE *a_queue);
-/*> char       *yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir);                <*/
+char*       yparse_queue_status     (tQUEUE *a_queue);
+char*       yparse_queue_record     (tQUEUE *a_queue);
 char        yparse_unit_printf      (char a_speclist [LEN_TITLE], ...);
 /*········´ ´········mock·support·´ ´·········································*/
 char        yparse_mock_clear       (void);

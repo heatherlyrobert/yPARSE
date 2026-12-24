@@ -426,14 +426,14 @@ yparse_spec_len         (tQUEUE *a_queue)
    int         n           =    1;   /* start with one for verb  */
    int         l           =    0;
    if (a_queue        == NULL)  return -1;
-   if (a_queue->q_iverb <  0   )  return -2;
-   /*> DEBUG_YPARSE   yLOG_info    ("spec"      , G_verbs [a_queue->q_iverb].v_specs);    <*/
-   l = strlen (G_verbs [a_queue->q_iverb].v_specs);
+   if (a_queue->qu_iverb <  0   )  return -2;
+   /*> DEBUG_YPARSE   yLOG_info    ("spec"      , G_verbs [a_queue->qu_iverb].v_specs);    <*/
+   l = strlen (G_verbs [a_queue->qu_iverb].v_specs);
    return l + 1;
 
    for (i = 0; i < MAX_COLS; ++i) {
-      if (G_verbs [a_queue->q_iverb].v_specs [i] == '\0')   break;
-      /*> if (G_verbs [a_queue->q_iverb].v_specs [i] == '-')    break;                    <*/
+      if (G_verbs [a_queue->qu_iverb].v_specs [i] == '£')   break;
+      /*> if (G_verbs [a_queue->qu_iverb].v_specs [i] == '-')    break;                    <*/
       ++n;
    }
    return n;
@@ -598,10 +598,10 @@ static void      o___INPUT___________________o (void) {;};
 char
 yparse_spec__in_next    (void)
 {
-   if (s_qin.q_iverb <  0       )  return -2;
-   if (s_qin.q_first <  0       )  return -3;
-   if (s_qin.q_first >= MAX_COLS)  return -4;
-   return G_verbs [s_qin.q_iverb].v_specs [s_qin.q_first - 1];
+   if (G_qin.qu_iverb <  0       )  return -2;
+   if (G_qin.qu_first <  0       )  return -3;
+   if (G_qin.qu_first >= MAX_COLS)  return -4;
+   return G_verbs [G_qin.qu_iverb].v_specs [G_qin.qu_first - 1];
 }
 
 char
@@ -941,10 +941,10 @@ char
 yparse_spec__out_next    (void)
 {
    char        x_spec      =  '-';
-   if (s_qout.q_iverb <  0       )  return -2;
-   if (s_qout.q_count <  0       )  return -3;
-   if (s_qout.q_count >= MAX_COLS)  return -4;
-   x_spec = G_verbs [s_qout.q_iverb].v_specs [s_qout.q_count - 1];
+   if (G_qout.qu_iverb <  0       )  return -2;
+   if (G_qout.qu_count <  0       )  return -3;
+   if (G_qout.qu_count >= MAX_COLS)  return -4;
+   x_spec = G_verbs [G_qout.qu_iverb].v_specs [G_qout.qu_count - 1];
 }
 
 char

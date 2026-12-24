@@ -308,12 +308,12 @@ yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL])
    /*---(update queue)-------------------*/
    if (a_queue != NULL) {
       DEBUG_YPARSE   yLOG_note    ("updating queue data");
-      a_queue->q_iverb = n;
-      ystrlcpy (a_queue->q_verb, a_verb, LEN_LABEL);
-      ystrlcpy (a_queue->q_spec, x_spec, LEN_TITLE);
-      a_queue->q_nspec = strlen (x_spec);
-      if (a_queue->q_dir == 'I')  a_queue->q_handler = x_reader;
-      if (a_queue->q_dir == 'O')  a_queue->q_handler = x_writer;
+      a_queue->qu_iverb = n;
+      ystrlcpy (a_queue->qu_verb, a_verb, LEN_LABEL);
+      ystrlcpy (a_queue->qu_spec, x_spec, LEN_TITLE);
+      a_queue->qu_nspec = strlen (x_spec);
+      if (a_queue->qu_dir == 'I')  a_queue->qu_handler = x_reader;
+      if (a_queue->qu_dir == 'O')  a_queue->qu_handler = x_writer;
    }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
@@ -374,7 +374,7 @@ yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL])
  *>    /+> DEBUG_YPARSE   yLOG_sint    (n);                                               <+/     <* 
  *>    /+> DEBUG_YPARSE   yLOG_snote   (x_last);                                          <+/     <* 
  *>    /+> if (n >= 0 && strcmp (a_verb, x_last) == 0) {                                  <*      <* 
- *>     *>    if (a_queue != NULL)  a_queue->q_iverb = n;                                   <*    <* 
+ *>     *>    if (a_queue != NULL)  a_queue->qu_iverb = n;                                   <*    <* 
  *>     *>    DEBUG_YPARSE   yLOG_snote   ("short-cut");                                  <*      <* 
  *>     *>    DEBUG_YPARSE   yLOG_sexit   (__FUNCTION__);                                 <*      <* 
  *>     *>    return n;                                                                   <*      <* 
@@ -396,12 +396,12 @@ yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL])
  *>    /+---(save)---------------------------+/                                                   <* 
  *>    ystrlcpy (x_last, a_verb, LEN_LABEL);                                                      <* 
  *>    if (a_queue != NULL) {                                                                     <* 
- *>       a_queue->q_iverb   = n;                                                                 <* 
+ *>       a_queue->qu_iverb   = n;                                                                 <* 
  *>       if (n >= 0) {                                                                           <* 
- *>          if (a_queue == &s_qin)  a_queue->q_handler = G_verbs [n].v_reader;                   <* 
- *>          else                    a_queue->q_handler = G_verbs [n].v_writer;                   <* 
+ *>          if (a_queue == &G_qin)  a_queue->qu_handler = G_verbs [n].v_reader;                   <* 
+ *>          else                    a_queue->qu_handler = G_verbs [n].v_writer;                   <* 
  *>       } else {                                                                                <* 
- *>          a_queue->q_handler = NULL;                                                           <* 
+ *>          a_queue->qu_handler = NULL;                                                           <* 
  *>       }                                                                                       <* 
  *>    }                                                                                          <* 
  *>    DEBUG_YPARSE   yLOG_sint    (n);                                                           <* 
@@ -416,19 +416,19 @@ char yparse_verb_mask        (int n) { return G_verbs [n].v_mask; }
 /*> char                                                                              <* 
  *> yparse_specs_next_write  (void)                                                   <* 
  *> {                                                                                 <* 
- *>    if (s_qout.q_iverb <  0       )  return -2;                                    <* 
- *>    if (s_qout.q_count <  0       )  return -3;                                    <* 
- *>    if (s_qout.q_count >= MAX_COLS)  return -4;                                    <* 
- *>    return G_verbs [s_qout.q_iverb].v_specs [s_qout.q_count - 1];                  <* 
+ *>    if (G_qout.qu_iverb <  0       )  return -2;                                    <* 
+ *>    if (G_qout.qu_count <  0       )  return -3;                                    <* 
+ *>    if (G_qout.qu_count >= MAX_COLS)  return -4;                                    <* 
+ *>    return G_verbs [G_qout.qu_iverb].v_specs [G_qout.qu_count - 1];                  <* 
  *> }                                                                                 <*/
 
 /*> char                                                                              <* 
  *> yparse_specs_next_read  (void)                                                    <* 
  *> {                                                                                 <* 
- *>    if (s_qin.q_iverb <  0       )  return -2;                                     <* 
- *>    if (s_qin.q_first <  0       )  return -3;                                     <* 
- *>    if (s_qin.q_first >= MAX_COLS)  return -4;                                     <* 
- *>    return G_verbs [s_qin.q_iverb].v_specs [s_qin.q_first - 1];                    <* 
+ *>    if (G_qin.qu_iverb <  0       )  return -2;                                     <* 
+ *>    if (G_qin.qu_first <  0       )  return -3;                                     <* 
+ *>    if (G_qin.qu_first >= MAX_COLS)  return -4;                                     <* 
+ *>    return G_verbs [G_qin.qu_iverb].v_specs [G_qin.qu_first - 1];                    <* 
  *> }                                                                                 <*/
 
 /*> char                                                                                            <* 
@@ -437,11 +437,11 @@ char yparse_verb_mask        (int n) { return G_verbs [n].v_mask; }
  *>    int         i           =    0;                                                              <* 
  *>    int         n           =    1;   /+ start with one for verb  +/                             <* 
  *>    if (a_queue        == NULL)  return -1;                                                      <* 
- *>    if (a_queue->q_iverb <  0   )  return -2;                                                    <* 
- *>    /+> DEBUG_YPARSE   yLOG_info    ("spec"      , G_verbs [a_queue->q_iverb].v_specs);    <+/   <* 
+ *>    if (a_queue->qu_iverb <  0   )  return -2;                                                    <* 
+ *>    /+> DEBUG_YPARSE   yLOG_info    ("spec"      , G_verbs [a_queue->qu_iverb].v_specs);    <+/   <* 
  *>    for (i = 0; i < MAX_COLS; ++i) {                                                             <* 
- *>       if (G_verbs [a_queue->q_iverb].v_specs [i] == '£')   break;                               <* 
- *>       /+> if (G_verbs [a_queue->q_iverb].v_specs [i] == '-')    break;                    <+/   <* 
+ *>       if (G_verbs [a_queue->qu_iverb].v_specs [i] == '£')   break;                               <* 
+ *>       /+> if (G_verbs [a_queue->qu_iverb].v_specs [i] == '-')    break;                    <+/   <* 
  *>       ++n;                                                                                      <* 
  *>    }                                                                                            <* 
  *>    return n;                                                                                    <* 

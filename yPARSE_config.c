@@ -130,6 +130,20 @@ yparse_config__verber   (char a_auto, void *a_verber, char a_reusing)
 }
 
 char
+yparse_config__fancy    (char a_fancy)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE  yLOG_char    ("a_fancy"   , a_fancy);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return 1;
+}
+
+char
 yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill)
 {
    /*---(locals)-----------+-----+-----+-*/

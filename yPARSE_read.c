@@ -128,7 +128,7 @@ yparse_read__parse      (tQUEUE *a_queue, char a_recd [LEN_RECD], char a_dellist
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE yLOG_info    ("->q_label" , a_queue->q_label);
+   DEBUG_YPARSE yLOG_info    ("->qu_label" , a_queue->qu_label);
    /*---(parepare for parse)-------------*/
    ystrlcpy  (x_recd, a_recd   , LEN_RECD);
    rc = yparse_read__nfield (x_recd, a_dellist, &c);
@@ -177,7 +177,7 @@ yparse_read__parse      (tQUEUE *a_queue, char a_recd [LEN_RECD], char a_dellist
       return rce;
    }
    /*---(save-back)----------------------*/
-   a_queue->q_nfield = n;
+   a_queue->qu_nfield = n;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return n;
@@ -250,10 +250,10 @@ char
 yparse_read__rollback   (tQUEUE *a_queue, int a_line)
 {
    yPARSE_in_purge ();
-   a_queue->q_good = 'n';
+   a_queue->qu_good = 'n';
    if (a_line < 0) {
-      --a_queue->q_nused;
-      a_queue->q_ncurr  = a_queue->q_nused;
+      --a_queue->qu_nused;
+      a_queue->qu_ncurr  = a_queue->qu_nused;
    }
    return 0;
 }
@@ -363,7 +363,7 @@ yparse_read__finish     (tQUEUE *a_queue)
    DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.y_verber);
    --rce;  if (myPARSE.y_verber != NULL) {
       if (n >= 0)  x_exist = 'y';
-      rc = myPARSE.y_verber (a_queue->q_nfull, x_verb, x_exist, a_queue->q_handler);
+      rc = myPARSE.y_verber (a_queue->qu_nfull, x_verb, x_exist, a_queue->qu_handler);
       DEBUG_YPARSE  yLOG_value   ("verber"    , rc);
       if (rc < 0) {
          rc = RC_ROLLBACK;
@@ -408,7 +408,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE yLOG_info    ("->q_label" , a_queue->q_label);
+   DEBUG_YPARSE yLOG_info    ("->qu_label" , a_queue->qu_label);
    /*---(purge existing data)------------*/
    rc = yparse_queue_purge (a_queue);
    DEBUG_YPARSE yLOG_value   ("purge"     , rc);
@@ -422,14 +422,14 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       rc = yparse_verb_init ();
    }
    /*---(line number)--------------------*/
-   rc = yparse_read__lineno (a_line, &(a_queue->q_nused), &(a_queue->q_ncurr), &(a_queue->q_hidden));
+   rc = yparse_read__lineno (a_line, &(a_queue->qu_nused), &(a_queue->qu_ncurr), &(a_queue->qu_hidden));
    DEBUG_YPARSE   yLOG_point   ("lineno"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
    }
    /*---(read)---------------------------*/
-   rc = yparse_read__source (a_queue->q_file, a_line, a_recd, a_label, &(a_queue->q_nfull), a_queue->q_recd, &(a_queue->q_len));
+   rc = yparse_read__source (a_queue->qu_file, a_line, a_recd, a_label, &(a_queue->qu_nfull), a_queue->qu_recd, &(a_queue->qu_len));
    DEBUG_YPARSE   yLOG_point   ("source"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_note    ("drastic problem with reading source");
@@ -448,9 +448,9 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       return RC_DONE;
    }
    /*---(clean record in queue)----------*/
-   ystrldchg (a_queue->q_recd, G_KEY_FIELD, G_CHAR_FIELD, LEN_RECD);
+   ystrldchg (a_queue->qu_recd, G_KEY_FIELD, G_CHAR_FIELD, LEN_RECD);
    /*---(working copy for parsing)-------*/
-   ystrlcpy  (x_recd, a_queue->q_recd, LEN_RECD);
+   ystrlcpy  (x_recd, a_queue->qu_recd, LEN_RECD);
    /*---(parse)--------------------------*/
    rc = yparse_read__parse (a_queue, x_recd, myPARSE.y_dellist, myPARSE.y_fill);
    DEBUG_YPARSE  yLOG_value   ("queue"     , rc);
@@ -460,8 +460,8 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       return rce;
    }
    /*---(set as good)-----------------*/
-   a_queue->q_good = 'y';
-   DEBUG_YPARSE  yLOG_char    ("q_good"    , a_queue->q_good);
+   a_queue->qu_good = 'y';
+   DEBUG_YPARSE  yLOG_char    ("qu_good"    , a_queue->qu_good);
    /*---(peek at verb)----------------*/
    rc = yparse_read__finish (a_queue);
    DEBUG_YPARSE  yLOG_value   ("finish"    , rc);
@@ -470,7 +470,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       DEBUG_YPARSE  yLOG_exitr   (a_func, rce);
       return rce;
    }
-   /*> rc = yparse_peek_in   (0, a_queue->q_verb);                                                  <* 
+   /*> rc = yparse_peek_in   (0, a_queue->qu_verb);                                                  <* 
     *> yPARSE_toss ();  /+ verb +/                                                                  <* 
     *> DEBUG_YPARSE  yLOG_value   ("peek"      , rc);                                               <* 
     *> if (rc < 0) {                                                                                <* 
@@ -478,11 +478,11 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *>    DEBUG_YPARSE  yLOG_exitr   (a_func, rc);                                                  <* 
     *>    return rce;                                                                               <* 
     *> }                                                                                            <* 
-    *> DEBUG_YPARSE  yLOG_info    ("verb"      , a_queue->q_verb);                                  <* 
+    *> DEBUG_YPARSE  yLOG_info    ("verb"      , a_queue->qu_verb);                                  <* 
     *> /+---(auto process verb)-----------+/                                                        <* 
     *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.y_verbs);                                  <* 
     *> --rce;  if (myPARSE.y_verbs == YPARSE_AUTO) {                                                <* 
-    *>    x_index = yparse_verb_find (a_queue, a_queue->q_verb);                                    <* 
+    *>    x_index = yparse_verb_find (a_queue, a_queue->qu_verb);                                    <* 
     *>    DEBUG_YPARSE  yLOG_value   ("find"      , x_index);                                       <* 
     *>    if (x_index < 0) {                                                                        <* 
     *>       if (myPARSE.y_verber == NULL) {                                                        <* 
@@ -498,7 +498,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *> DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.y_verber);                                 <* 
     *> --rce;  if (myPARSE.y_verber != NULL) {                                                      <* 
     *>    if (x_index >= 0)  x_exist = 'y';                                                         <* 
-    *>    rc = myPARSE.y_verber (a_queue->q_nfull, a_queue->q_verb, x_exist, a_queue->q_handler);   <* 
+    *>    rc = myPARSE.y_verber (a_queue->qu_nfull, a_queue->qu_verb, x_exist, a_queue->qu_handler);   <* 
     *>    DEBUG_YPARSE  yLOG_value   ("verber"    , rc);                                            <* 
     *>    if (rc < 0) {                                                                             <* 
     *>       yparse_read__rollback  (a_queue, a_line);                                              <* 
@@ -507,10 +507,10 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *>    }                                                                                         <* 
     *> }                                                                                            <*/
    /*---(check resuse)----------------*/
-   DEBUG_YPARSE  yLOG_complex ("reusing"   , "%c, %d, %c", myPARSE.y_reusing, a_line, a_queue->q_hidden);
-   --rce;  if (myPARSE.y_reusing == 'y' && a_line < 0 && a_queue->q_hidden != 'y') {
+   DEBUG_YPARSE  yLOG_complex ("reusing"   , "%c, %d, %c", myPARSE.y_reusing, a_line, a_queue->qu_hidden);
+   --rce;  if (myPARSE.y_reusing == 'y' && a_line < 0 && a_queue->qu_hidden != 'y') {
       DEBUG_YPARSE  yLOG_note    ("preparing/saving for reuse");
-      if (x_index < 0)  x_index = yparse_verb_find (a_queue, a_queue->q_verb);
+      if (x_index < 0)  x_index = yparse_verb_find (a_queue, a_queue->qu_verb);
       x_mask = yparse_verb_mask (x_index);
       rc = yparse_reusable (x_mask);
       if (rc < 0) {
@@ -519,16 +519,16 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       }
    }
    /*---(result)-------------------------*/
-   DEBUG_YPARSE   yLOG_value   ("count"     , a_queue->q_count);
+   DEBUG_YPARSE   yLOG_value   ("count"     , a_queue->qu_count);
    /*---(save-back)----------------------*/
-   if (r_nread != NULL)  *r_nread = a_queue->q_nfull;
-   if (r_nused != NULL)  *r_nused = a_queue->q_nused;
-   if (r_ncurr != NULL)  *r_ncurr = a_queue->q_ncurr;
-   if (r_verb  != NULL)  ystrlcpy (r_verb, a_queue->q_verb, LEN_LABEL);
+   if (r_nread != NULL)  *r_nread = a_queue->qu_nfull;
+   if (r_nused != NULL)  *r_nused = a_queue->qu_nused;
+   if (r_ncurr != NULL)  *r_ncurr = a_queue->qu_ncurr;
+   if (r_verb  != NULL)  ystrlcpy (r_verb, a_queue->qu_verb, LEN_LABEL);
    if (r_recd  != NULL)  ystrlcpy (r_recd, x_recd, LEN_RECD);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (a_func);
-   return a_queue->q_count;
+   return a_queue->qu_count;
 }
 
 
@@ -538,12 +538,12 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
 /*====================------------------------------------====================*/
 static void      o___SIMPILIERS______________o (void) {;};
 
-char yPARSE_read        (int *r_nfull, int *r_nused, int *r_ncurr, char r_verb [LEN_LABEL]) { return yparse_read (__FUNCTION__, &s_qin,  -1    , NULL  , NULL   , r_nfull, r_nused, r_ncurr, r_verb, NULL); }
-char yPARSE_read_one    (int *r_nused, char r_verb [LEN_LABEL])                             { return yparse_read (__FUNCTION__, &s_qin,  -1    , NULL  , NULL   , NULL   , r_nused, NULL   , r_verb, NULL); }
-char yPARSE_load        (int *r_nused, int *r_ncurr, char a_recd [LEN_RECD])                { return yparse_read (__FUNCTION__, &s_qin,  -1    , a_recd, NULL   , NULL   , r_nused, r_ncurr, NULL  , NULL); }
-char yPARSE_reload      (int *r_nused, int *r_ncurr, int a_line, char a_label [LEN_HUND])   { return yparse_read (__FUNCTION__, &s_qin,  a_line, NULL  , a_label, NULL   , r_nused, r_ncurr, NULL  , NULL); }
-char yPARSE_hidden      (int *r_nused, int *r_ncurr, char a_recd [LEN_RECD])                { return yparse_read (__FUNCTION__, &s_qin,  -1    , a_recd, NULL   , NULL   , r_nused, r_ncurr, NULL  , NULL); }
+char yPARSE_read        (int *r_nfull, int *r_nused, int *r_ncurr, char r_verb [LEN_LABEL]) { return yparse_read (__FUNCTION__, &G_qin,  -1    , NULL  , NULL   , r_nfull, r_nused, r_ncurr, r_verb, NULL); }
+char yPARSE_read_one    (int *r_nused, char r_verb [LEN_LABEL])                             { return yparse_read (__FUNCTION__, &G_qin,  -1    , NULL  , NULL   , NULL   , r_nused, NULL   , r_verb, NULL); }
+char yPARSE_load        (int *r_nused, int *r_ncurr, char a_recd [LEN_RECD])                { return yparse_read (__FUNCTION__, &G_qin,  -1    , a_recd, NULL   , NULL   , r_nused, r_ncurr, NULL  , NULL); }
+char yPARSE_reload      (int *r_nused, int *r_ncurr, int a_line, char a_label [LEN_HUND])   { return yparse_read (__FUNCTION__, &G_qin,  a_line, NULL  , a_label, NULL   , r_nused, r_ncurr, NULL  , NULL); }
+char yPARSE_hidden      (int *r_nused, int *r_ncurr, char a_recd [LEN_RECD])                { return yparse_read (__FUNCTION__, &G_qin,  -1    , a_recd, NULL   , NULL   , r_nused, r_ncurr, NULL  , NULL); }
 
-char yPARSE_inrecd      (char r_recd [LEN_RECD]) { ystrlcpy (r_recd, s_qin.q_recd, LEN_RECD); }
+char yPARSE_inrecd      (char r_recd [LEN_RECD]) { ystrlcpy (r_recd, G_qin.qu_recd, LEN_RECD); }
 
 

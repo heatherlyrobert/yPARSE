@@ -37,7 +37,7 @@
 
 
 
-tQUEUE      s_qin;
+tQUEUE      G_qin;
 
 
 
@@ -46,10 +46,10 @@ tQUEUE      s_qin;
 /*====================------------------------------------====================*/
 static void      o___PROGRAM_________________o (void) {;};
 
-char yparse_in_init          (void) { return yparse_queue_init  (&s_qin, 'I', "IN"); }
-char yPARSE_in_purge         (void) { return yparse_queue_purge (&s_qin);            }
-char yPARSE_in_reset         (void) { return yparse_queue_reset (&s_qin);            }
-char yparse_in_wrap          (void) { return yparse_queue_purge (&s_qin);            }
+char yparse_in_init          (void) { return yparse_queue_init  (&G_qin, 'I', "IN"); }
+char yPARSE_in_purge         (void) { return yparse_queue_purge (&G_qin);            }
+char yPARSE_in_reset         (void) { return yparse_queue_reset (&G_qin);            }
+char yparse_in_wrap          (void) { return yparse_queue_purge (&G_qin);            }
 
 
 
@@ -68,7 +68,7 @@ yparse_in_defense       (void)
       DEBUG_YPARSE   yLOG_snote   ("must call yPARSE_config () first");
       return rce;
    }
-   --rce;  if (s_qin.q_good != 'y')  {
+   --rce;  if (G_qin.qu_good != 'y')  {
       DEBUG_YPARSE   yLOG_snote   ("record processing was not successful");
       return rce;
    }
@@ -80,7 +80,7 @@ char
 yparse_in_fakeready     (void)
 {
    myPARSE.y_ready = 'y';
-   s_qin.q_good  = 'y';
+   G_qin.qu_good  = 'y';
    return 0;
 }
 
@@ -88,28 +88,28 @@ yparse_in_fakeready     (void)
 char
 yparse__popable         (void)
 {
-   if (s_qin.q_head == NULL)  return 0;
+   if (G_qin.qu_head == NULL)  return 0;
    return 1;
 }
 
-char yparse_good_in          (void) { s_qin.q_good = 'y'; return 0; }
+char yparse_good_in          (void) { G_qin.qu_good = 'y'; return 0; }
 
 char
 yPARSE_ready            (int *a_count)
 {
-   if (a_count != NULL)  *a_count = s_qin.q_count;
-   return s_qin.q_good;
+   if (a_count != NULL)  *a_count = G_qin.qu_count;
+   return G_qin.qu_good;
 }
 
 char
 yPARSE_qin_info          (char r_label [LEN_SHORT], char r_loc [LEN_PATH], void **r_file, int *r_nfull, int *r_nused, int *r_ncurr)
 {
-   if (r_label != NULL)  ystrlcpy (r_label, s_qin.q_label, LEN_SHORT);
-   if (r_loc   != NULL)  ystrlcpy (r_loc  , s_qin.q_loc  , LEN_PATH);
-   if (r_file  != NULL)  *r_file  =  s_qin.q_file;
-   if (r_nfull != NULL)  *r_nfull =  s_qin.q_nfull;
-   if (r_nused != NULL)  *r_nused =  s_qin.q_nused;
-   if (r_ncurr != NULL)  *r_ncurr =  s_qin.q_ncurr;
+   if (r_label != NULL)  ystrlcpy (r_label, G_qin.qu_label, LEN_SHORT);
+   if (r_loc   != NULL)  ystrlcpy (r_loc  , G_qin.qu_loc  , LEN_PATH);
+   if (r_file  != NULL)  *r_file  =  G_qin.qu_file;
+   if (r_nfull != NULL)  *r_nfull =  G_qin.qu_nfull;
+   if (r_nused != NULL)  *r_nused =  G_qin.qu_nused;
+   if (r_ncurr != NULL)  *r_ncurr =  G_qin.qu_ncurr;
    return 0;
 }
 
@@ -134,7 +134,7 @@ yPARSE_toss             (void)
       return rc;
    }
    /*---(check)--------------------------*/
-   rc = yparse_queue_dequeue (&s_qin, NULL);
+   rc = yparse_queue_dequeue (&G_qin, NULL);
    if (rc < 0) {
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rc);
       return rc;
@@ -175,7 +175,7 @@ yPARSE_popstr           (char *a_item)
       return rce;
    }
    /*---(dequeue)------------------------*/
-   rc = yparse_queue_dequeue (&s_qin, a_item);
+   rc = yparse_queue_dequeue (&G_qin, a_item);
    DEBUG_YPARSE  yLOG_sint    (rc);
    DEBUG_YPARSE  yLOG_snote   (a_item);
    --rce;  if (rc < 0) {
@@ -190,20 +190,20 @@ yPARSE_popstr           (char *a_item)
 char
 yPARSE_top              (char *a_item)
 {
-   return yparse_queue_top (&s_qin, a_item);
+   return yparse_queue_top (&G_qin, a_item);
 }
 
 char
 yparse_peek_in          (const int a_ref, char *a_item)
 {
-   return yparse_queue_peek   (&s_qin, a_ref, a_item);
+   return yparse_queue_peek   (&G_qin, a_ref, a_item);
 }
 
 char
 yparse_peek_verb        (int *a_index, char *a_verb)
 {
-   if (a_index != NULL)  *a_index = s_qin.q_iverb;
-   if (a_verb  != NULL)  ystrlcpy (a_verb, yPARSE_verb (s_qin.q_iverb), LEN_LABEL);
+   if (a_index != NULL)  *a_index = G_qin.qu_iverb;
+   if (a_verb  != NULL)  ystrlcpy (a_verb, yPARSE_verb (G_qin.qu_iverb), LEN_LABEL);
    return 0;
 }
 
@@ -416,7 +416,7 @@ yPARSE_popval           (double a_old, double *a_new)
       return rce;
    }
    /*---(check)--------------------------*/
-   rc = yparse_queue_dequeue (&s_qin, x_item);
+   rc = yparse_queue_dequeue (&G_qin, x_item);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
@@ -530,10 +530,10 @@ yPARSE_popexp           (double *a_new)
 /*====================------------------------------------====================*/
 static void      o___FILES___________________o (void) {;};
 
-char yPARSE_stdin      (void)                    { return yparse_queue_open  (&s_qin, "stdin"); }
-char yPARSE_tmpin      (void)                    { return yparse_queue_open  (&s_qin, "/tmp/yparse.txt"); };
-char yPARSE_open_in    (char a_name [LEN_PATH])  { return yparse_queue_open  (&s_qin, a_name);  }
-char yPARSE_in_close   (void)                    { return yparse_queue_close (&s_qin);          }
+char yPARSE_stdin      (void)                    { return yparse_queue_open  (&G_qin, "stdin"); }
+char yPARSE_tmpin      (void)                    { return yparse_queue_open  (&G_qin, "/tmp/yparse.txt"); };
+char yPARSE_open_in    (char a_name [LEN_PATH])  { return yparse_queue_open  (&G_qin, a_name);  }
+char yPARSE_in_close   (void)                    { return yparse_queue_close (&G_qin);          }
 
 char         /*===[[ read a node ]]=======================[ ------ [ ------ ]=*/
 yPARSE_stdin_peek       (void)
@@ -616,14 +616,14 @@ yparse_in_variadic      (va_list a_vlist, int n)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    DEBUG_YPARSE  yLOG_value   ("n"         , n);
-   DEBUG_YPARSE  yLOG_value   ("first"     , s_qin.q_first);
+   DEBUG_YPARSE  yLOG_value   ("first"     , G_qin.qu_first);
    /*---(check position)-----------------*/
-   if (s_qin.q_first == 0)   yPARSE_toss ();
+   if (G_qin.qu_first == 0)   yPARSE_toss ();
    /*---(walk fields)--------------------*/
    --rce;  for (i = 1; i < n; ++i) {
       x_type = yparse_spec__in_next  ();
       yparse_peek_in (i, &t);
-      DEBUG_YPARSE   yLOG_complex ("FIELD"     , "%2d, %c, %2d, %s", i, x_type, s_qin.q_first, t);
+      DEBUG_YPARSE   yLOG_complex ("FIELD"     , "%2d, %c, %2d, %s", i, x_type, G_qin.qu_first, t);
       switch (x_type) {
       case 'c' :
          x_char    = (char *) va_arg (a_vlist, int*);
@@ -790,7 +790,7 @@ static void      o___UNITTEST________________o (void) {;};
 char*      /*----: unit testing accessor for clean validation interface ------*/
 yparse__unit_in         (char *a_question, int a_num)
 {
-   /*> return yparse__unit_queue (&s_qin, a_question, a_num);                         <*/
+   /*> return yparse__unit_queue (&G_qin, a_question, a_num);                         <*/
 }
 
 char*      /*----: unit testing accessor for clean validation interface ------*/
@@ -803,10 +803,10 @@ yparse__unit_line       (char *a_question, int a_num)
    ystrlcpy  (yparse_print, "LINE unit        : question not understood", LEN_FULL);
    /*---(answer)------------------------------------------*/
    if      (strcmp (a_question, "stats"    ) == 0) {
-      /*> sprintf (yparse_print, "LINE stats     : nline %2d, cline %2d, total %2d", s_qin.q_nused, s_qin.q_ncurr, s_count);   <*/
+      /*> sprintf (yparse_print, "LINE stats     : nline %2d, cline %2d, total %2d", G_qin.qu_nused, G_qin.qu_ncurr, s_count);   <*/
    }
    /*> else if (strcmp (a_question, "entry"    ) == 0) {                                            <* 
-    *>    if (s_count < 1 || a_num >  s_qin.q_nused) {                                              <* 
+    *>    if (s_count < 1 || a_num >  G_qin.qu_nused) {                                              <* 
     *>       sprintf (yparse_print, "LINE entry  %2d : null", a_num);                        <* 
     *>    } else {                                                                                  <* 
     *>       rc = yparse_line__get (a_num, t);                                                       <* 
@@ -825,6 +825,6 @@ yparse__unit_line       (char *a_question, int a_num)
 char         /*-> add item to end of queue -----------[ leaf   [fe.A43.223.40]*/ /*-[11.0000.020.!]-*/ /*-[--.---.---.--]-*/
 yparse_enqueue_in       (char *a_item)
 {
-   return yparse_queue_enqueue (&s_qin, a_item);
+   return yparse_queue_enqueue (&G_qin, a_item);
 }
 

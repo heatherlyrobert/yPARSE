@@ -130,7 +130,7 @@ static void      o___IN______________________o (void) {;}
 char
 yPARSE_uread            (int *r_nread, char r_verb [LEN_LABEL], char r_recd [LEN_RECD])
 {
-   return yparse_read (__FUNCTION__, &s_qin, -1    , NULL  , NULL   , r_nread, NULL   , NULL   , r_verb, r_recd);
+   return yparse_read (__FUNCTION__, &G_qin, -1    , NULL  , NULL   , r_nread, NULL   , NULL   , r_verb, r_recd);
 }
 
 char
@@ -150,7 +150,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
       return rce;
    }
    /*---(force verb)---------------------*/
-   rc = yparse_verb_find (&s_qin, a_verb);
+   rc = yparse_verb_find (&G_qin, a_verb);
    DEBUG_YPARSE   yLOG_value   ("find"      , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -158,7 +158,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    }
    /*> yPARSE_toss ();                                                                <*/
    /*---(column count)-------------------*/
-   n = yparse_spec_len (&s_qin);
+   n = yparse_spec_len (&G_qin);
    DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
    --rce;  if (n < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -214,7 +214,7 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
       return rce;
    }
    /*---(column count)-------------------*/
-   n = yparse_spec_len (&s_qout);
+   n = yparse_spec_len (&G_qout);
    DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
    --rce;  if (n < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -281,24 +281,24 @@ yPARSE_vscanf           (uchar *a_verb, ...)
       return rce;
    }
    /*---(check on verb)------------------*/
-   --rce;  if (s_qin.q_first == 0) {
-      s_qin.q_iverb = yparse_verb_find (&s_qin, a_verb);
-      DEBUG_YPARSE   yLOG_value   ("iverb"     , s_qin.q_iverb);
-      if (s_qin.q_iverb < 0)  {
+   --rce;  if (G_qin.qu_first == 0) {
+      G_qin.qu_iverb = yparse_verb_find (&G_qin, a_verb);
+      DEBUG_YPARSE   yLOG_value   ("iverb"     , G_qin.qu_iverb);
+      if (G_qin.qu_iverb < 0)  {
          DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
       yPARSE_toss ();
    }
    /*---(column count)-------------------*/
-   n = yparse_spec_len (&s_qin);
+   n = yparse_spec_len (&G_qin);
    DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
    /*---(cycle columns)------------------*/
    va_start (x_vlist, a_verb);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    rc = yparse_in_variadic (x_vlist, n);
    va_end (x_vlist);
-   s_qin.q_good = 'R';
+   G_qin.qu_good = 'R';
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
    return 1;
@@ -324,17 +324,17 @@ yPARSE_vprintf        (int c, uchar *a_verb, ...)
       return rc;
    }
    /*---(fancy)--------------------------*/
-   DEBUG_YPARSE   yLOG_value   ("iverb"     , s_qout.q_iverb);
-   if (c >= 0 && s_qout.q_iverb >= 0) {
-      if (s_last != -1 && s_qout.q_iverb != s_last)   yparse_fancy_end  (s_count + 1);
+   DEBUG_YPARSE   yLOG_value   ("iverb"     , G_qout.qu_iverb);
+   if (c >= 0 && G_qout.qu_iverb >= 0) {
+      if (s_last != -1 && G_qout.qu_iverb != s_last)   yparse_fancy_end  (s_count + 1);
       if (c == 0)  {
-         yparse_fancy_begin (s_qout.q_iverb);
+         yparse_fancy_begin (G_qout.qu_iverb);
          s_count = -1;
       }
       yparse_fancy_break (c);
    }
    /*---(column count)-------------------*/
-   n = yparse_spec_len (&s_qout);
+   n = yparse_spec_len (&G_qout);
    DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
    /*---(call variadic)------------------*/
    va_start (x_vlist, a_verb);
@@ -348,8 +348,8 @@ yPARSE_vprintf        (int c, uchar *a_verb, ...)
       return rc;
    }
    /*---(save)---------------------------*/
-   if (s_qout.q_iverb != -1) {
-      s_last  = s_qout.q_iverb;
+   if (G_qout.qu_iverb != -1) {
+      s_last  = G_qout.qu_iverb;
       s_count = c;
    }
    /*---(complete)-----------------------*/

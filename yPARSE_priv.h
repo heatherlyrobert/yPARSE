@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5n"
-#define     P_VERTXT    "all yparse_spec detailed functions unit-tested, variadic next"
+#define     P_VERNUM    "0.5o"
+#define     P_VERTXT    "unit-tested improved yPARSE_out_config and _complete to integrate fancy"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -167,40 +167,40 @@ struct      cFIELD {
 typedef     struct      cQUEUE      tQUEUE;
 struct      cQUEUE {
    /*---(master)------------*/
-   char        q_dir;                     /* I=in, O=out                      */
-   char        q_label     [LEN_SHORT];   /* queue descriptive label          */
+   char        qu_dir;                    /* I=in, O=out                      */
+   char        qu_label    [LEN_SHORT];   /* queue descriptive label          */
    /*---(verb)--------------*/
-   char        q_iverb;                   /* verb index                       */
-   char        q_verb      [LEN_LABEL];   /* current verb                     */
-   char        q_spec      [LEN_TITLE];   /* current verb specs               */
-   char        q_nspec;                   /* count of verb spec entries       */
-   char      (*q_handler)  (int n, char *a_verb);
+   char        qu_iverb;                  /* verb index                       */
+   char        qu_verb     [LEN_LABEL];   /* current verb                     */
+   char        qu_spec     [LEN_TITLE];   /* current verb specs               */
+   char        qu_nspec;                  /* count of verb spec entries       */
+   char      (*qu_handler)  (int n, char *a_verb);
    /*---(status)------------*/
-   char        q_good;
-   char        q_hidden;
+   char        qu_good;
+   char        qu_hidden;
    /*---(file)--------------*/
-   char        q_loc       [LEN_PATH];    /* attached file name               */
-   FILE       *q_file;                    /* attached file pointer            */
+   char        qu_loc      [LEN_PATH];    /* attached file name               */
+   FILE       *qu_file;                   /* attached file pointer            */
    /*---(statistics)--------*/
-   int         q_nfull;                   /* number of lines read/wrote       */
-   int         q_nused;                   /* number of lines used/accepted    */
-   int         q_ncurr;                   /* line number of current record    */
+   int         qu_nfull;                  /* number of lines read/wrote       */
+   int         qu_nused;                  /* number of lines used/accepted    */
+   int         qu_ncurr;                  /* line number of current record    */
    /*---(record)------------*/
-   char        q_recd      [LEN_RECD];    /* current record text              */
-   int         q_len;                     /* current record length            */
-   char        q_nfield;                  /* count of current fields          */
+   char        qu_recd     [LEN_RECD];    /* current record text              */
+   int         qu_len;                    /* current record length            */
    /*---(fields)------------*/
-   tFIELD     *q_head;
-   tFIELD     *q_tail;
+   char        qu_nfield;                 /* count of current fields          */
+   tFIELD     *qu_head;                   /* first field available            */
+   tFIELD     *qu_tail;                   /* last field available             */
    /*---(stats)-------------*/
-   char        q_count;
-   char        q_first;
-   char        q_last;
-   char        q_curr;
+   char        qu_count;
+   char        qu_first;
+   char        qu_last;
+   char        qu_curr;
    /*---(done)--------------*/
 };
-extern     tQUEUE      s_qin;
-extern     tQUEUE      s_qout;
+extern     tQUEUE      G_qin;
+extern     tQUEUE      G_qout;
 
 
 
@@ -318,10 +318,18 @@ char        yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD]);
 char        yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD]);
 /*········´ ´··············search·´ ´·········································*/
 char        yparse_queue_count      (tQUEUE *a_queue);
-char        yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_node, char r_data [LEN_RECD], char d_entry [LEN_RECD]);
-char*       yparse_queue_entry      (tQUEUE *a_queue, char a_dir);
+char        yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_RECD]);
+char        yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL]);
+char*       yparse_queue_curs_unit  (tQUEUE *a_queue, char a_dir);
+char        yparse_queue_by_seq     (tQUEUE *a_queue, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL]);
+char*       yparse_queue_seq_unit   (tQUEUE *a_queue, char a_seq);
 char        yparse_queue_top        (tQUEUE *a_queue, char r_data [LEN_RECD]);
 char        yparse_queue_peek       (tQUEUE *a_queue, char a_seq, char r_data [LEN_RECD]);
+/*········´ ´···········debugging·´ ´·········································*/
+char*       yparse_queue__entry     (tQUEUE *a_queue, tFIELD *a_field);
+char*       yparse_queue_titles     (void);
+char*       yparse_queue_empty      (void);
+char*       yparse_queue_entry      (tQUEUE *a_queue, tFIELD *a_field);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -422,6 +430,8 @@ char        yPARSE_out_purge        (void);
 char        yPARSE_out_reset        (void);
 char        yparse_out_wrap         (void);
 /*········´ ´················file·´ ´·········································*/
+char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
+char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
 char        yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH]);
 char        yPARSE_out_close        (char a_fancy);
 /*········´ ´··············shared·´ ´·········································*/

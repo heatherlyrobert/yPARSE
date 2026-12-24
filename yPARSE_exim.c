@@ -505,6 +505,29 @@ yparse__export_clear    (void)
    return 1;
 }
 
+   /*> fprintf (f, "#ð included·´··å%dæ\n"    , a_count);                                                                  <* 
+    *> fprintf (f, "#ÿ total····´··å%dæ\n"    , a_total);                                                                  <* 
+    *> fprintf (f, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");   <*/
+
+   /*> fprintf (f, "#!%s\n"                   , P_FULLPATH);                           <* 
+    *> fprintf (f, "\n");                                                              <* 
+    *> fprintf (f, "#ö origin···´··å%sæ\n"    , P_FORMAL);                             <* 
+    *> fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);                            <* 
+    *> fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);                   <* 
+    *> fprintf (f, "#è cmdline··´··å%sæ\n"    , a_cmdline);                            <* 
+       fprintf (f, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+    *> fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);                              <* 
+    *> fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);                               <* 
+    *> fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());                            <* 
+    *> fprintf (f, "\n");                                                              <* 
+    *> fprintf (f, "#ú title····´··å%sæ\n"    , a_title);                              <* 
+    *> if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);    <* 
+    *> if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);    <* 
+    *> if (a_context  != NULL)  fprintf (f, "#ñ context··´··å%sæ\n"    , a_context);   <*/
+
+/*> char                                                                                                                                                                                                                                                                                                 <* 
+ *> callback                (char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_cmdline [LEN_FULL], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char c_exim, char c_titles)   <*/
+
 char
 yPARSE_export_header    (char a_file [LEN_PATH], char a_fullname [LEN_HUND], char a_cmdline [LEN_HUND], char a_oneline [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_report [LEN_HUND], char a_parser [LEN_RECD], char c_exim, char c_titles)
 {

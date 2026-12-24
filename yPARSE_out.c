@@ -37,7 +37,7 @@
 
 
 
-tQUEUE      s_qout;
+tQUEUE      G_qout;
 
 
 
@@ -46,10 +46,10 @@ tQUEUE      s_qout;
 /*====================------------------------------------====================*/
 static void      o___PROGRAM_________________o (void) {;};
 
-char yparse_out_init         (void) { return yparse_queue_init  (&s_qout, 'O', "OUT"); }
-char yPARSE_out_purge        (void) { return yparse_queue_purge (&s_qout);             }
-char yPARSE_out_reset        (void) { return yparse_queue_reset (&s_qout);             }
-char yparse_out_wrap         (void) { return yparse_queue_purge (&s_qout);             }
+char yparse_out_init         (void) { return yparse_queue_init  (&G_qout, 'O', "OUT"); }
+char yPARSE_out_purge        (void) { return yparse_queue_purge (&G_qout);             }
+char yPARSE_out_reset        (void) { return yparse_queue_reset (&G_qout);             }
+char yparse_out_wrap         (void) { return yparse_queue_purge (&G_qout);             }
 
 
 
@@ -58,8 +58,175 @@ char yparse_out_wrap         (void) { return yparse_queue_purge (&s_qout);      
 /*====================------------------------------------====================*/
 static void      o___FILE____________________o (void) {;};
 
+/*> fprintf (f, "#!%s\n"                   , P_FULLPATH);                           <* 
+ *> fprintf (f, "\n");                                                              <* 
+ *> fprintf (f, "#ö origin···´··å%sæ\n"    , P_FORMAL);                             <* 
+ *> fprintf (f, "#÷ focus····´··å%sæ\n"    , P_PURPOSE);                            <* 
+ *> fprintf (f, "#ý version··´··å%s: %sæ\n", P_VERNUM, P_VERTXT);                   <* 
+ *> fprintf (f, "#è cmdline··´··å%sæ\n"    , a_cmdline);                            <* 
+ fprintf (f, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+ *> fprintf (f, "#î time·····´··å%sæ\n"    , x_heart);                              <* 
+ *> fprintf (f, "#ó machine··´··å%sæ\n"    , x_host);                               <* 
+ *> fprintf (f, "#ø process··´··å%dæ\n"    , getpid ());                            <* 
+ *> fprintf (f, "\n");                                                              <* 
+ *> fprintf (f, "#ú title····´··å%sæ\n"    , a_title);                              <* 
+ *> if (a_labels   != NULL)  fprintf (f, "#ò labels···´··å%sæ\n"    , a_labels);    <* 
+ *> if (a_sizing   != NULL)  fprintf (f, "#ù sizing···´··å%sæ\n"    , a_sizing);    <* 
+ *> if (a_context  != NULL)  fprintf (f, "#ñ context··´··å%sæ\n"    , a_context);   <*/
+
+/*> theia header                                                                                                                                                                                                                                                                                           <* 
+ *> #!/usr/local/bin/theia                                                                                                                                                                                                                                                                                 <* 
+ *>                                                                                                                                                                                                                                                                                                        <* 
+ *> #ö origin···´··åtheia-euryphaessa (wide-shinning) light of the clear blue skyæ                                                                                                                                                                                                                         <* 
+ *> #÷ focus····´··åaesthetic configuration and tracking for terminal windowsæ                                                                                                                                                                                                                             <* 
+ *> #ý version··´··å1.1n: --spin option works again, demonstrating background colorsæ                                                                                                                                                                                                                      <* 
+ *> #î time·····´··å26.12.24.02.55.30.4.51.358  1798109730    6244æ                                                                                                                                                                                                                                        <* 
+ *> #ó machine··´··åsiqueiæ                                                                                                                                                                                                                                                                                <* 
+ *> #ø process··´··å6244æ                                                                                                                                                                                                                                                                                  <* 
+ *>                                                                                                                                                                                                                                                                                                        <* 
+ *> #ú title····´··åinventory of current eterm run-time dataæ                                                                                                                                                                                                                                              <* 
+ *> #ò labels···´··åhn § ---------winid § hex------ § bg---- § fg § I § V § epid-- § --bash § ---use § L § tty------------ § pubname------------- § cmdline--------------------------------- § T § purpose------------- § D § left § topp § S § L § wide § tall § Z § title------------------------- § æ   <* 
+ *> #ù sizing···´··å´· § ·············- § ´········ § ´····· § ´· § ´ § ´ § ·····- § ·····- § ·····- § ´ § ´·············· § ´··················· § ´······································· § ´ § ´··················· § ´ § ···- § ···- § ´ § ´ § ···- § ···- § ´ § ´····························· § æ   <* 
+ *> #ñ context··´··åmax=bp,prv=--æ                                                                                                                                                                                                                                                                         <*/
+
 char
-yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH])
+yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_host      [LEN_HUND]  = "";
+   char        x_heart     [LEN_HUND]  = "";
+   int         x_exp       =    0;
+   int         x_act       =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   --rce;  if (G_qout.qu_file != NULL) {
+      DEBUG_YPARSE   yLOG_note    ("queue already open");
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE  yLOG_info    ("qu_loc"     , G_qout.qu_loc);
+   /*---(open file)----------------------*/
+   rc = yparse_queue_open  (&G_qout, a_file);
+   DEBUG_YPARSE  yLOG_value   ("open"      , rc);
+   --rce;  if (rc < 0)  {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(shebang)------------------------*/
+   DEBUG_YPARSE  yLOG_point   ("a_fullpath", a_fullpath);
+   if (a_fullpath != NULL) {
+      DEBUG_YPARSE  yLOG_note    ("shebang requested");
+      ++x_exp;  fprintf (G_qout.qu_file, "#!%s\n", a_fullpath);
+   }
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_value   ("c_fancy"   , c_fancy);
+   if (c_fancy == 'y') {
+      DEBUG_YPARSE  yLOG_note    ("fancy requested");
+      /*---(optional)--------------------*/
+      if (a_formal  != NULL && a_formal  [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ö origin···´··å%sæ\n"    , a_formal); }
+      if (a_purpose != NULL && a_purpose [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#÷ focus····´··å%sæ\n"    , a_purpose); }
+      if (a_vernum  != NULL && a_vernum  [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ý version··´··å%s: %sæ\n", a_vernum, a_vertxt); }
+      if (a_cmdline != NULL && a_cmdline [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#è cmdline··´··å%sæ\n"    , a_cmdline); }
+      /*---(gather data)-----------------*/
+      gethostname (x_host, LEN_HUND);
+      yconv_4time (time (NULL), 0.0, LEN_HUND, '%', x_heart);
+      /*---(fancy always)----------------*/
+      ++x_exp;  fprintf (G_qout.qu_file, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+      ++x_exp;  fprintf (G_qout.qu_file, "#î time·····´··å%sæ\n"    , x_heart + 2);
+      ++x_exp;  fprintf (G_qout.qu_file, "#ó machine··´··å%sæ\n"    , x_host);
+      ++x_exp;  fprintf (G_qout.qu_file, "#ø process··´··å%dæ\n"    , getpid ());
+      /*---(done)------------------------*/
+   }
+   /*---(exim)---------------------------*/
+   if (c_fancy == 'y') {
+      /*---(optional)--------------------*/
+      if (a_title   != NULL && a_title   [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ú title····´··å%sæ\n"    , a_title); }
+      if (a_labels  != NULL && a_labels  [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ò labels···´··å%sæ\n"    , a_labels); }
+      if (a_sizing  != NULL && a_sizing  [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ù sizing···´··å%sæ\n"    , a_sizing); }
+      if (a_context != NULL && a_context [0] != '\0')  { ++x_exp;  fprintf (G_qout.qu_file, "#ñ context··´··å%sæ\n"    , a_context); }
+      /*---(done)------------------------*/
+   }
+   /*---(flush)--------------------------*/
+   fflush  (G_qout.qu_file);
+   /*---(check result)-------------------*/
+   DEBUG_YPARSE  yLOG_value   ("x_exp"     , x_exp);
+   x_act = yENV_lines (G_qout.qu_loc);
+   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+   --rce;  if (x_act != x_exp) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yPARSE_out_complete     (char c_fancy, int a_count, int a_total)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   int         x_beg       =    0;
+   int         x_exp       =    0;
+   int         x_act       =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   --rce;  if (G_qout.qu_file == NULL) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE  yLOG_info    ("qu_loc"     , G_qout.qu_loc);
+   /*---(flush output)-------------------*/
+   fflush   (G_qout.qu_file);
+   /*---(get before lines)---------------*/
+   x_beg = yENV_lines (G_qout.qu_loc);
+   DEBUG_YPARSE  yLOG_value   ("x_beg"     , x_beg);
+   /*---(footer)-------------------------*/
+   DEBUG_YPARSE  yLOG_value   ("c_fancy"   , c_fancy);
+   if (c_fancy == 'y') {
+      DEBUG_YPARSE  yLOG_note    ("fancy requested");
+      /*---(spacer)----------------------*/
+      ++x_exp;  fprintf (G_qout.qu_file, "\n");
+      /*---(optional)--------------------*/
+      if (a_count   >= 0)   { ++x_exp;  fprintf (G_qout.qu_file, "#ð included·´··å%dæ\n"    , a_count); }
+      if (a_total   >= 0)   { ++x_exp;  fprintf (G_qout.qu_file, "#ÿ total····´··å%dæ\n"    , a_total); }
+      /*---(fancy always)----------------*/
+      ++x_exp;  fprintf (G_qout.qu_file, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
+      /*---(done)------------------------*/
+   }
+   /*---(flush output)-------------------*/
+   fflush   (G_qout.qu_file);
+   x_act = yENV_lines (G_qout.qu_loc);
+   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+   x_act -= x_beg;
+   DEBUG_YPARSE  yLOG_value   ("x_act"     , x_act);
+   /*---(close)--------------------------*/
+   rc = yparse_queue_close (&G_qout);
+   DEBUG_YPARSE  yLOG_value   ("close"     , rc);
+   --rce;  if (rc < 0)  {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check result)-------------------*/
+   DEBUG_YPARSE  yLOG_value   ("x_exp"     , x_exp);
+   --rce;  if (x_act != x_exp) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -68,37 +235,35 @@ yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , s_qout.q_file);
-   --rce;  if (s_qout.q_file != NULL) {
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   --rce;  if (G_qout.qu_file != NULL) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE  yLOG_info    ("q_file"    , s_qout.q_file);
+   DEBUG_YPARSE  yLOG_info    ("qu_file"    , G_qout.qu_file);
    /*---(open file)----------------------*/
-   rc = yparse_queue_open  (&s_qout, a_name);
+   rc = yparse_queue_open  (&G_qout, a_name);
    DEBUG_YPARSE  yLOG_value   ("open"      , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(shebang)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("a_prog"    , a_prog);
-   if (a_prog != NULL) {
+   DEBUG_YPARSE  yLOG_point   ("a_fullpath", a_fullpath);
+   if (a_fullpath != NULL) {
       DEBUG_YPARSE  yLOG_note    ("header block requested");
-      fprintf  (s_qout.q_file, "#!%s\n", a_prog);
-      fprintf  (s_qout.q_file, "##   written using %s [%s] %s\n", P_BASENAME, P_VERNUM, P_VERTXT);
-      fprintf  (s_qout.q_file, "##   %s\n", P_ONELINE);
-      fprintf  (s_qout.q_file, "##\n");
+      fprintf (G_qout.qu_file, "#!%s\n", a_fullpath);
+      fprintf (G_qout.qu_file, "#ë yparse···´··å%s: %sæ\n", P_VERNUM, P_VERTXT);
+      fprintf (G_qout.qu_file, "##\n");
+      fflush  (G_qout.qu_file);
    }
-   /*---(make sure written)--------------*/
-   fflush   (s_qout.q_file);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;
 }
 
 char
-yPARSE_out_close  (char a_fancy)
+yPARSE_out_close  (char c_fancy)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -106,20 +271,23 @@ yPARSE_out_close  (char a_fancy)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , s_qout.q_file);
-   --rce;  if (s_qout.q_file == NULL) {
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   --rce;  if (G_qout.qu_file == NULL) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE  yLOG_info    ("q_file"    , s_qout.q_file);
+   DEBUG_YPARSE  yLOG_info    ("qu_file"    , G_qout.qu_file);
    /*---(footer)-------------------------*/
-   if (a_fancy == 'y') {
-      yPARSE_spacer  (1);
-      fprintf (s_qout.q_file, "##\n");
-      fprintf (s_qout.q_file, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)\n");
-   }
+   DEBUG_YPARSE  yLOG_char    ("c_fancy"   , c_fancy);
+   /*> if (a_fancy == 'y') {                                                                                                              <* 
+    *>    yPARSE_spacer  (1);                                                                                                             <* 
+    *>    fprintf (G_qout.qu_file, "##¦");                                                                                                <* 
+    *>    fprintf (G_qout.qu_file, "## end-of-file.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)¦");   <* 
+    *> }                                                                                                                                  <*/
+   /*---(flush output)-------------------*/
+   fflush   (G_qout.qu_file);
    /*---(close)--------------------------*/
-   rc = yparse_queue_close (&s_qout);
+   rc = yparse_queue_close (&G_qout);
    DEBUG_YPARSE  yLOG_value   ("close"     , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -157,29 +325,29 @@ yparse_out__defense     (char a_type)
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE   yLOG_char    ("q_good"    , s_qout.q_good);
-   --rce;  if (s_qout.q_good == 0 || strchr ("-y", s_qout.q_good) == NULL)  {
+   DEBUG_YPARSE   yLOG_char    ("qu_good"    , G_qout.qu_good);
+   --rce;  if (G_qout.qu_good == 0 || strchr ("-y", G_qout.qu_good) == NULL)  {
       DEBUG_YPARSE   yLOG_note    ("output queue not marked as good/ready");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(file check)---------------------*/
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , s_qout.q_file);
-   --rce;  if (s_qout.q_file == NULL) {
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   --rce;  if (G_qout.qu_file == NULL) {
       DEBUG_YPARSE   yLOG_note    ("output file not assigned");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(push defense)-------------------*/
    DEBUG_YPARSE  yLOG_char    ("a_type"    , a_type);
-   DEBUG_YPARSE  yLOG_value   ("q_iverb"   , s_qout.q_iverb);
-   --rce;  if (a_type == 'p' && s_qout.q_iverb < 0) {
+   DEBUG_YPARSE  yLOG_value   ("qu_iverb"   , G_qout.qu_iverb);
+   --rce;  if (a_type == 'p' && G_qout.qu_iverb < 0) {
       DEBUG_YPARSE   yLOG_note    ("verb number not assignt to queue");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , s_qout.q_count);
-   --rce;  if (a_type == 'p' && s_qout.q_count < 1)  {
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , G_qout.qu_count);
+   --rce;  if (a_type == 'p' && G_qout.qu_count < 1)  {
       DEBUG_YPARSE   yLOG_note    ("verb not pushed onto queue");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -222,30 +390,30 @@ yPARSE_pushverb         (char a_verb [LEN_LABEL])
    /*---(defense)------------------------*/
    DEBUG_YPARSE  yLOG_point   ("a_verb"    , a_verb);
    --rce;  if (a_verb == NULL || a_verb [0] == '\0') {
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YPARSE  yLOG_info    ("a_verb"    , a_verb);
    /*---(find it)------------------------*/
-   n = yparse_verb_find (&s_qout, a_verb);
+   n = yparse_verb_find (&G_qout, a_verb);
    DEBUG_YPARSE  yLOG_value   ("n"         , n);
    if (n < 0) {
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, n);
       return n;
    }
    sprintf (t, "%-12.12s"  , a_verb);
    /*---(enqueue)------------------------*/
-   rc = yparse_queue_enqueue (&s_qout, t);
+   rc = yparse_queue_enqueue (&G_qout, t);
    DEBUG_YPARSE  yLOG_value   ("enqueue"   , rc);
    if (rc < 0) {
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rc);
       return rc;
    }
    /*---(mark good)----------------------*/
-   s_qout.q_good = 'y';
+   G_qout.qu_good = 'y';
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
@@ -381,7 +549,7 @@ yparse__push_string     (char a_func [LEN_TITLE], char a_str [LEN_RECD])
    rc = yparse_spec_string (x_spec);
    DEBUG_YPARSE   yLOG_value   ("check"     , rc);
    --rce;  if (rc < 0) {
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
    }
@@ -450,7 +618,7 @@ yparse__push_string     (char a_func [LEN_TITLE], char a_str [LEN_RECD])
       break;
    default    :
       DEBUG_YPARSE   yLOG_note    ("unknown");
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE  yLOG_exitr   (a_func, rce);
       return rce;
       break;
@@ -462,7 +630,7 @@ yparse__push_string     (char a_func [LEN_TITLE], char a_str [LEN_RECD])
       return rc;
    }
    /*---(enqueue)------------------------*/
-   rc = yparse_queue_enqueue (&s_qout, t);
+   rc = yparse_queue_enqueue (&G_qout, t);
    if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (a_func, rc);
       return rc;
@@ -502,10 +670,10 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
    }
-   DEBUG_YPARSE  yLOG_point   ("q_file"    , s_qout.q_file);
-   DEBUG_YPARSE  yLOG_value   ("q_iverb"   , s_qout.q_iverb);
-   DEBUG_YPARSE  yLOG_value   ("q_count"   , s_qout.q_count);
-   --rce;  if (s_qout.q_file == NULL || s_qout.q_iverb < 0 || s_qout.q_count < 1)  {
+   DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qout.qu_file);
+   DEBUG_YPARSE  yLOG_value   ("qu_iverb"   , G_qout.qu_iverb);
+   DEBUG_YPARSE  yLOG_value   ("qu_count"   , G_qout.qu_count);
+   --rce;  if (G_qout.qu_file == NULL || G_qout.qu_iverb < 0 || G_qout.qu_count < 1)  {
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
    }
@@ -515,7 +683,7 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
    rc = yparse_spec_numeric (x_spec);
    DEBUG_YPARSE   yLOG_value   ("check"     , rc);
    --rce;  if (rc < 0) {
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
    }
@@ -607,13 +775,13 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
       break;
    default    :
       DEBUG_YPARSE   yLOG_note    ("unknown");
-      s_qout.q_good = 'n';
+      G_qout.qu_good = 'n';
       DEBUG_YPARSE  yLOG_exitr   (a_func, rce);
       return rce;
       break;
    }
    /*---(enqueue)------------------------*/
-   rc = yparse_queue_enqueue (&s_qout, t);
+   rc = yparse_queue_enqueue (&G_qout, t);
    if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (a_func, rc);
       return rc;
@@ -658,7 +826,7 @@ yparse__popout           (char *a_item)
       return rce;
    }
    /*---(dequeue)------------------------*/
-   rc = yparse_queue_dequeue (&s_qout, a_item);
+   rc = yparse_queue_dequeue (&G_qout, a_item);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rc);
       return rc;
@@ -683,33 +851,33 @@ yparse_aggregate        (void)
    rc = yparse_out__defense ('-');
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0)  {
-      s_qout.q_good = 'X';
+      G_qout.qu_good = 'X';
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_value   ("iverb"     , s_qout.q_iverb);
-   --rce;  if (s_qout.q_iverb < 0)  {
-      s_qout.q_good = 'X';
+   DEBUG_YPARSE  yLOG_value   ("iverb"     , G_qout.qu_iverb);
+   --rce;  if (G_qout.qu_iverb < 0)  {
+      G_qout.qu_good = 'X';
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(defense)------------------------*/
-   n = yparse_spec_len (&s_qout);
+   n = yparse_spec_len (&G_qout);
    DEBUG_YPARSE  yLOG_value   ("cols"      , n);
-   DEBUG_YPARSE  yLOG_value   ("count"     , s_qout.q_count);
-   --rce;  if (s_qout.q_count != n)  {
-      s_qout.q_good = 'X';
+   DEBUG_YPARSE  yLOG_value   ("count"     , G_qout.qu_count);
+   --rce;  if (G_qout.qu_count != n)  {
+      G_qout.qu_good = 'X';
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(walk-thru)----------------------*/
    while (yparse__popout (t) == 0) {
-      ystrlcat (s_qout.q_recd, t    , LEN_RECD);
-      ystrlcat (s_qout.q_recd, " § ", LEN_RECD);
+      ystrlcat (G_qout.qu_recd, t    , LEN_RECD);
+      ystrlcat (G_qout.qu_recd, " § ", LEN_RECD);
    }
-   s_qout.q_len  = strlen (s_qout.q_recd);
-   s_qout.q_good = 'C';
+   G_qout.qu_len  = strlen (G_qout.qu_recd);
+   G_qout.qu_good = 'C';
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
@@ -746,17 +914,17 @@ yPARSE_write            (int *n, int *c)
       return rc;
    }
    /*---(defense)------------------------*/
-   --rce;  if (s_qout.q_file == NULL)  {
+   --rce;  if (G_qout.qu_file == NULL)  {
       DEBUG_YPARSE   yLOG_note    ("file/stdout not open");
       DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
       return 0;
    }
    /*---(write)--------------------------*/
-   ystrlcpy  (t, s_qout.q_recd, LEN_RECD);
+   ystrlcpy  (t, G_qout.qu_recd, LEN_RECD);
    ystrldchg (t, G_CHAR_FIELD, G_KEY_FIELD, LEN_RECD);
-   if (s_qout.q_file != NULL)   fprintf  (s_qout.q_file, "%s\n", t);
-   if (s_qout.q_file != NULL)   fflush   (s_qout.q_file);
-   s_qout.q_good = 'W';
+   if (G_qout.qu_file != NULL)   fprintf  (G_qout.qu_file, "%s¦", t);
+   if (G_qout.qu_file != NULL)   fflush   (G_qout.qu_file);
+   G_qout.qu_good = 'W';
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
@@ -769,20 +937,20 @@ yPARSE_write            (int *n, int *c)
 /*====================------------------------------------====================*/
 static void      o___STATISTICS______________o (void) {;};
 
-char yparse_out__count        (void) { return s_qout.q_count; }
+char yparse_out__count        (void) { return G_qout.qu_count; }
 
 char
 yPARSE_qout_info         (char r_label [LEN_SHORT], char r_loc [LEN_PATH], void **r_file, int *r_nwrote)
 {
-   if (r_label  != NULL)  ystrlcpy (r_label, s_qout.q_label, LEN_SHORT);
-   if (r_loc    != NULL)  ystrlcpy (r_loc  , s_qout.q_loc  , LEN_PATH);
-   if (r_file   != NULL)  *r_file   =  s_qout.q_file;
-   if (r_nwrote != NULL)  *r_nwrote =  s_qout.q_nfull;
+   if (r_label  != NULL)  ystrlcpy (r_label, G_qout.qu_label, LEN_SHORT);
+   if (r_loc    != NULL)  ystrlcpy (r_loc  , G_qout.qu_loc  , LEN_PATH);
+   if (r_file   != NULL)  *r_file   =  G_qout.qu_file;
+   if (r_nwrote != NULL)  *r_nwrote =  G_qout.qu_nfull;
    return 0;
 }
 
 char    yPARSE_outclear         (void) { yPARSE_out_purge   (); return 0; }
-char*   yPARSE_outrecd          (void) { ystrltrim (s_qout.q_recd, ySTR_BOTH, LEN_RECD); return s_qout.q_recd; }
+char*   yPARSE_outrecd          (void) { ystrltrim (G_qout.qu_recd, ySTR_BOTH, LEN_RECD); return G_qout.qu_recd; }
 
 
 
@@ -794,6 +962,6 @@ static void      o___UNITTEST________________o (void) {;};
 char*      /*----: unit testing accessor for clean validation interface ------*/
 yparse__unit_out        (char *a_question, int a_num)
 {
-   /*> return yparse__unit_queue (&s_qout, a_question, a_num);                        <*/
+   /*> return yparse__unit_queue (&G_qout, a_question, a_num);                        <*/
 }
 

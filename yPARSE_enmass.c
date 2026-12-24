@@ -94,7 +94,7 @@ yPARSE_read_all         (void)
          DEBUG_YPARSE   yLOG_note    ("reader not assigned");
          continue;
       }
-      rc = G_verbs [n].v_reader (s_qin.q_nfull, x_verb);
+      rc = G_verbs [n].v_reader (G_qin.qu_nfull, x_verb);
       if (rc < 0)  {
          DEBUG_YPARSE   yLOG_note    ("handler not successful");
          continue;
@@ -151,7 +151,7 @@ yPARSE_write_all        (void)
       DEBUG_INPT  yLOG_point   ("reader"    , G_verbs [x_next].v_writer);
       if (G_verbs [x_next].v_writer == NULL)  continue;
       /*---(handle)----------------------*/
-      rc = G_verbs [x_next].v_writer (s_qout.q_nfull, G_verbs [x_next].v_verb);
+      rc = G_verbs [x_next].v_writer (G_qout.qu_nfull, G_verbs [x_next].v_verb);
       if (rc >= 0)  c += rc;
    }
    /*---(complete)-----------------------*/

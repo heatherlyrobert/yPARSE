@@ -437,7 +437,7 @@ yparse_reuse__reformat  (tQUEUE *a_queue, char r_recd [LEN_RECD])
     *> /+---(header)-------------------------+/                                                        <* 
     *> DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);                                                      <* 
     *> /+---(defense)------------------------+/                                                        <* 
-    *> x_curr = s_qin.q_head;                                                                          <* 
+    *> x_curr = G_qin.qu_head;                                                                          <* 
     *> DEBUG_YPARSE  yLOG_point   ("x_curr"    , x_curr);                                              <* 
     *> --rce;  if (x_curr == NULL) {                                                                   <* 
     *>    DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                             <* 
@@ -480,7 +480,7 @@ yparse_reusable         (char a_masked)
    char        rce         =  -10;
    char        rc          =    0;
    char        x_recd      [LEN_RECD] = "";
-   tFIEL     *x_curr      = NULL;
+   tFIELD     *x_curr      = NULL;
    int         c           =    1;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
@@ -497,32 +497,32 @@ yparse_reusable         (char a_masked)
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rc);
       return rc;
    }
-   DEBUG_YPARSE  yLOG_char    ("hidden"    , s_qin.q_hidden);
-   --rce;  if (s_qin.q_hidden  == 'y') {
+   DEBUG_YPARSE  yLOG_char    ("hidden"    , G_qin.qu_hidden);
+   --rce;  if (G_qin.qu_hidden  == 'y') {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   --rce;  if (a_masked >= s_qin.q_count) {
+   --rce;  if (a_masked >= G_qin.qu_count) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    if (a_masked < 1)  a_masked = -1;
-   /*> --rce;  if (s_qin.q_count <= 1) {                                                <* 
+   /*> --rce;  if (G_qin.qu_count <= 1) {                                                <* 
     *>    DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);                             <* 
     *>    return rce;                                                                 <* 
     *> }                                                                              <*/
-   DEBUG_YPARSE  yLOG_info    ("verb"      , s_qin.q_verb);
-   DEBUG_YPARSE  yLOG_value   ("iverb"     , s_qin.q_iverb);
-   --rce;  if (s_qin.q_iverb < 0 || strcmp (s_qin.q_verb, "") == 0) {
+   DEBUG_YPARSE  yLOG_info    ("verb"      , G_qin.qu_verb);
+   DEBUG_YPARSE  yLOG_value   ("iverb"     , G_qin.qu_iverb);
+   --rce;  if (G_qin.qu_iverb < 0 || strcmp (G_qin.qu_verb, "") == 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(start)--------------------------*/
-   /*> sprintf (x_recd, "%s (", yPARSE_verb (s_qin.q_iverb));                           <*/
-   sprintf (x_recd, "%s (", s_qin.q_verb);
+   /*> sprintf (x_recd, "%s (", yPARSE_verb (G_qin.qu_iverb));                           <*/
+   sprintf (x_recd, "%s (", G_qin.qu_verb);
    /*> DEBUG_YPARSE  yLOG_info    ("reusable"  , x_recd);                             <*/
    /*---(clear)--------------------------*/
-   x_curr = s_qin.q_head;
+   x_curr = G_qin.qu_head;
    while (x_curr != NULL) {
       if (a_masked == c)   ystrlcat (x_recd, "¢¢"          , LEN_RECD);
       else                 ystrlcat (x_recd, x_curr->fe_data, LEN_RECD);
@@ -536,8 +536,8 @@ yparse_reusable         (char a_masked)
    else                                      x_recd [strlen (x_recd) - 1] = ')';
    DEBUG_YPARSE  yLOG_info    ("reusable"  , x_recd);
    /*---(save)---------------------------*/
-   /*> yparse_reuse_add (s_qin.q_nused, x_recd);                                          <*/
-   yparse_reuse_add (s_qin.q_nfull, x_recd);
+   /*> yparse_reuse_add (G_qin.qu_nused, x_recd);                                          <*/
+   yparse_reuse_add (G_qin.qu_nfull, x_recd);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
