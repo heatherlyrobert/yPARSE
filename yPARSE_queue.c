@@ -667,24 +667,10 @@ yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, tFIELD **r_field, char r_d
    return yparse_queue__search (a_queue, a_dir, -1   , r_field, r_data, d_entry);
 }
 
-char*
-yparse_queue_curs_unit  (tQUEUE *a_queue, char a_dir)
-{
-   yparse_queue__search (a_queue, a_dir, -1   , NULL , NULL, yparse_print);
-   return yparse_print;
-}
-
 char
 yparse_queue_by_seq     (tQUEUE *a_queue, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL])
 {
    return yparse_queue__search (a_queue, -1   , a_seq, r_field, r_data, d_entry);
-}
-
-char*
-yparse_queue_seq_unit   (tQUEUE *a_queue, char a_seq)
-{
-   yparse_queue__search (a_queue, -1   , a_seq, NULL, NULL, yparse_print);
-   return yparse_print;
 }
 
 char

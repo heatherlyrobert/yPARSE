@@ -47,7 +47,7 @@
 
 
 #define     MAX_COLS      29
-#define     MAX_VERBS     10 
+#define     MAX_VERBS     98 
 typedef     struct cVERBS   tVERBS;
 struct cVERBS {
    /*---(master)------------*/
@@ -229,13 +229,19 @@ yparse_verb__search     (char a_verb [LEN_LABEL], char a_dir, char a_index, char
    /*---(handle endpoints)---------------*/
    DEBUG_YPARSE yLOG_value   ("n"         , n);
    --rce;  if (n <  0) {
-      if (d_entry != NULL)  strcpy (d_entry, "(under)");
+      if (d_entry != NULL)  strcpy (d_entry, "(underflow)");
       S_cverb = 0;
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   --rce;  if (n >= MAX_VERBS) {
+      if (d_entry != NULL)  strcpy (d_entry, "(overflow)");
+      S_cverb = S_nverb - 1;
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    --rce;  if (n >= S_nverb) {
-      if (d_entry != NULL)  strcpy (d_entry, "(over)");
+      if (d_entry != NULL)  strcpy (d_entry, "(n/a)");
       S_cverb = S_nverb - 1;
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -547,8 +553,13 @@ yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    if (a_speclist != NULL && strlen (a_speclist) >  0) {
       ystrlcpy (x_specs, a_speclist, LEN_TITLE);
    }
+   /*---(clear up speclist)--------------*/
    ystrltrim (x_specs, ySTR_BOTH, LEN_TITLE);
-   /*> ystrlddel (x_specs, '-', LEN_TITLE);                                           <*/
+   l = strlen (x_specs);
+   for (i = l -1; i >= 0; --i) {
+      if (x_specs [i] != '-')  break;
+      x_specs [i] = '\0';
+   }
    DEBUG_YPARSE   yLOG_info    ("x_specs"   , x_specs);
    --rce;  for (i = 0; i < strlen (x_specs); ++i) {
       l = yparse_spec_size (x_specs [i]);
@@ -631,13 +642,13 @@ yparse_verb__entry      (char n)
    if (n >= S_nverb)    return "(n/a)";
    if (n >= MAX_VERBS)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)   return "nu  verb--------  speclist------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------   descr-------------------------  Ï";
-   if (n == -1)   return "·-  ´···········  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································   ´·····························  Ï";
+   if (n == -2)   return "nu  verb--------  speclist------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------  description-------------------  Ï";
+   if (n == -1)   return "·-  ´···········  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································  ´·····························  Ï";
    /*---(format data)--------------------*/
-   ystrlcpy (x_num   , yconv_4direct     ( 0, n                     ,  2, '†', 'i', '0', '?', '.', 'z', '0'), LEN_SHORT);
+   ystrlcpy (x_num   , yconv_4direct     ( 0, n                     ,  2, '†', 'i', '0', '?', '.', '?', '0'), LEN_SHORT);
    ystrlcpy (x_verb  , yconv_pad_direct  (S_verbs [n].ve_verb   , 12, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_specs , yconv_pad_direct  (S_verbs [n].ve_specs  , 20, '‡', '.', '*'), LEN_TITLE);
-   ystrlcpy (x_mark  , yconv_4direct     ( 0, S_verbs [n].ve_mask   ,  2, '†', 'i', '0', '?', '.', 'z', '0'), LEN_SHORT);
+   ystrlcpy (x_mark  , yconv_4direct     ( 0, S_verbs [n].ve_mask   ,  2, '†', 'i', '0', '?', '.', 'n', '0'), LEN_SHORT);
    if (S_verbs [n].ve_reader != NULL)  strcpy (x_reader, "SET");
    if (S_verbs [n].ve_writer != NULL)  strcpy (x_writer, "SET");
    ystrlcpy (x_seq   , yconv_4direct     ( 0, S_verbs [n].ve_seq    ,  3, '†', 'F', '1', '?', '.', 'z', '0'), LEN_SHORT);
@@ -645,7 +656,7 @@ yparse_verb__entry      (char n)
    ystrlcpy (x_labels, yconv_pad_direct  (S_verbs [n].ve_labels , 50, '‡', '.', '*'), LEN_HUND);
    ystrlcpy (x_desc  , yconv_pad_direct  (S_verbs [n].ve_desc   , 30, '‡', '.', '*'), LEN_DESC);
    /*---(write out)----------------------*/
-   sprintf (yparse_print, "%2d  %-12.12s  %-20.20s  %c  %-2.2s  %-3.3s %-3.3s  %-3.3s  %c  %-12.12s  %-50.50s  %-30.30s  Ï",
+   sprintf (yparse_print, "%-2.2s  %-12.12s  %-20.20s  %c  %-2.2s  %-3.3s  %-3.3s  %-3.3s  %c  %-12.12s  %-50.50s  %-30.30s  Ï",
          x_num, x_verb, x_specs, S_verbs [n].ve_mode, x_mark,
          x_reader, x_writer, x_seq, S_verbs [n].ve_done,
          x_flags, x_labels, x_desc);

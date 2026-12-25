@@ -10,14 +10,21 @@ char*       yparse_config_status    (void);
 char        yparse_out_uconfig      (char a_name [LEN_PATH], char a_fullpath [LEN_PATH]);
 char        yparse_out_ucomplete    (char a_fancy);
 /*········´ ´·······queue_related·´ ´·········································*/
+char*       yparse_queue_by_ucursor (tQUEUE *a_queue, char a_dir);
+char*       yparse_queue_by_useq    (tQUEUE *a_queue, char a_seq);
 char        yparse_queue_rando      (tQUEUE *a_queue);
 char*       yparse_queue_status     (tQUEUE *a_queue);
 char*       yparse_queue_record     (tQUEUE *a_queue);
 /*········´ ´················data·´ ´·········································*/
 char        yparse_unit_printf      (char a_speclist [LEN_TITLE], ...);
+/*········´ ´········spec_related·´ ´·········································*/
+char*       yparse_spec_by_uabbr    (char a_spec);
+char*       yparse_spec_by_ucursor  (char a_dir);
 /*········´ ´········verb_related·´ ´·········································*/
 char*       yparse_verb_by_uname    (char a_verb [LEN_LABEL]);
 char*       yparse_verb_by_ucursor  (char a_dir);
+char        yparse_verb_reader      (int n, char a_verb [LEN_LABEL]);
+char        yparse_verb_writer      (int n, char a_verb [LEN_LABEL]);
 /*········´ ´········mock·support·´ ´·········································*/
 char        yparse_mock_clear       (void);
 /*········´ ´·········mock·shared·´ ´·········································*/

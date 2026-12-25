@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5q"
-#define     P_VERTXT    "isolated cVERB structure just to yPARSE_verb.c (very helpful)"
+#define     P_VERNUM    "0.5r"
+#define     P_VERTXT    "updating yPARSE_handler_max so created speclist validator (unit-tested)^
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -289,9 +289,7 @@ char        yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD]);
 char        yparse_queue_count      (tQUEUE *a_queue);
 char        yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_RECD]);
 char        yparse_queue_by_cursor  (tQUEUE *a_queue, char a_dir, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL]);
-char*       yparse_queue_curs_unit  (tQUEUE *a_queue, char a_dir);
 char        yparse_queue_by_seq     (tQUEUE *a_queue, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_FULL]);
-char*       yparse_queue_seq_unit   (tQUEUE *a_queue, char a_seq);
 char        yparse_queue_top        (tQUEUE *a_queue, char r_data [LEN_RECD]);
 char        yparse_queue_peek       (tQUEUE *a_queue, char a_seq, char r_data [LEN_RECD]);
 /*········´ ´···········debugging·´ ´·········································*/
@@ -356,11 +354,11 @@ char        yparse_spec_numeric     (char a_spec);
 /*········´ ´··············search·´ ´·········································*/
 char        yparse_spec__search     (char a_spec, char a_dir, char a_index, char *r_spec, char r_name [LEN_TERSE], char *r_cat, char r_desc [LEN_LABEL], char *r_varg, char *r_save, short *r_size, char *r_sigs, char *r_decs, char r_format [LEN_LABEL], char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_TITLE], char d_entry [LEN_HALF]);
 char        yparse_spec_by_abbr     (char a_spec, char r_name [LEN_TERSE], char *r_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char *r_ranged, char r_mask [LEN_LABEL], llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax);
-char*       yparse_spec_abbr_unit   (char a_spec);
-char*       yparse_spec_cursor_unit (char a_dir);
 int         yparse_spec_size        (char a_spec);
 char        yparse_spec_cat         (char a_spec);
+char        yparse_spec_verify      (char a_spec);
 /*········´ ´············checking·´ ´·········································*/
+char        yparse_spec_check_list  (char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE]);
 char        yparse_spec_len         (tQUEUE *a_queue);
 char        yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char r_mask [LEN_LABEL]);
 char        yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out [LEN_TITLE]);

@@ -396,34 +396,32 @@ yparse_spec_by_abbr     (char a_spec, char r_name [LEN_TERSE], char *r_cat, char
    return yparse_spec__search (a_spec, -1, -1, NULL, r_name, r_cat, NULL, NULL, r_save, r_size, NULL, NULL, r_format, r_ranged, r_lmin, r_lmax, r_dmin, r_dmax, r_mask, NULL);
 }
 
-char*
-yparse_spec_abbr_unit   (char a_spec)
-{
-   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
-   return yparse_print;
-}
-
-char*
-yparse_spec_cursor_unit (char a_dir)
-{
-   yparse_spec__search (-1    , a_dir, -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
-   return yparse_print;
-}
-
 int
 yparse_spec_size        (char a_spec)
 {
-   short  l = 0;
-   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, &l  , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   char        rce         =  -10;
+   char        rc          =    0;
+   short       l           =    0;
+   rc = yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, &l  , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   --rce;  if (rc < 0)  return rce;
    return l;
 }
 
 char
 yparse_spec_cat         (char a_spec)
 {
-   char x_cat = '-';
-   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, &x_cat, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_cat       =  '-';
+   rc = yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, &x_cat, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   --rce;  if (rc < 0)  return rce;
    return x_cat;
+}
+
+char
+yparse_spec_verify      (char a_spec)
+{
+   return yparse_spec__search (a_spec, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 }
 
 
@@ -435,6 +433,65 @@ yparse_spec_len         (tQUEUE *a_queue)
    --rce;  if (a_queue           == NULL)  return rce;
    --rce;  if (a_queue->qu_iverb <  0   )  return rce;
    return a_queue->qu_nspec;
+}
+
+char
+yparse_spec_check_list  (char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_speclist  [LEN_TITLE] = "";
+   int         l           =    0;
+   int         i           =    0;
+   char        x_fail      =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_speclist != NULL)  strcpy (r_speclist, "");
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   --rce;  if (a_speclist     == NULL) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
+   --rce;  if (a_speclist [0] == '\0') {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(prepare)------------------------*/
+   ystrlcpy  (x_speclist, a_speclist, LEN_TITLE);
+   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   /*> ystrltrim (x_speclist, ySTR_BOTH , LEN_TITLE);                                 <*/
+   /*> DEBUG_YPARSE   yLOG_info    ("trimmed"   , x_speclist);                        <*/
+   /*---(remove placeholders)------------*/
+   l = strlen (x_speclist);
+   for (i = l - 1; i >= 0; --i) {
+      if (strchr ("-· ", x_speclist [i]) == NULL)  break;
+      x_speclist [i] = '\0';
+   }
+   DEBUG_YPARSE   yLOG_info    ("cleaned"   , x_speclist);
+   l = strlen (x_speclist);
+   DEBUG_YPARSE   yLOG_value   ("l"         , l);
+   /*---(check all specs)----------------*/
+   for (i = 0; i < l; ++i) {
+      rc = yparse_spec_verify  (x_speclist [i]);
+      if (rc  < 0 || strchr ("-· ", x_speclist [i]) != NULL) {
+         x_fail = 'y';
+         x_speclist [i] = '°';
+      }
+   }
+   /*---(save-back)----------------------*/
+   if (r_speclist != NULL)  ystrlcpy (r_speclist, x_speclist, LEN_TITLE);
+   /*---(ccheck for trouble)-------------*/
+   --rce;  if (x_fail == 'y') {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
 }
 
 /*> char                                                                                                                      <* 
@@ -1276,6 +1333,7 @@ yparse_spec__entry      (char n)
    char        x_name      [LEN_LABEL] = "";
    char        x_desc      [LEN_TITLE] = "";
    /*---(details)----------+-----+-----+-*/
+   char        x_store     [LEN_TERSE] = "";
    char        x_size      [LEN_TERSE] = "";
    char        x_sigs      [LEN_SHORT] = "";
    char        x_decs      [LEN_SHORT] = "";
@@ -1292,8 +1350,8 @@ yparse_spec__entry      (char n)
    if (n >= S_nspec)    return "(n/a)";
    if (n >= MAX_TYPES)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)   return "##  A  name------  C  desc----------------  V  S  size-  sg  de  format---------  R  mask---------------------  -------------min-int  -------------max-int  -----------min-float  -----------max-float  Ï";
-   if (n == -1)   return "´·  ´  ´·········  ´  ´···················  ´  ´  ····-  ·-  ·-  ´··············  ´  ´························  ···················-  ···················-  ···················-  ···················-  Ï";
+   if (n == -2)   return "##  A  name------  C  desc----------------  V  S  store  size-  sg  de  format---------  R  mask---------------------  -------------min-int  -------------max-int  -----------min-float  -----------max-float  Ï";
+   if (n == -1)   return "´·  ´  ´·········  ´  ´···················  ´  ´  ····-  ····-  ·-  ·-  ´··············  ´  ´························  ···················-  ···················-  ···················-  ···················-  Ï";
    /*---(format data)--------------------*/
    ystrlcpy (x_num   , yconv_padn_direct (n                     ,  2, '†', '.', '*'), LEN_SHORT);
    ystrlcpy (x_name  , yconv_pad_direct  (S_specs [n].sp_name   , 10, '‡', '.', '*'), LEN_LABEL);
@@ -1301,12 +1359,13 @@ yparse_spec__entry      (char n)
    sprintf  (x_temp, "%-2.2s  %c  %-10.10s  %c  %-20.20s  ", x_num, S_specs [n].sp_abbr, x_name, S_specs [n].sp_cat, x_desc);
    ystrlcpy (yparse_print, x_temp, LEN_HALF);
    /*---(format details)-----------------*/
+   ystrlcpy (x_store , yconv_padn_direct (S_specs [n].sp_store  ,  5, '†', '.', '*'), LEN_TERSE);
    ystrlcpy (x_size  , yconv_padn_direct (S_specs [n].sp_size   ,  5, '†', '.', '*'), LEN_TERSE);
    ystrlcpy (x_sigs  , yconv_padn_direct (S_specs [n].sp_sigs   ,  2, '†', '.', '*'), LEN_SHORT);
    ystrlcpy (x_decs  , yconv_padn_direct (S_specs [n].sp_decs   ,  2, '†', '.', '*'), LEN_SHORT);
    ystrlcpy (x_format, yconv_pad_direct  (S_specs [n].sp_format , 15, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_mask  , yconv_pad_direct  (S_specs [n].sp_mask   , 25, '‡', '.', '*'), LEN_TITLE);
-   sprintf  (x_temp, "%c  %c  %-5.5s  %-2.2s  %-2.2s  %-15.15s  %c  %-25.25s  ", S_specs [n].sp_varg, S_specs [n].sp_save, x_size, x_sigs, x_decs, x_format, S_specs [n].sp_ranged, x_mask);
+   sprintf  (x_temp, "%c  %c  %-5.5s  %-5.5s  %-2.2s  %-2.2s  %-15.15s  %c  %-25.25s  ", S_specs [n].sp_varg, S_specs [n].sp_save, x_store, x_size, x_sigs, x_decs, x_format, S_specs [n].sp_ranged, x_mask);
    ystrlcat (yparse_print, x_temp, LEN_HALF);
    /*---(format ranges)------------------*/
    i = '0' + S_specs [n].sp_decs;

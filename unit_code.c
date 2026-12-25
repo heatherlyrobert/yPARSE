@@ -243,6 +243,34 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
 }
 
 char*
+yparse_queue_by_ucursor (tQUEUE *a_queue, char a_dir)
+{
+   yparse_queue__search (a_queue, a_dir, -1   , NULL , NULL, yparse_print);
+   return yparse_print;
+}
+
+char*
+yparse_queue_by_useq    (tQUEUE *a_queue, char a_seq)
+{
+   yparse_queue__search (a_queue, -1   , a_seq, NULL, NULL, yparse_print);
+   return yparse_print;
+}
+
+char*
+yparse_spec_by_uabbr    (char a_spec)
+{
+   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   return yparse_print;
+}
+
+char*
+yparse_spec_by_ucursor  (char a_dir)
+{
+   yparse_spec__search (-1    , a_dir, -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   return yparse_print;
+}
+
+char*
 yparse_verb_by_uname    (char a_verb [LEN_LABEL])
 {
    yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
@@ -256,6 +284,17 @@ yparse_verb_by_ucursor  (char a_dir)
    return yparse_print;
 }
 
+char
+yparse_verb_reader      (int n, char a_verb [LEN_LABEL])
+{
+   return 0;
+}
+
+char
+yparse_verb_writer      (int n, char a_verb [LEN_LABEL])
+{
+   return 0;
+}
 
 /*====================------------------------------------====================*/
 /*===----                      mock test helpers                       ----===*/
