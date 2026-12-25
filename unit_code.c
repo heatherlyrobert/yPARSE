@@ -63,17 +63,17 @@ yparse_config_status    (void)
    char        x_out       [LEN_PATH]  = "";
    char        x_out2      [LEN_PATH]  = "";
    /*---(master data)--------------------*/
-   if      (myPARSE.y_ready   == 'y')            strcpy (x_ready , "ready··");
-   if      (myPARSE.y_verbs   == YPARSE_AUTO  )  strcpy (x_verbs , "auto···");
-   else if (myPARSE.y_verbs   == YPARSE_SIMPLE)  strcpy (x_verbs , "simple·");
-   if      (myPARSE.y_reusing == YPARSE_REUSING) strcpy (x_reuse , "reusing");
-   if      (strcmp (myPARSE.y_dellist, YPARSE_FIELDS)     == 0)  strcpy (x_del, "field·····");
-   else if (strcmp (myPARSE.y_dellist, YPARSE_FUNCTIONS)  == 0)  strcpy (x_del, "function··");
-   else if (strcmp (myPARSE.y_dellist, YPARSE_TRADITIONS) == 0)  strcpy (x_del, "tradition·");
-   else if (strcmp (myPARSE.y_dellist, "")                != 0)  strcpy (x_del, "custom····");
-   if      (myPARSE.y_verber != NULL)  strcpy (x_ver , "SET");
-   if      (myPARSE.y_fill   == YPARSE_FILL)   strcpy (x_fill, "fill··");
-   else if (myPARSE.y_fill   == YPARSE_PACK)   strcpy (x_fill, "pack··");
+   if      (myPARSE.my_ready   == 'y')            strcpy (x_ready , "ready··");
+   if      (myPARSE.my_verbs   == YPARSE_AUTO  )  strcpy (x_verbs , "auto···");
+   else if (myPARSE.my_verbs   == YPARSE_SIMPLE)  strcpy (x_verbs , "simple·");
+   if      (myPARSE.my_reusing == YPARSE_REUSING) strcpy (x_reuse , "reusing");
+   if      (strcmp (myPARSE.my_dellist, YPARSE_FIELDS)     == 0)  strcpy (x_del, "field·····");
+   else if (strcmp (myPARSE.my_dellist, YPARSE_FUNCTIONS)  == 0)  strcpy (x_del, "function··");
+   else if (strcmp (myPARSE.my_dellist, YPARSE_TRADITIONS) == 0)  strcpy (x_del, "tradition·");
+   else if (strcmp (myPARSE.my_dellist, "")                != 0)  strcpy (x_del, "custom····");
+   if      (myPARSE.my_verber != NULL)  strcpy (x_ver , "SET");
+   if      (myPARSE.my_fill   == YPARSE_FILL)   strcpy (x_fill, "fill··");
+   else if (myPARSE.my_fill   == YPARSE_PACK)   strcpy (x_fill, "pack··");
    /*---(file data)----------------------*/
    yPARSE_qin_info   (NULL, x_in , NULL, NULL, NULL, NULL);
    ystrlcpy (x_in2  , yconv_pad_direct  (x_in , 20, '‡', '@', '*'), LEN_DESC);
@@ -81,8 +81,8 @@ yparse_config_status    (void)
    ystrlcpy (x_out2 , yconv_pad_direct  (x_out, 20, '‡', '@', '*'), LEN_DESC);
    /*---(write output)-------------------*/
    sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s  Ï",
-         myPARSE.y_ready, x_ready, myPARSE.y_verbs, x_verbs, x_ver, myPARSE.y_reusing, x_reuse,
-         x_in2, x_out2, myPARSE.y_deltype, x_del, myPARSE.y_fill, x_fill);
+         myPARSE.my_ready, x_ready, myPARSE.my_verbs, x_verbs, x_ver, myPARSE.my_reusing, x_reuse,
+         x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill);
    /*---(complete)-----------------------*/
    return yparse_print;
 }
@@ -242,6 +242,19 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
    return rc;
 }
 
+char*
+yparse_verb_by_uname    (char a_verb [LEN_LABEL])
+{
+   yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   return yparse_print;
+}
+
+char*
+yparse_verb_by_ucursor  (char a_dir)
+{
+   yparse_verb__search  (NULL, a_dir, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   return yparse_print;
+}
 
 
 /*====================------------------------------------====================*/

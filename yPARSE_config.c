@@ -46,13 +46,13 @@ char
 yparse_config_clear     (void)
 {
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   myPARSE.y_verbs   = YPARSE_MANUAL;
-   myPARSE.y_verber  = NULL;
-   myPARSE.y_reusing = YPARSE_ONETIME;
-   strcpy (myPARSE.y_dellist, "");
-   myPARSE.y_deltype = '-';
-   myPARSE.y_fill    = '-';
-   myPARSE.y_ready   = '-';
+   myPARSE.my_verbs   = YPARSE_MANUAL;
+   myPARSE.my_verber  = NULL;
+   myPARSE.my_reusing = YPARSE_ONETIME;
+   strcpy (myPARSE.my_dellist, "");
+   myPARSE.my_deltype = '-';
+   myPARSE.my_fill    = '-';
+   myPARSE.my_ready   = '-';
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
 }
@@ -80,20 +80,20 @@ yparse_config__delimit  (char a_delim, char a_fill)
    /*---(set delimiters)-----------------*/
    switch (a_delim) {
    case YPARSE_FUNCTION  :
-      ystrlcpy (myPARSE.y_dellist, YPARSE_FUNCTIONS , LEN_LABEL);
+      ystrlcpy (myPARSE.my_dellist, YPARSE_FUNCTIONS , LEN_LABEL);
       break;
    case YPARSE_TRADITION :
-      ystrlcpy (myPARSE.y_dellist, YPARSE_TRADITIONS, LEN_LABEL);
+      ystrlcpy (myPARSE.my_dellist, YPARSE_TRADITIONS, LEN_LABEL);
       break;
    case YPARSE_FIELD     : default :
-      ystrlcpy (myPARSE.y_dellist, YPARSE_FIELDS    , LEN_LABEL);
+      ystrlcpy (myPARSE.my_dellist, YPARSE_FIELDS    , LEN_LABEL);
       a_delim = YPARSE_FIELD;
       break;
    }
-   DEBUG_YPARSE  yLOG_info    ("delimit"   , myPARSE.y_dellist);
+   DEBUG_YPARSE  yLOG_info    ("delimit"   , myPARSE.my_dellist);
    /*---(set global)---------------------*/
-   myPARSE.y_deltype = a_delim;
-   myPARSE.y_fill    = a_fill;
+   myPARSE.my_deltype = a_delim;
+   myPARSE.my_fill    = a_fill;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 1;
@@ -121,9 +121,9 @@ yparse_config__verber   (char a_auto, void *a_verber, char a_reusing)
       return rce;
    }
    /*---(set global)---------------------*/
-   myPARSE.y_verbs   = a_auto;
-   myPARSE.y_verber  = a_verber;
-   myPARSE.y_reusing = a_reusing;
+   myPARSE.my_verbs   = a_auto;
+   myPARSE.my_verber  = a_verber;
+   myPARSE.my_reusing = a_reusing;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 1;
@@ -188,7 +188,7 @@ yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusin
       DEBUG_YPARSE  yLOG_note    ("reconfig run, do not intialize data structures");
    }
    /*---(set ready)----------------------*/
-   myPARSE.y_ready   = 'y';
+   myPARSE.my_ready   = 'y';
    DEBUG_YPARSE  yLOG_note    ("yPARSE library marked as ready");
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);

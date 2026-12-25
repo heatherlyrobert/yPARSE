@@ -239,6 +239,7 @@ yparse_fancy__columns    (char a_speclist [LEN_TITLE], char a_labels [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        x_labels    [LEN_RECD]  = "";
+   char        x_nspec     =    0;
    char        t           [LEN_RECD]  = "";
    char        u           [LEN_TERSE] = "";
    int         i           =    0;
@@ -266,6 +267,7 @@ yparse_fancy__columns    (char a_speclist [LEN_TITLE], char a_labels [LEN_RECD])
       return 0;
    }
    DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
+   x_nspec = strlen (a_speclist);
    /*---(prepare)------------------------*/
    if (a_labels != NULL)  ystrlcpy (x_labels, a_labels, LEN_RECD);
    l = strlen (x_labels);
@@ -274,7 +276,7 @@ yparse_fancy__columns    (char a_speclist [LEN_TITLE], char a_labels [LEN_RECD])
    if (n != NULL)  n [0] = '\0';
    DEBUG_YPARSE   yLOG_complex ("next"      , "%p, %d, %p, %d, %p, %d, [%s]", x_labels, l, p, p - x_labels, n, n - x_labels, p);
    /*---(walk labels)--------------------*/
-   for (i = 0; i < MAX_COLS; ++i) {
+   for (i = 0; i < x_nspec; ++i) {
       DEBUG_YPARSE   yLOG_value   ("loop"      , i);
       /*---(filter)----------------------*/
       x_spec = a_speclist [i];
@@ -365,12 +367,15 @@ yPARSE_spacer           (char a_lines)
 }
 
 char
-yparse_fancy__begin     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC])
+yparse_fancy_begin      (char a_verb [LEN_LABEL])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   char        t           [LEN_DESC ];
+   char        rc          =    0;
    int         i           =    0;
+   char        x_speclist  [LEN_TITLE] = "";
+   char        x_labels    [LEN_FULL]  = "";
+   char        x_desc      [LEN_DESC]  = "";
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(prepare)------------------------*/
@@ -378,45 +383,35 @@ yparse_fancy__begin     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    ystrlcpy (s_sect, "", LEN_RECD);
    /*---(defense)------------------------*/
    DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   --rce;  if (a_verb == NULL) {
+   --rce;  if (a_verb == NULL || a_verb [0] == '\0') {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   /*---(call section header)------------*/
-   if (a_desc != NULL && strcmp (a_desc, "") != 0)  ystrlcpy   (t, a_desc, LEN_DESC );
-   else                                             ystrlcpy   (t, a_verb, LEN_DESC );
-   ystrlupper (t, LEN_DESC );
-   DEBUG_YPARSE   yLOG_info    ("t"         , t);
-   yPARSE_section (t);
-   /*---(create divider)-----------------*/
-   yparse_fancy__columns (a_speclist, a_labels);
-   /*> yparse_fancy_break    (0);                                                     <*/
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
-
-char
-yparse_fancy_begin       (int n)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(prepare)------------------------*/
-   ystrlcpy (s_div,  "", LEN_RECD);
-   ystrlcpy (s_sect, "", LEN_RECD);
-   /*---(defense)------------------------*/
-   --rce;  if (n < 0 || n >= G_nverb) {
-      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+   /*---(get support data)---------------*/
+   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, x_labels, x_desc, NULL);
+   DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE   yLOG_note    ("verb not found");
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(call)---------------------------*/
-   rc = yparse_fancy__begin (G_verbs [n].v_verb, G_verbs [n].v_specs, G_verbs [n].v_labels, G_verbs [n].v_desc);
+   /*---(check data quality)-------------*/
+   if (strcmp (x_desc, "") == 0)  ystrlcpy (x_desc, a_verb, LEN_DESC);
+   ystrlupper (x_desc, LEN_DESC );
+   DEBUG_YPARSE   yLOG_info    ("x_desc"    , x_desc);
+   /*---(call section header)------------*/
+   rc = yPARSE_section (x_desc);
+   DEBUG_YPARSE   yLOG_value   ("section"   , rc);
    --rce;  if (rc < 0) {
-      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(create divider)-----------------*/
+   rc = yparse_fancy__columns (x_speclist, x_labels);
+   DEBUG_YPARSE   yLOG_value   ("columns"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(complete)-----------------------*/
@@ -483,24 +478,9 @@ yPARSE_footer           (int c)
 /*====================------------------------------------====================*/
 static void      o___PUBLIC__________________o (void) {;};
 
-char
-yPARSE_sect_begin       (uchar *a_verb)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   int         n           =   -1;
-   int         i           =    0;
-   for (i = 0; i < G_nverb; ++i) {
-      if (G_verbs [i].v_verb [0] != a_verb [0])      continue;
-      if (strcmp (G_verbs [i].v_verb, a_verb) != 0)  continue;
-      n = i;
-      break;
-   }
-   yparse_fancy_begin (n);
-   return 0;
-}
-
-char yPARSE_sect_break       (int c) { return yparse_fancy_break (c); }
-char yPARSE_sect_end         (int c) { return yparse_fancy_end   (c); }
+char yPARSE_sect_begin       (char a_verb [LEN_LABEL]) { return yparse_fancy_begin (a_verb); }
+char yPARSE_sect_break       (int c)                   { return yparse_fancy_break (c); }
+char yPARSE_sect_end         (int c)                   { return yparse_fancy_end   (c); }
 
 
 

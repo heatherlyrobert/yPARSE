@@ -69,6 +69,8 @@ yPARSE_read_all         (void)
    float       x_lowest    =  0.0;
    int         x_next      =   -1;
    char        x_verb      [LEN_LABEL];
+   void       *x_voidr     = NULL;
+   char      (*x_reader)   (int n, char a_verb [LEN_LABEL]);
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    while (1) {
@@ -89,12 +91,14 @@ yPARSE_read_all         (void)
          continue;
       }
       DEBUG_YPARSE  yLOG_info    ("verb"      , x_verb);
-      DEBUG_YPARSE  yLOG_point   ("reader"    , G_verbs [n].v_reader);
-      if (G_verbs [n].v_reader == NULL) {
+      rc = yparse_verb_by_name   (x_verb, NULL, NULL, NULL, &x_voidr, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+      DEBUG_YPARSE  yLOG_point   ("reader"    , x_voidr);
+      if (x_voidr == NULL) {
          DEBUG_YPARSE   yLOG_note    ("reader not assigned");
          continue;
       }
-      rc = G_verbs [n].v_reader (G_qin.qu_nfull, x_verb);
+      x_reader = x_voidr;
+      rc = x_reader (G_qin.qu_nfull, x_verb);
       if (rc < 0)  {
          DEBUG_YPARSE   yLOG_note    ("handler not successful");
          continue;
@@ -123,40 +127,55 @@ yPARSE_write_all        (void)
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   char        i           =    0;
+   char        x_verb      [LEN_LABEL] = "";
+   void       *x_voidw     = NULL;
+   char      (*x_writer)   (int n, char a_verb [LEN_LABEL]);
+   float       x_seq       =  0.0;
+   char        x_done      =  '-';
    float       x_lowest    =  0.0;
-   int         x_next      =   -1;
+   char        x_run       [LEN_LABEL] = "";
    int         c           =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   DEBUG_YPARSE  yLOG_value   ("G_nverb"   , G_nverb);
+   DEBUG_YPARSE  yLOG_value   ("count"     , yparse_verb_count ());
    /*---(prepare)------------------------*/
-   for (i = 0; i < G_nverb; ++i)  G_verbs [i].v_done = '-';
+   yparse_verb_done_purge ();
    /*---(call writers)-------------------*/
    while (1) {
       /*---(find next)-------------------*/
       x_lowest = 999999.0;
-      x_next   = -1;
-      for (i = 0; i < G_nverb; ++i) {
-         if (G_verbs [i].v_done == 'y'    )   continue;
-         if (G_verbs [i].v_seq >=  x_lowest)  continue;
-         x_lowest = G_verbs [i].v_seq;
-         x_next   = i;
+      rc = yparse_verb_by_cursor (YDLST_HEAD, x_verb, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
+      strcpy (x_run, "");
+      while (rc >= 0) {
+         if      (x_done == 'y')      ;
+         else if (x_seq >=  x_lowest) ;
+         else    { x_lowest = x_seq;  ystrlcpy (x_run , x_verb, LEN_LABEL); }
+         rc = yparse_verb_by_cursor (YDLST_NEXT, x_verb, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
       }
-      if (x_lowest > 999.0)  break;
-      if (x_next   < 0    )  break;
-      G_verbs [x_next].v_done = 'y';
+      if (x_lowest > 999.0)         break;
+      if (strcmp (x_run, "") == 0)  break;
+      yparse_verb_done_mark (x_run);
       /*---(filter)----------------------*/
-      DEBUG_INPT  yLOG_info    ("verb"      , G_verbs [x_next].v_verb);
-      DEBUG_INPT  yLOG_point   ("reader"    , G_verbs [x_next].v_writer);
-      if (G_verbs [x_next].v_writer == NULL)  continue;
+      DEBUG_INPT  yLOG_info    ("x_run"     , x_run);
+      DEBUG_INPT  yLOG_point   ("writer"    , x_voidw);
+      if (x_voidw == NULL)         continue;
       /*---(handle)----------------------*/
-      rc = G_verbs [x_next].v_writer (G_qout.qu_nfull, G_verbs [x_next].v_verb);
-      if (rc >= 0)  c += rc;
+      x_writer = x_voidw;
+      rc = x_writer (G_qout.qu_nfull, x_run);
+      DEBUG_INPT  yLOG_value   ("call"      , rc);
+      if (rc >= 0)  ++c;
+      /*---(done)------------------------*/
    }
+   /*---(limits)-------------------------*/
+   DEBUG_YPARSE  yLOG_value   ("c"         , c);
+   if (c > 99)  c = 99;
+   DEBUG_YPARSE  yLOG_value   ("c"         , c);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return c;
 }
 
 
+
+static void      o___END_OF_CODE_____________o (void) {;}
+/*============================[[    end-code    ]]============================*/

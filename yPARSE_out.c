@@ -47,8 +47,8 @@ tQUEUE      G_qout;
 static void      o___PROGRAM_________________o (void) {;};
 
 char yparse_out_init         (void) { return yparse_queue_init  (&G_qout, 'O', "OUT"); }
-char yPARSE_out_purge        (void) { return yparse_queue_purge (&G_qout);             }
-char yPARSE_out_reset        (void) { return yparse_queue_reset (&G_qout);             }
+char yparse_out_purge        (void) { return yparse_queue_purge (&G_qout);             }
+char yparse_out_reset        (void) { return yparse_queue_reset (&G_qout);             }
 char yparse_out_wrap         (void) { return yparse_queue_purge (&G_qout);             }
 
 
@@ -137,7 +137,7 @@ yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [
 }
 
 char
-yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH])
+yparse_out_uconfig      (char a_name [LEN_PATH], char a_fullpath [LEN_PATH])
 {
    return yPARSE_out_config (a_name, '-', a_fullpath, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 }
@@ -206,7 +206,7 @@ yPARSE_out_complete     (char c_fancy, int a_count, int a_total)
 }
 
 char
-yPARSE_out_close  (char c_fancy)
+yparse_out_ucomplete  (char c_fancy)
 {
    return yPARSE_out_complete (c_fancy, -1, -1);
 }
@@ -226,14 +226,14 @@ yparse_out__defense     (char a_type)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(major defenses)-----------------*/
-   DEBUG_YPARSE   yLOG_char    ("y_ready"   , myPARSE.y_ready);
-   --rce;  if (myPARSE.y_ready != 'y')  {
+   DEBUG_YPARSE   yLOG_char    ("my_ready"   , myPARSE.my_ready);
+   --rce;  if (myPARSE.my_ready != 'y')  {
       DEBUG_YPARSE   yLOG_note    ("must call yPARSE_config () first");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   DEBUG_YPARSE   yLOG_char    ("y_verbs"   , myPARSE.y_verbs);
-   --rce;  if (myPARSE.y_verbs == YPARSE_SIMPLE) {
+   DEBUG_YPARSE   yLOG_char    ("my_verbs"   , myPARSE.my_verbs);
+   --rce;  if (myPARSE.my_verbs == YPARSE_SIMPLE) {
       DEBUG_YPARSE   yLOG_note    ("dose not handle YPARSE_SIMPLE");
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -293,7 +293,7 @@ yPARSE_pushverb         (char a_verb [LEN_LABEL])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(prepare)------------------------*/
-   rc = yPARSE_out_purge   ();
+   rc = yparse_out_purge   ();
    DEBUG_YPARSE  yLOG_value   ("purge"     , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -669,7 +669,7 @@ yparse_out_variadic_OLD    (va_list a_vlist, int n)
    /*---(walk fields)--------------------*/
    DEBUG_YPARSE  yLOG_value   ("n"         , n);
    --rce;  for (i = 1; i < n; ++i) {
-      x_spec = yparse_spec__out_next ();
+      x_spec =  G_qout.qu_spec [i - 1];
       DEBUG_YPARSE  yLOG_complex ("loop"      , "%2d %c", i, x_spec);
       switch (x_spec) {
       case 'c' :
@@ -765,7 +765,7 @@ yparse__push_string     (char a_func [LEN_TITLE], char a_str [LEN_RECD])
    ystrlmark (s, ySTR_HEATH, LEN_RECD);
    DEBUG_YPARSE  yLOG_info    ("s"         , s);
    /*---(get the spec)-------------------*/
-   x_spec = yparse_spec__out_next ();
+   /*> x_spec = yparse_spec__out_next ();                                             <*/
    DEBUG_YPARSE   yLOG_char    ("x_spec"    , x_spec);
    rc = yparse_spec_string (x_spec);
    DEBUG_YPARSE   yLOG_value   ("check"     , rc);
@@ -899,7 +899,7 @@ yparse__push_numeric    (char a_func [LEN_TITLE], double a_val)
       return rce;
    }
    /*---(prepare)------------------------*/
-   x_spec = yparse_spec__out_next ();
+   /*> x_spec = yparse_spec__out_next ();                                             <*/
    DEBUG_YPARSE   yLOG_char    ("x_spec"    , x_spec);
    rc = yparse_spec_numeric (x_spec);
    DEBUG_YPARSE   yLOG_value   ("check"     , rc);
@@ -1170,7 +1170,7 @@ yPARSE_qout_info         (char r_label [LEN_SHORT], char r_loc [LEN_PATH], void 
    return 0;
 }
 
-char    yPARSE_outclear         (void) { yPARSE_out_purge   (); return 0; }
+char    yPARSE_outclear         (void) { return yparse_out_purge   (); }
 char*   yPARSE_outrecd          (void) { ystrltrim (G_qout.qu_recd, ySTR_BOTH, LEN_RECD); return G_qout.qu_recd; }
 
 

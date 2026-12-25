@@ -154,8 +154,8 @@ yparse_queue__defense   (tQUEUE *a_queue, char a_action)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_senter  (__FUNCTION__);
    /*---(config check)-------------------*/
-   DEBUG_YPARSE  yLOG_schar   (myPARSE.y_ready);
-   --rce;  if (myPARSE.y_ready != 'y')  {
+   DEBUG_YPARSE  yLOG_schar   (myPARSE.my_ready);
+   --rce;  if (myPARSE.my_ready != 'y')  {
       DEBUG_YPARSE   yLOG_snote   ("must call yPARSE_config () first");
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
       return rce;

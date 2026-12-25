@@ -341,8 +341,8 @@ yparse_read__finish     (tQUEUE *a_queue)
    /*---(remove verb from queue)------*/
    yPARSE_toss ();  /* verb */
    /*---(quick-out for non-auto)------*/
-   DEBUG_YPARSE  yLOG_char    ("y_verbs"   , myPARSE.y_verbs);
-   if (myPARSE.y_verbs != YPARSE_AUTO) {
+   DEBUG_YPARSE  yLOG_char    ("my_verbs"   , myPARSE.my_verbs);
+   if (myPARSE.my_verbs != YPARSE_AUTO) {
       DEBUG_YPARSE yLOG_note    ("auto-processing, not set, return");
       DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
       return RC_POSITIVE;
@@ -351,7 +351,7 @@ yparse_read__finish     (tQUEUE *a_queue)
    n = yparse_verb_find (a_queue, x_verb);
    DEBUG_YPARSE  yLOG_value   ("find"      , n);
    if (n < 0) {
-      if (myPARSE.y_verber == NULL) {
+      if (myPARSE.my_verber == NULL) {
          DEBUG_YPARSE  yLOG_note    ("verb unrecognized and verber not active");
          rc = RC_ROLLBACK;
          DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rc);
@@ -360,10 +360,10 @@ yparse_read__finish     (tQUEUE *a_queue)
       DEBUG_YPARSE  yLOG_note    ("verb unrecognized, verber will need to sort out");
    }
    /*---(contact callback)------------*/
-   DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.y_verber);
-   --rce;  if (myPARSE.y_verber != NULL) {
+   DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.my_verber);
+   --rce;  if (myPARSE.my_verber != NULL) {
       if (n >= 0)  x_exist = 'y';
-      rc = myPARSE.y_verber (a_queue->qu_nfull, x_verb, x_exist, a_queue->qu_handler);
+      rc = myPARSE.my_verber (a_queue->qu_nfull, x_verb, x_exist, a_queue->qu_handler);
       DEBUG_YPARSE  yLOG_value   ("verber"    , rc);
       if (rc < 0) {
          rc = RC_ROLLBACK;
@@ -396,8 +396,8 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
    if (r_verb  != NULL)  strcpy (r_verb, "");
    if (r_recd  != NULL)  strcpy (r_recd, "");
    /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_char    ("ready"     , myPARSE.y_ready);
-   --rce;  if (myPARSE.y_ready != 'y')  {
+   DEBUG_YPARSE   yLOG_char    ("ready"     , myPARSE.my_ready);
+   --rce;  if (myPARSE.my_ready != 'y')  {
       DEBUG_YPARSE   yLOG_note    ("must call yPARSE_config () first");
       DEBUG_YPARSE   yLOG_exitr   (a_func, rce);
       return rce;
@@ -417,7 +417,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       return rce;
    }
    /*---(temporary verbs)----------------*/
-   if (myPARSE.y_verbs  == YPARSE_MANUAL) {
+   if (myPARSE.my_verbs  == YPARSE_MANUAL) {
       DEBUG_YPARSE  yLOG_note    ("single use verb/handlers, purge before each");
       rc = yparse_verb_init ();
    }
@@ -452,7 +452,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
    /*---(working copy for parsing)-------*/
    ystrlcpy  (x_recd, a_queue->qu_recd, LEN_RECD);
    /*---(parse)--------------------------*/
-   rc = yparse_read__parse (a_queue, x_recd, myPARSE.y_dellist, myPARSE.y_fill);
+   rc = yparse_read__parse (a_queue, x_recd, myPARSE.my_dellist, myPARSE.my_fill);
    DEBUG_YPARSE  yLOG_value   ("queue"     , rc);
    --rce;  if (rc < 0) {
       yparse_read__rollback  (a_queue, a_line);
@@ -480,12 +480,12 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *> }                                                                                            <* 
     *> DEBUG_YPARSE  yLOG_info    ("verb"      , a_queue->qu_verb);                                  <* 
     *> /+---(auto process verb)-----------+/                                                        <* 
-    *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.y_verbs);                                  <* 
-    *> --rce;  if (myPARSE.y_verbs == YPARSE_AUTO) {                                                <* 
+    *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.my_verbs);                                  <* 
+    *> --rce;  if (myPARSE.my_verbs == YPARSE_AUTO) {                                                <* 
     *>    x_index = yparse_verb_find (a_queue, a_queue->qu_verb);                                    <* 
     *>    DEBUG_YPARSE  yLOG_value   ("find"      , x_index);                                       <* 
     *>    if (x_index < 0) {                                                                        <* 
-    *>       if (myPARSE.y_verber == NULL) {                                                        <* 
+    *>       if (myPARSE.my_verber == NULL) {                                                        <* 
     *>          DEBUG_YPARSE  yLOG_note    ("verb unrecognized and verber not active");             <* 
     *>          yparse_read__rollback  (a_queue, a_line);                                           <* 
     *>          DEBUG_YPARSE  yLOG_exitr   (a_func, rce);                                           <* 
@@ -495,10 +495,10 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *>    }                                                                                         <* 
     *> }                                                                                            <* 
     *> /+---(contact callback)------------+/                                                        <* 
-    *> DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.y_verber);                                 <* 
-    *> --rce;  if (myPARSE.y_verber != NULL) {                                                      <* 
+    *> DEBUG_YPARSE  yLOG_point   ("verber"    , myPARSE.my_verber);                                 <* 
+    *> --rce;  if (myPARSE.my_verber != NULL) {                                                      <* 
     *>    if (x_index >= 0)  x_exist = 'y';                                                         <* 
-    *>    rc = myPARSE.y_verber (a_queue->qu_nfull, a_queue->qu_verb, x_exist, a_queue->qu_handler);   <* 
+    *>    rc = myPARSE.my_verber (a_queue->qu_nfull, a_queue->qu_verb, x_exist, a_queue->qu_handler);   <* 
     *>    DEBUG_YPARSE  yLOG_value   ("verber"    , rc);                                            <* 
     *>    if (rc < 0) {                                                                             <* 
     *>       yparse_read__rollback  (a_queue, a_line);                                              <* 
@@ -507,8 +507,8 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *>    }                                                                                         <* 
     *> }                                                                                            <*/
    /*---(check resuse)----------------*/
-   DEBUG_YPARSE  yLOG_complex ("reusing"   , "%c, %d, %c", myPARSE.y_reusing, a_line, a_queue->qu_hidden);
-   --rce;  if (myPARSE.y_reusing == 'y' && a_line < 0 && a_queue->qu_hidden != 'y') {
+   DEBUG_YPARSE  yLOG_complex ("reusing"   , "%c, %d, %c", myPARSE.my_reusing, a_line, a_queue->qu_hidden);
+   --rce;  if (myPARSE.my_reusing == 'y' && a_line < 0 && a_queue->qu_hidden != 'y') {
       DEBUG_YPARSE  yLOG_note    ("preparing/saving for reuse");
       if (x_index < 0)  x_index = yparse_verb_find (a_queue, a_queue->qu_verb);
       x_mask = yparse_verb_mask (x_index);

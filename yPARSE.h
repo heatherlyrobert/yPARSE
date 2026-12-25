@@ -78,11 +78,7 @@ typedef unsigned char  uchar;
 /*===[[ yPARSE_base.c ]]======================================================*/
 /*········´ ´·············utility·´ ´·········································*/
 char       *yPARSE_version          (void);
-/*········´ ´··············config·´ ´·········································*/
-char        yPARSE_delimiters       (char a_delim, char a_fill);
-char        yPARSE_verber           (char a_auto, void *a_verber, char a_reusing);
 /*········´ ´·············program·´ ´·········································*/
-char        yPARSE_config           (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
 char        yPARSE_close_all        (void);
 char        yPARSE_wrap             (void);
 /*········´ ´···········unit-test·´ ´·········································*/
@@ -129,8 +125,8 @@ char        yPARSE_write_all        (void);
 
 
 char        yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_oneline [LEN_HUND], char a_content [LEN_DESC], char a_cmdline [LEN_RECD], void (*a_additional) (void));
-char        yPARSE_vscanf           (uchar *a_verb, ...);
-char        yPARSE_vprintf          (int c, uchar *a_verb, ...);
+char        yPARSE_vscanf           (char a_verb [LEN_LABEL], ...);
+char        yPARSE_vprintf          (int c, char a_verb [LEN_LABEL], ...);
 /*---(planned)--------------*/
 char        yPARSE_reusing          (uchar *a_in, uchar *a_out, void *a_verber);
 
@@ -143,8 +139,18 @@ char        yPARSE_reuse_set        (void);
 
 
 
-char        yPARSE_out_purge        (void);
-char        yPARSE_out_reset        (void);
+
+/*===[[ yPARSE_out.c ]]=======================================================*/
+/*········´ ´···············file··´ ´·········································*/
+char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
+char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
+/*········´ ´·····················´ ´·········································*/
+
+
+
+
+
+
 
 
 
@@ -162,8 +168,6 @@ char        yPARSE_stdin_peek       (void);
 char        yPARSE_open_in          (char a_name [LEN_PATH]);
 char        yPARSE_in_close         (void);
 
-char        yPARSE_out_open         (char a_name [LEN_PATH], char a_prog [LEN_PATH]);
-char        yPARSE_out_close        (char a_fancy);
 char        yPARSE_section          (char *a_title);
 char        yPARSE_columns          (int c, char a_speclist [LEN_TITLE], char a_labels [LEN_RECD]);
 char        yPARSE_footer           (int c);
@@ -216,7 +220,7 @@ char        yPARSE_pushint          (llong   a_val);
 char        yPARSE_pushfloat        (double  a_val);
 char        yPARSE_spacer           (char a_lines);
 
-char        yPARSE_sect_begin       (uchar *a_verb);
+char        yPARSE_sect_begin       (char a_verb [LEN_LABEL]);
 char        yPARSE_sect_break       (int c);
 char        yPARSE_sect_end         (int c);
 

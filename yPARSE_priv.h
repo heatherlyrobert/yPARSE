@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5p"
-#define     P_VERTXT    "reworked yparse_out_variadic to eliminate lots of code"
+#define     P_VERNUM    "0.5q"
+#define     P_VERTXT    "isolated cVERB structure just to yPARSE_verb.c (very helpful)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -135,20 +135,15 @@ typedef  struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(control)-----------*/
    char        y_logger;                        /* yURG debugging handle      */
-   char        y_ready;
+   char        my_ready;
    /*---(verby)-------------*/
-   char        y_verbs;
-   char        (*y_verber) (int n, uchar *a_verb, char a_exist, void *a_handler);
-   char        y_reusing;                       /* must lines be saved        */
+   char        my_verbs;
+   char        (*my_verber) (int n, uchar *a_verb, char a_exist, void *a_handler);
+   char        my_reusing;                       /* must lines be saved        */
    /*---(delimiters)--------*/
-   char        y_deltype;
-   char        y_dellist     [LEN_LABEL];
-   char        y_fill;
-   /*---(delimiters)--------*/
-   /*> char        y_recd        [LEN_RECD];                                          <*/
-   /*> char        y_verb        [LEN_LABEL];                                         <*/
-   /*> char        y_good;                                                            <*/
-   /*> char        y_nfield;                                                          <*/
+   char        my_deltype;
+   char        my_dellist     [LEN_LABEL];
+   char        my_fill;
    /*---(done)--------------*/
 };
 extern   tACCESSOR  myPARSE;
@@ -212,32 +207,6 @@ struct      cREUSE {
    tREUSE      *l_next;
    tREUSE      *l_prev;
 };
-
-
-#define     MAX_COLS      29
-#define     MAX_VERBS     98 
-typedef     struct cVERBS   tVERBS;
-struct cVERBS {
-   /*---(master)------------*/
-   char        v_verb      [LEN_LABEL];     /* verb name as used in files     */
-   char        v_specs     [LEN_TITLE];     /* field specifications           */
-   char        v_mode;                      /* one char yvikeys mode id       */
-   char        v_mask;                      /* field for reload/change        */
-   /*---(handlers)----------*/
-   int         (*v_reader)   (int n, char a_verb [LEN_LABEL]);  /* auto-processing       */
-   int         (*v_writer)   (int n, char a_verb [LEN_LABEL]);  /* auto-processing       */
-   float       v_seq;                       /* writing sequence               */
-   char        v_done;                      /* written (y/n)                  */
-   /*---(descriptive)-------*/
-   char        v_flags     [LEN_TITLE];     /* flags for source-program       */
-   char        v_labels    [LEN_RECD];      /* field labels for headers       */
-   char        v_desc      [LEN_DESC ];     /* long verb description          */
-   /*---(done)--------------*/
-};
-extern tVERBS      G_verbs   [MAX_VERBS];
-extern int         G_nverb;
-extern int         G_cverb;
-extern char       *G_nada;
 
 
 
@@ -392,17 +361,16 @@ char*       yparse_spec_cursor_unit (char a_dir);
 int         yparse_spec_size        (char a_spec);
 char        yparse_spec_cat         (char a_spec);
 /*········´ ´············checking·´ ´·········································*/
-char        yparse_spec__in_next    (void);
 char        yparse_spec_len         (tQUEUE *a_queue);
 char        yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char r_mask [LEN_LABEL]);
 char        yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out [LEN_TITLE]);
 /*········´ ´···············input·´ ´·········································*/
-char        yparse_spec__in_next    (void);
+/*> char        yparse_spec__in_next    (void);                                       <*/
 char        yparse_spec__in_int     (char a_spec, char a_field [LEN_TITLE], void *r_value);
 char        yparse_spec__in_float   (char a_spec, char a_field [LEN_TITLE], void *r_value);
 char        yparse_spec__in_string  (char a_spec, char a_field [LEN_RECD], void *r_string);
 /*········´ ´··············output·´ ´·········································*/
-char        yparse_spec__out_next   (void);
+/*> char        yparse_spec__out_next   (void);                                       <*/
 char        yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_TITLE]);
 char        yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_TITLE]);
 char        yparse_spec__out_string (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
@@ -427,14 +395,12 @@ char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [L
 /*===[[ yPARSE_out.c ]]=======================================================*/
 /*········´ ´·············program·´ ´·········································*/
 char        yparse_out_init         (void);
-char        yPARSE_out_purge        (void);
-char        yPARSE_out_reset        (void);
+char        yparse_out_purge        (void);
+char        yparse_out_reset        (void);
 char        yparse_out_wrap         (void);
 /*········´ ´················file·´ ´·········································*/
 char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
-char        yPARSE_out_open         (char a_name [LEN_PATH], char a_fullpath [LEN_PATH]);
 char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
-char        yPARSE_out_close        (char a_fancy);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_out__defense     (char a_type);
 /*········´ ´·············details·´ ´·········································*/
@@ -469,9 +435,12 @@ char        yparse_verb_init        (void);
 char        yparse_verb_wrap        (void);
 /*········´ ´···········searching·´ ´·········································*/
 char        yparse_verb_count       (void);
-/*> char        yparse_verb_by_name     (char a_verb [LEN_LABEL]);                    <*/
-char        yparse_verb__search     (char a_verb [LEN_LABEL], char a_dir, char a_index, char r_verb [LEN_LABEL], char r_specs [LEN_LABEL], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_RECD], char r_desc [LEN_DESC], char d_entry [LEN_RECD]);
-char*       yparse_verb_entry       (char a_verb [LEN_LABEL], char a_dir, char a_index);
+char        yparse_verb__search     (char a_verb [LEN_LABEL], char a_dir, char a_index, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
+char        yparse_verb_by_name     (char a_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
+char        yparse_verb_by_cursor   (char a_dir, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
+/*········´ ´··············enmass·´ ´·········································*/
+char        yparse_verb_done_mark   (char a_verb [LEN_LABEL]);
+char        yparse_verb_done_purge  (void);
 char        yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 /*········´ ´············handlers·´ ´·········································*/
 char*       yPARSE_verb             (int a_num);
@@ -479,6 +448,11 @@ char        yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [L
 char        yPARSE_handler_plus     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD]);
 char        yPARSE_handler_min      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer);
 char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader);
+/*········´ ´···········debugging·´ ´·········································*/
+char*       yparse_verb__entry      (char n);
+char*       yparse_verb_titles      (void);
+char*       yparse_verb_empty       (void);
+char*       yparse_verb_entry       (char n);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -542,8 +516,7 @@ char        yparse_planned_manual   (uchar *a_in, uchar *a_out, void *a_verber, 
 
 char        yparse_fancy__write     (char a_line [LEN_RECD]);
 char        yparse_fancy__columns   (char a_speclist [LEN_TITLE], char a_labels [LEN_RECD]);
-char        yparse_fancy__begin     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
-char        yparse_fancy_begin      (int n);
+char        yparse_fancy_begin      (char a_verb [LEN_LABEL]);
 char        yparse_fancy_end        (int c);
 char        yparse_fancy_break      (int c);;
 

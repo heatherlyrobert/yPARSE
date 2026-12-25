@@ -231,14 +231,14 @@ yparse_base__unit       (char *a_question, int a_num)
    if      (strcmp (a_question, "ready"    ) == 0) {
       yPARSE_qin_info   (NULL, x_in , NULL, NULL, NULL, NULL);
       yPARSE_qout_info  (NULL, x_out, NULL, NULL);
-      if      (strcmp (myPARSE.y_dellist, "§")    == 0)  strcpy (x_del, "field");
-      else if (strcmp (myPARSE.y_dellist, "§(,)") == 0)  strcpy (x_del, "function");
-      else if (strcmp (myPARSE.y_dellist, ""    ) == 0)  strcpy (x_del, "tradition");
-      else if (strcmp (myPARSE.y_dellist, "")       == 0)  strcpy (x_del, "·····");
+      if      (strcmp (myPARSE.my_dellist, "§")    == 0)  strcpy (x_del, "field");
+      else if (strcmp (myPARSE.my_dellist, "§(,)") == 0)  strcpy (x_del, "function");
+      else if (strcmp (myPARSE.my_dellist, ""    ) == 0)  strcpy (x_del, "tradition");
+      else if (strcmp (myPARSE.my_dellist, "")       == 0)  strcpy (x_del, "·····");
       else                                                  strcpy (x_del, "custom");
-      if      (myPARSE.y_verber != NULL)  strcpy (x_ver, "SET");
+      if      (myPARSE.my_verber != NULL)  strcpy (x_ver, "SET");
       else                                strcpy (x_ver, "···");
-      sprintf (yparse_print, "BASE ready     : %c  %c  %-3.3s  %c   å%-20.20sæ  å%-20.20sæ  %s", myPARSE.y_ready, myPARSE.y_verbs, x_ver, myPARSE.y_reusing, x_in, x_out, x_del);
+      sprintf (yparse_print, "BASE ready     : %c  %c  %-3.3s  %c   å%-20.20sæ  å%-20.20sæ  %s", myPARSE.my_ready, myPARSE.my_verbs, x_ver, myPARSE.my_reusing, x_in, x_out, x_del);
    }
    /*---(complete)----------------------------------------*/
    return yparse_print;

@@ -64,7 +64,7 @@ yparse_in_defense       (void)
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    /*---(defense)------------------------*/
-   --rce;  if (myPARSE.y_ready != 'y')  {
+   --rce;  if (myPARSE.my_ready != 'y')  {
       DEBUG_YPARSE   yLOG_snote   ("must call yPARSE_config () first");
       return rce;
    }
@@ -79,7 +79,7 @@ yparse_in_defense       (void)
 char
 yparse_in_fakeready     (void)
 {
-   myPARSE.y_ready = 'y';
+   myPARSE.my_ready = 'y';
    G_qin.qu_good  = 'y';
    return 0;
 }
@@ -621,7 +621,7 @@ yparse_in_variadic      (va_list a_vlist, int n)
    if (G_qin.qu_first == 0)   yPARSE_toss ();
    /*---(walk fields)--------------------*/
    --rce;  for (i = 1; i < n; ++i) {
-      x_type = yparse_spec__in_next  ();
+      x_type =  G_qin.qu_spec [i - 1];
       yparse_peek_in (i, &t);
       DEBUG_YPARSE   yLOG_complex ("FIELD"     , "%2d, %c, %2d, %s", i, x_type, G_qin.qu_first, t);
       switch (x_type) {

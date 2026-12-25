@@ -59,7 +59,7 @@ yparse_opener           (char a_auto, char a_ifile [LEN_PATH], char a_ofile [LEN
    s_count = -1;
    s_last  = -1;
    /*---(initialize)---------------------*/
-   rc = yPARSE_reconfig (a_auto, a_verber, a_reuse, myPARSE.y_deltype, myPARSE.y_fill);
+   rc = yPARSE_reconfig (a_auto, a_verber, a_reuse, myPARSE.my_deltype, myPARSE.my_fill);
    DEBUG_YPARSE   yLOG_value   ("getready"  , rc);
    /*---(open)---------------------------*/
    --rce;  if (a_ifile != NULL && a_ofile != NULL) {
@@ -77,7 +77,7 @@ yparse_opener           (char a_auto, char a_ifile [LEN_PATH], char a_ofile [LEN
    /*---(open out)-----------------------*/
    if (rc == 1 && a_ofile != NULL) {
       DEBUG_YPARSE   yLOG_note    ("openning writing file");
-      rc = yPARSE_out_open (a_ofile, NULL);
+      rc = yparse_out_uconfig (a_ofile, NULL);
       DEBUG_YPARSE   yLOG_value   ("open out"  , rc);
    }
    /*---(read all)-----------------------*/
@@ -158,8 +158,8 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    }
    /*> yPARSE_toss ();                                                                <*/
    /*---(column count)-------------------*/
-   n = yparse_spec_len (&G_qin);
-   DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
+   n = strlen (a_speclist);
+   DEBUG_YPARSE   yLOG_value   ("n"         , n);
    --rce;  if (n < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -265,7 +265,7 @@ yPARSE_handler_plus    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], vo
 }
 
 char
-yPARSE_vscanf           (uchar *a_verb, ...)
+yPARSE_vscanf           (char a_verb [LEN_LABEL], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -305,7 +305,7 @@ yPARSE_vscanf           (uchar *a_verb, ...)
 }
 
 char
-yPARSE_vprintf        (int c, uchar *a_verb, ...)
+yPARSE_vprintf          (int c, char a_verb [LEN_LABEL], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -328,7 +328,7 @@ yPARSE_vprintf        (int c, uchar *a_verb, ...)
    if (c >= 0 && G_qout.qu_iverb >= 0) {
       if (s_last != -1 && G_qout.qu_iverb != s_last)   yparse_fancy_end  (s_count + 1);
       if (c == 0)  {
-         yparse_fancy_begin (G_qout.qu_iverb);
+         rc = yparse_fancy_begin (a_verb);
          s_count = -1;
       }
       yparse_fancy_break (c);

@@ -419,8 +419,8 @@ static void      o___REUSE___________________o (void) {;};
 char
 yPARSE_reuse_set        (void)
 {
-   myPARSE.y_reusing = 'y';
-   DEBUG_YPARSE  yLOG_char    ("reusing"   , myPARSE.y_reusing);
+   myPARSE.my_reusing = 'y';
+   DEBUG_YPARSE  yLOG_char    ("reusing"   , myPARSE.my_reusing);
    return 0;
 }
 
@@ -486,8 +486,8 @@ yparse_reusable         (char a_masked)
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    DEBUG_YPARSE  yLOG_value   ("masked"    , a_masked);
    /*---(short-cut)----------------------*/
-   DEBUG_YPARSE  yLOG_char    ("reusing"   , myPARSE.y_reusing);
-   if (myPARSE.y_reusing != YPARSE_REUSING) {
+   DEBUG_YPARSE  yLOG_char    ("reusing"   , myPARSE.my_reusing);
+   if (myPARSE.my_reusing != YPARSE_REUSING) {
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return 0;
    }

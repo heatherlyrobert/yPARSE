@@ -431,21 +431,10 @@ yparse_spec_cat         (char a_spec)
 char
 yparse_spec_len         (tQUEUE *a_queue)
 {
-   int         i           =    0;
-   int         n           =    1;   /* start with one for verb  */
-   int         l           =    0;
-   if (a_queue        == NULL)  return -1;
-   if (a_queue->qu_iverb <  0   )  return -2;
-   /*> DEBUG_YPARSE   yLOG_info    ("spec"      , G_verbs [a_queue->qu_iverb].v_specs);    <*/
-   l = strlen (G_verbs [a_queue->qu_iverb].v_specs);
-   return l + 1;
-
-   for (i = 0; i < MAX_COLS; ++i) {
-      if (G_verbs [a_queue->qu_iverb].v_specs [i] == '£')   break;
-      /*> if (G_verbs [a_queue->qu_iverb].v_specs [i] == '-')    break;                    <*/
-      ++n;
-   }
-   return n;
+   char        rce         =  -10;
+   --rce;  if (a_queue           == NULL)  return rce;
+   --rce;  if (a_queue->qu_iverb <  0   )  return rce;
+   return a_queue->qu_nspec;
 }
 
 /*> char                                                                                                                      <* 
@@ -604,14 +593,14 @@ yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out
 /*====================------------------------------------====================*/
 static void      o___INPUT___________________o (void) {;};
 
-char
-yparse_spec__in_next    (void)
-{
-   if (G_qin.qu_iverb <  0       )  return -2;
-   if (G_qin.qu_first <  0       )  return -3;
-   if (G_qin.qu_first >= MAX_COLS)  return -4;
-   return G_verbs [G_qin.qu_iverb].v_specs [G_qin.qu_first - 1];
-}
+/*> char                                                                              <* 
+ *> yparse_spec__in_next    (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    if (G_qin.qu_iverb <  0       )  return -2;                                    <* 
+ *>    if (G_qin.qu_first <  0       )  return -3;                                    <* 
+ *>    if (G_qin.qu_first >= MAX_COLS)  return -4;                                    <* 
+ *>    return S_verbs [G_qin.qu_iverb].ve_specs [G_qin.qu_first - 1];                 <* 
+ *> }                                                                                 <*/
 
 char
 yparse_spec__in_int     (char a_spec, char a_field [LEN_TITLE], void *r_value)
@@ -946,15 +935,15 @@ yparse_spec_input       (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_
 /*====================------------------------------------====================*/
 static void      o___OUTPUT__________________o (void) {;};
 
-char
-yparse_spec__out_next    (void)
-{
-   char        x_spec      =  '-';
-   if (G_qout.qu_iverb <  0       )  return -2;
-   if (G_qout.qu_count <  0       )  return -3;
-   if (G_qout.qu_count >= MAX_COLS)  return -4;
-   x_spec = G_verbs [G_qout.qu_iverb].v_specs [G_qout.qu_count - 1];
-}
+/*> char                                                                              <* 
+ *> yparse_spec__out_next    (void)                                                   <* 
+ *> {                                                                                 <* 
+ *>    char        x_spec      =  '-';                                                <* 
+ *>    if (G_qout.qu_iverb <  0       )  return -2;                                   <* 
+ *>    if (G_qout.qu_count <  0       )  return -3;                                   <* 
+ *>    if (G_qout.qu_count >= MAX_COLS)  return -4;                                   <* 
+ *>    x_spec = S_verbs [G_qout.qu_iverb].ve_specs [G_qout.qu_count - 1];             <* 
+ *> }                                                                                 <*/
 
 char
 yparse_spec__out_int    (char a_spec, llong a_llong, char r_out [LEN_TITLE])
