@@ -131,6 +131,168 @@ char yparse_verb_wrap        (void) { return yparse_verb__purge (); }
 
 
 /*====================------------------------------------====================*/
+/*===----                      verb handler                            ----===*/
+/*====================------------------------------------====================*/
+static void      o___HANDLER_________________o (void) {;};
+
+char
+yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   int         n           =    0;
+   char        x_found     =    0;
+   char        x_new       =  '-';
+   char        x_source    [LEN_LABEL] = "";
+   char        x_speclist  [LEN_TITLE] = "";
+   char        x_labels    [LEN_FULL]  = "";
+   int         l           =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
+   /*---(quick-stop)---------------------*/
+   DEBUG_YPARSE   yLOG_char    ("my_ready"   , myPARSE.my_ready);
+   --rce;  if (myPARSE.my_ready != 'y') {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(manditory defense)--------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
+   --rce;  if (a_verb  == NULL || a_verb  [0] == '\0') {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
+   /*> --rce;  if (myPARSE.my_verbs  != YPARSE_MANUAL) {                              <*/
+   rc = ystrlgood (a_verb, YSTR_VERBS, LEN_LABEL);
+   if (rc < 0) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*> }                                                                              <*/
+   /*---(check existing)-----------------*/
+   n = x_found = yparse_verb_find (NULL, a_verb);
+   DEBUG_YPARSE   yLOG_value   ("S_nverb"   , S_nverb);
+   DEBUG_YPARSE   yLOG_value   ("find"      , n);
+   if (n < 0) {
+      n = S_nverb;
+      x_new = 'y';
+   }
+   DEBUG_YPARSE   yLOG_value   ("n"         , n);
+   /*---(source defense)-----------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_source"  , a_source);
+   --rce;  if (x_new == 'y' || a_source != NULL) {
+      /*---(null/empty)------------------*/
+      if (a_source  == NULL || a_source  [0] == '\0') {
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      DEBUG_YPARSE   yLOG_info    ("a_source"  , a_source);
+      /*---(legal)-----------------------*/
+      if (strcmp (a_source, "(micro)") != 0) {
+         ystrlcpy (x_source, a_source, LEN_LABEL);
+         rc = ystrlgood (x_source, YSTR_ALPHA, LEN_LABEL);
+         DEBUG_YPARSE   yLOG_value   ("source"    , rc);
+         if (rc < 0) {
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
+      }
+      /*---(done)------------------------*/
+   }
+   DEBUG_YPARSE   yLOG_info    ("x_source"  , x_source);
+   /*---(speclist defense)---------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   --rce;  if (x_new == 'y' || a_speclist != NULL) {
+      /*---(null/empty)------------------*/
+      if (a_speclist == NULL || a_speclist [0] == '\0') {
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
+      /*---(legal)-----------------------*/
+      rc = yparse_spec_check_list (a_speclist, x_speclist);
+      DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
+      DEBUG_YPARSE   yLOG_value   ("check"     , rc);
+      if (rc < 0) {
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(done)------------------------*/
+   }
+   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   /*---(labels defense)-----------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_labels"  , a_labels);
+   --rce;  if (x_new == 'y' || a_labels != NULL) {
+      /*---(null/empty)------------------*/
+      if (a_labels == NULL || a_labels [0] == '\0')  ystrlcpy (x_labels, "", LEN_TITLE);
+      else                                           ystrlcpy (x_labels, a_labels, LEN_FULL);
+      DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
+      /*---(legal)-----------------------*/
+      if (strcmp (x_labels, "") != 0) {
+         rc = ystrlgood (x_labels, YSTR_ALLCHAR ",@#!?_", LEN_FULL);
+         DEBUG_YPARSE   yLOG_value   ("labels"    , rc);
+         if (rc < 0) {
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
+      }
+      /*---(done)------------------------*/
+   }
+   DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
+   /*---(debugging/tracing)--------------*/
+   if (strcmp (x_source  , "") != 0)  ystrlcpy (S_verbs [n].ve_source, x_source  , LEN_LABEL);
+   /*---(copy manditory)-----------------*/
+   if (x_new == 'y')                  ystrlcpy (S_verbs [n].ve_verb  , a_verb    , LEN_LABEL);
+   if (strcmp (x_speclist, "") != 0)  ystrlcpy (S_verbs [n].ve_specs , x_speclist, LEN_TITLE);
+   /*---(copy optional)------------------*/
+   if (a_mode   != 0   )  S_verbs [n].ve_mode    = a_mode;
+   if (a_seq    >  0.0 )  S_verbs [n].ve_seq     = a_seq;
+   if (a_mask   >  -2  )  S_verbs [n].ve_mask    = a_mask;
+   if (a_reader != NULL)  S_verbs [n].ve_reader  = a_reader;
+   if (a_writer != NULL)  S_verbs [n].ve_writer  = a_writer;
+   if (a_flags  != NULL)  ystrlcpy (S_verbs [n].ve_flags , a_flags , LEN_TITLE);
+   if (strcmp (x_labels, "") != 0)  ystrlcpy (S_verbs [n].ve_labels, x_labels, LEN_FULL);
+   if (a_desc   != NULL)  ystrlcpy (S_verbs [n].ve_desc  , a_desc  , LEN_DESC);
+   /*---(update)-------------------------*/
+   if (x_found < 0)  ++S_nverb;
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
+char
+yPARSE_handler_plus     (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
+{
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
+}
+
+char
+yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer)
+{
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, 0.0, NULL, NULL, NULL);
+}
+
+char
+yparse_handler_micro    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
+{
+   return yPARSE_handler_max ("(micro)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
+}
+
+char
+yparse_handler_remove   (char a_verb [LEN_LABEL])
+{
+   char        rce         =  -10;
+   int         n           =    0;
+   n = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   --rce;  if (n < 0)  return rce;
+   yparse_verb__wipe (n);
+   return 0;
+}
+
+
+
+/*====================------------------------------------====================*/
 /*===----                      searching for verbs                     ----===*/
 /*====================------------------------------------====================*/
 static void      o___SEARCH__________________o (void) {;};
@@ -320,7 +482,56 @@ yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], char r_specs 
 static void      o___ENMASS__________________o (void) {;};
 
 char
-yparse_verb_done_mark   (char a_verb [LEN_LABEL])
+yparse_verb_lowest      (char r_next [LEN_LABEL])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_verb      [LEN_LABEL] = "";
+   float       x_seq       =  0.0;
+   char        x_done      =  '´';
+   float       x_lowest    =  10.0;
+   char        x_run       [LEN_LABEL] = "";
+   char        c           =   0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_next != NULL)  strcpy (r_next, "");
+   /*---(prepare)------------------------*/
+   rc = yparse_verb_by_cursor (YDLST_HEAD, x_verb, NULL, NULL, NULL, NULL, NULL, &x_seq, &x_done, NULL, NULL, NULL, NULL);
+   DEBUG_INPT  yLOG_value   ("head"      , rc);
+   /*---(prepare)------------------------*/
+   while (rc >= 0) {
+      DEBUG_INPT  yLOG_complex ("LOOP"      , "%2d %-12.12s %c %3.1f  -- %-12.12s %4.1f", c, x_verb, x_done, x_seq, x_run, x_lowest);
+      if (x_done != 'y' && x_seq < x_lowest) {
+         DEBUG_YPARSE  yLOG_note    ("NEW LOWEST");
+         x_lowest = x_seq;
+         ystrlcpy (x_run , x_verb, LEN_LABEL);
+      }
+      ++c;
+      rc = yparse_verb_by_cursor (YDLST_NEXT, x_verb, NULL, NULL, NULL, NULL, NULL, &x_seq, &x_done, NULL, NULL, NULL, NULL);
+      DEBUG_INPT  yLOG_value   ("next"      , rc);
+   }
+   /*---(check for trouble)--------------*/
+   DEBUG_INPT  yLOG_double  ("x_lowest"  , x_lowest);
+   --rce;  if (x_lowest >= 10.0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_INPT  yLOG_info    ("x_run"     , x_run);
+   if (strcmp (x_run, "") == 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save-back)----------------------*/
+   if (r_next != NULL)  ystrlcpy (r_next, x_run, LEN_LABEL);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yparse_verb_done        (char a_verb [LEN_LABEL])
 {
    char        rce         =  -10;
    char        n           =   -1;
@@ -331,7 +542,7 @@ yparse_verb_done_mark   (char a_verb [LEN_LABEL])
 }
 
 char
-yparse_verb_done_purge  (void)
+yparse_verb_reset       (void)
 {
    char        n           =   -1;
    for (n = 0; n < S_nverb; ++n) {
@@ -508,168 +719,6 @@ char yparse_verb_mask        (int n) { return S_verbs [n].ve_mask; }
  *>    }                                                                                            <* 
  *>    return n;                                                                                    <* 
  *> }                                                                                               <*/
-
-
-
-/*====================------------------------------------====================*/
-/*===----                      verb handler                            ----===*/
-/*====================------------------------------------====================*/
-static void      o___HANDLER_________________o (void) {;};
-
-char
-yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         n           =    0;
-   char        x_found     =    0;
-   char        x_new       =  '-';
-   char        x_source    [LEN_LABEL] = "";
-   char        x_speclist  [LEN_TITLE] = "";
-   char        x_labels    [LEN_FULL]  = "";
-   int         l           =    0;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   /*---(quick-stop)---------------------*/
-   DEBUG_YPARSE   yLOG_char    ("my_ready"   , myPARSE.my_ready);
-   --rce;  if (myPARSE.my_ready != 'y') {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(manditory defense)--------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   --rce;  if (a_verb  == NULL || a_verb  [0] == '\0') {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   /*> --rce;  if (myPARSE.my_verbs  != YPARSE_MANUAL) {                              <*/
-   rc = ystrlgood (a_verb, YSTR_VERBS, LEN_LABEL);
-   if (rc < 0) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*> }                                                                              <*/
-   /*---(check existing)-----------------*/
-   n = x_found = yparse_verb_find (NULL, a_verb);
-   DEBUG_YPARSE   yLOG_value   ("S_nverb"   , S_nverb);
-   DEBUG_YPARSE   yLOG_value   ("find"      , n);
-   if (n < 0) {
-      n = S_nverb;
-      x_new = 'y';
-   }
-   DEBUG_YPARSE   yLOG_value   ("n"         , n);
-   /*---(source defense)-----------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_source"  , a_source);
-   --rce;  if (x_new == 'y' || a_source != NULL) {
-      /*---(null/empty)------------------*/
-      if (a_source  == NULL || a_source  [0] == '\0') {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      DEBUG_YPARSE   yLOG_info    ("a_source"  , a_source);
-      /*---(legal)-----------------------*/
-      if (strcmp (a_source, "(micro)") != 0) {
-         ystrlcpy (x_source, a_source, LEN_LABEL);
-         rc = ystrlgood (x_source, YSTR_ALPHA, LEN_LABEL);
-         DEBUG_YPARSE   yLOG_value   ("source"    , rc);
-         if (rc < 0) {
-            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-            return rce;
-         }
-      }
-      /*---(done)------------------------*/
-   }
-   DEBUG_YPARSE   yLOG_info    ("x_source"  , x_source);
-   /*---(speclist defense)---------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
-   --rce;  if (x_new == 'y' || a_speclist != NULL) {
-      /*---(null/empty)------------------*/
-      if (a_speclist == NULL || a_speclist [0] == '\0') {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      DEBUG_YPARSE   yLOG_info    ("a_speclist", a_speclist);
-      /*---(legal)-----------------------*/
-      rc = yparse_spec_check_list (a_speclist, x_speclist);
-      DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
-      DEBUG_YPARSE   yLOG_value   ("check"     , rc);
-      if (rc < 0) {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(done)------------------------*/
-   }
-   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
-   /*---(labels defense)-----------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_labels"  , a_labels);
-   --rce;  if (x_new == 'y' || a_labels != NULL) {
-      /*---(null/empty)------------------*/
-      if (a_labels == NULL || a_labels [0] == '\0')  ystrlcpy (x_labels, "", LEN_TITLE);
-      else                                           ystrlcpy (x_labels, a_labels, LEN_FULL);
-      DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
-      /*---(legal)-----------------------*/
-      if (strcmp (x_labels, "") != 0) {
-         rc = ystrlgood (x_labels, YSTR_ALLCHAR ",@#!?_", LEN_FULL);
-         DEBUG_YPARSE   yLOG_value   ("labels"    , rc);
-         if (rc < 0) {
-            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-            return rce;
-         }
-      }
-      /*---(done)------------------------*/
-   }
-   DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
-   /*---(debugging/tracing)--------------*/
-   if (strcmp (x_source  , "") != 0)  ystrlcpy (S_verbs [n].ve_source, x_source  , LEN_LABEL);
-   /*---(copy manditory)-----------------*/
-   if (x_new == 'y')                  ystrlcpy (S_verbs [n].ve_verb  , a_verb    , LEN_LABEL);
-   if (strcmp (x_speclist, "") != 0)  ystrlcpy (S_verbs [n].ve_specs , x_speclist, LEN_TITLE);
-   /*---(copy optional)------------------*/
-   if (a_mode   != 0   )  S_verbs [n].ve_mode    = a_mode;
-   if (a_seq    >  0.0 )  S_verbs [n].ve_seq     = a_seq;
-   if (a_mask   >  -2  )  S_verbs [n].ve_mask    = a_mask;
-   if (a_reader != NULL)  S_verbs [n].ve_reader  = a_reader;
-   if (a_writer != NULL)  S_verbs [n].ve_writer  = a_writer;
-   if (a_flags  != NULL)  ystrlcpy (S_verbs [n].ve_flags , a_flags , LEN_TITLE);
-   if (strcmp (x_labels, "") != 0)  ystrlcpy (S_verbs [n].ve_labels, x_labels, LEN_FULL);
-   if (a_desc   != NULL)  ystrlcpy (S_verbs [n].ve_desc  , a_desc  , LEN_DESC);
-   /*---(update)-------------------------*/
-   if (x_found < 0)  ++S_nverb;
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
-
-char
-yPARSE_handler_plus     (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
-{
-   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
-}
-
-char
-yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer)
-{
-   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, 0.0, NULL, NULL, NULL);
-}
-
-char
-yparse_handler_micro    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
-{
-   return yPARSE_handler_max ("(micro)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
-}
-
-char
-yparse_handler_remove   (char a_verb [LEN_LABEL])
-{
-   char        rce         =  -10;
-   int         n           =    0;
-   n = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-   --rce;  if (n < 0)  return rce;
-   yparse_verb__wipe (n);
-   return 0;
-}
 
 char*
 yPARSE_verb             (int a_num)

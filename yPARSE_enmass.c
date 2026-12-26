@@ -139,7 +139,7 @@ yPARSE_write_all        (void)
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    DEBUG_YPARSE  yLOG_value   ("count"     , yparse_verb_count ());
    /*---(prepare)------------------------*/
-   yparse_verb_done_purge ();
+   yparse_verb_reset ();
    /*---(call writers)-------------------*/
    while (1) {
       /*---(find next)-------------------*/
@@ -154,7 +154,7 @@ yPARSE_write_all        (void)
       }
       if (x_lowest > 999.0)         break;
       if (strcmp (x_run, "") == 0)  break;
-      yparse_verb_done_mark (x_run);
+      yparse_verb_done (x_run);
       /*---(filter)----------------------*/
       DEBUG_INPT  yLOG_info    ("x_run"     , x_run);
       DEBUG_INPT  yLOG_point   ("writer"    , x_voidw);
