@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5r"
-#define     P_VERTXT    "updating yPARSE_handler_max so created speclist validator (unit-tested)^
+#define     P_VERNUM    "0.5s"
+#define     P_VERTXT    "yPARSE_handler_max is now more defensive up-front and unit-tested well"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -384,7 +384,7 @@ char*       yparse_spec_entry       (char n);
 
 /*===[[ yPARSE_out.c ]]=======================================================*/
 /*········´ ´·············program·´ ´·········································*/
-char        yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
+char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
 char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader);
 /*········´ ´················DONE·´ ´·········································*/
 
@@ -442,7 +442,7 @@ char        yparse_verb_done_purge  (void);
 char        yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 /*········´ ´············handlers·´ ´·········································*/
 char*       yPARSE_verb             (int a_num);
-char        yPARSE_handler_max      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
+char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
 char        yPARSE_handler_plus     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD]);
 char        yPARSE_handler_min      (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer);
 char        yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader);

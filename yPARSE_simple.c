@@ -118,7 +118,7 @@ yPARSE_uconfig          (char a_ifile [LEN_PATH], char a_ofile [LEN_PATH])
 }
 
 /* this is a simplified call to yPARSE_handler_max used internnally for one-time verbs */
-char yparse_uhandler    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]) { return yPARSE_handler_max (a_verb, a_speclist, '-', -1, NULL, NULL, 0.0, NULL, NULL, NULL); }
+char yparse_uhandler    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]) { return yPARSE_handler_max ("tbd", a_verb, a_speclist, '-', -1, NULL, NULL, 0.0, NULL, NULL, NULL); }
 
 
 
@@ -255,13 +255,13 @@ static void      o___PLANNED_________________o (void) {;}
 char
 yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader)
 {
-   return yPARSE_handler_max (a_verb, a_speclist, '-', -1, a_reader, NULL, 0.0, NULL, NULL, NULL);
+   return yPARSE_handler_max ("tbd", a_verb, a_speclist, '-', -1, a_reader, NULL, 0.0, NULL, NULL, NULL);
 }
 
 char
 yPARSE_handler_plus    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
 {
-   return yPARSE_handler_max (a_verb, a_speclist, '-', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
+   return yPARSE_handler_max ("tbd", a_verb, a_speclist, '-', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
 }
 
 char
