@@ -143,7 +143,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    va_list     x_vlist;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   rc = yPARSE_handler (a_verb, a_speclist, NULL);
+   rc = yparse_handler_micro (a_verb, a_speclist);
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -200,7 +200,7 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(handler)------------------------*/
-   rc = yPARSE_handler (a_verb, a_speclist, NULL);
+   rc = yparse_handler_micro (a_verb, a_speclist);
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -251,18 +251,6 @@ yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
 /*===----                      planned interface                       ----===*/
 /*====================------------------------------------====================*/
 static void      o___PLANNED_________________o (void) {;}
-
-char
-yPARSE_handler          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader)
-{
-   return yPARSE_handler_max ("tbd", a_verb, a_speclist, '-', -1, a_reader, NULL, 0.0, NULL, NULL, NULL);
-}
-
-char
-yPARSE_handler_plus    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
-{
-   return yPARSE_handler_max ("tbd", a_verb, a_speclist, '-', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
-}
 
 char
 yPARSE_vscanf           (char a_verb [LEN_LABEL], ...)

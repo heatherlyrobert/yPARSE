@@ -91,13 +91,13 @@ yparse_verb__wipe       (char n)
    ystrlcpy (S_verbs [n].ve_source , "", LEN_LABEL);
    ystrlcpy (S_verbs [n].ve_verb   , "", LEN_LABEL);
    ystrlcpy (S_verbs [n].ve_specs  , "", LEN_TITLE);
-   S_verbs [n].ve_mode    =  '·';
+   S_verbs [n].ve_mode    =  '´';
    S_verbs [n].ve_mask    =   -1;
    /*---(handlers)----------*/
    S_verbs [n].ve_reader  = NULL;
    S_verbs [n].ve_writer  = NULL;
    S_verbs [n].ve_seq     =  0.0;
-   S_verbs [n].ve_done    =  '-';
+   S_verbs [n].ve_done    =  '´';
    /*---(descriptive)-------*/
    ystrlcpy (S_verbs [n].ve_flags  , "", LEN_TITLE);
    ystrlcpy (S_verbs [n].ve_labels , "", LEN_FULL);
@@ -297,6 +297,21 @@ yparse_verb_by_cursor   (char a_dir, char r_verb [LEN_LABEL], char r_specs [LEN_
    return yparse_verb__search  (NULL, a_dir, -1, r_verb, r_specs, r_mode, r_mask, r_reader, r_writer, r_seq, r_done, r_flags, r_labels, r_desc, d_entry);
 }
 
+char
+yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL])
+{
+   char        rce         =  -10;
+   char        rc          =    0;
+   if (r_verb != NULL)  strcpy (r_verb, "");
+   --rce;  if (a_queue           == NULL)   return rce;
+   --rce;  if (myPARSE.my_ready  != 'y')    return rce;
+   --rce;  if (a_queue->qu_iverb <  0)      return rce;
+   rc = yparse_verb_by_name (a_queue->qu_verb, r_specs, r_mode, r_mask, r_reader, r_writer, r_seq, r_done, r_flags, r_labels, r_desc, d_entry);
+   --rce;  if (rc < 0)                      return rce;
+   if (r_verb != NULL)  ystrlcpy (r_verb, a_queue->qu_verb, LEN_LABEL);
+   return 0;
+}
+
 
 
 /*====================------------------------------------====================*/
@@ -320,7 +335,7 @@ yparse_verb_done_purge  (void)
 {
    char        n           =   -1;
    for (n = 0; n < S_nverb; ++n) {
-      S_verbs [n].ve_done = '-';
+      S_verbs [n].ve_done = '´';
    }
    return 0;
 }
@@ -555,12 +570,14 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
       }
       DEBUG_YPARSE   yLOG_info    ("a_source"  , a_source);
       /*---(legal)-----------------------*/
-      ystrlcpy (x_source, a_source, LEN_LABEL);
-      rc = ystrlgood (x_source, YSTR_ALPHA, LEN_LABEL);
-      DEBUG_YPARSE   yLOG_value   ("source"    , rc);
-      --rce;  if (rc < 0) {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
+      if (strcmp (a_source, "(micro)") != 0) {
+         ystrlcpy (x_source, a_source, LEN_LABEL);
+         rc = ystrlgood (x_source, YSTR_ALPHA, LEN_LABEL);
+         DEBUG_YPARSE   yLOG_value   ("source"    , rc);
+         if (rc < 0) {
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
       }
       /*---(done)------------------------*/
    }
@@ -578,7 +595,7 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
       rc = yparse_spec_check_list (a_speclist, x_speclist);
       DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
       DEBUG_YPARSE   yLOG_value   ("check"     , rc);
-      --rce;  if (rc < 0) {
+      if (rc < 0) {
          DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
          return rce;
       }
@@ -589,18 +606,17 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    DEBUG_YPARSE   yLOG_point   ("a_labels"  , a_labels);
    --rce;  if (x_new == 'y' || a_labels != NULL) {
       /*---(null/empty)------------------*/
-      if (a_labels == NULL || a_labels [0] == '\0') {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      DEBUG_YPARSE   yLOG_info    ("a_labels"  , a_labels);
+      if (a_labels == NULL || a_labels [0] == '\0')  ystrlcpy (x_labels, "", LEN_TITLE);
+      else                                           ystrlcpy (x_labels, a_labels, LEN_FULL);
+      DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
       /*---(legal)-----------------------*/
-      ystrlcpy (x_labels, a_labels, LEN_FULL);
-      rc = ystrlgood (x_labels, YSTR_ALLCHAR ",@#!?_", LEN_FULL);
-      DEBUG_YPARSE   yLOG_value   ("labels"    , rc);
-      --rce;  if (rc < 0) {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
+      if (strcmp (x_labels, "") != 0) {
+         rc = ystrlgood (x_labels, YSTR_ALLCHAR ",@#!?_", LEN_FULL);
+         DEBUG_YPARSE   yLOG_value   ("labels"    , rc);
+         if (rc < 0) {
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
       }
       /*---(done)------------------------*/
    }
@@ -627,18 +643,31 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
 }
 
 char
-yparse_handler_remove   (char *a_verb)
+yPARSE_handler_plus     (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
 {
-   int         i           =    0;
-   int         n           =   -1;
-   for (i = 0; i < S_nverb; ++i) {
-      if (S_verbs [i].ve_verb [0] != a_verb [0])      continue;
-      if (strcmp (S_verbs [i].ve_verb, a_verb) != 0)  continue;
-      DEBUG_YPARSE   yLOG_snote   ("FOUND");
-      n = i;
-      break;
-   }
-   if (n >= 0)  yparse_verb__wipe (n);
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
+}
+
+char
+yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer)
+{
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, 0.0, NULL, NULL, NULL);
+}
+
+char
+yparse_handler_micro    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
+{
+   return yPARSE_handler_max ("(micro)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
+}
+
+char
+yparse_handler_remove   (char a_verb [LEN_LABEL])
+{
+   char        rce         =  -10;
+   int         n           =    0;
+   n = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   --rce;  if (n < 0)  return rce;
+   yparse_verb__wipe (n);
    return 0;
 }
 
