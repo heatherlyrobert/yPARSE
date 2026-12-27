@@ -150,14 +150,6 @@ yparse_queue_status     (tQUEUE *a_queue)
    char        x_curr      [LEN_SHORT] = "";
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´');
-   DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
-   --rce;  if (rc < 0) {
-      strcpy (yparse_print, "(run yPARSE_config and yparse_queue_init first)");
-      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
-      return yparse_print;
-   }
    /*---(quick-out)----------------------*/
    if (a_queue == 'T') {
       DEBUG_YPARSE  yLOG_note    ("requested titles");
@@ -166,6 +158,14 @@ yparse_queue_status     (tQUEUE *a_queue)
       return yparse_print;
    }
    DEBUG_YPARSE  yLOG_note    ("requested actual queue");
+   /*---(defense)------------------------*/
+   rc = yparse_queue__defense   (a_queue, '´');
+   DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
+   --rce;  if (rc < 0) {
+      strcpy (yparse_print, "(run yPARSE_config and yparse_queue_init first)");
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return yparse_print;
+   }
    /*---(defaults)-----------------------*/
    strcpy (yparse_print, "- ´···· ···  - -  ´··················· ··- ··- ··-  ·- ´··········· ´··········· ·- ··- ´······································· ·-  ´········· ´········· ··- ··- ··- ··-  Ï");
    /*---(write master data)--------------*/

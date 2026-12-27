@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 static int    s_count = 0;
@@ -150,7 +150,7 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
       return rce;
    }
    /*---(force verb)---------------------*/
-   rc = yparse_verb_find (&G_qin, a_verb);
+   rc = yparse_queue_enverb (&G_qin, a_verb);
    DEBUG_YPARSE   yLOG_value   ("find"      , rc);
    --rce;  if (rc < 0)  {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -189,61 +189,61 @@ yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
 /*====================------------------------------------====================*/
 static void      o___OUT_____________________o (void) {;}
 
-char
-yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        n           =    0;
-   va_list     x_vlist;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   /*---(handler)------------------------*/
-   rc = yparse_handler_micro (a_verb, a_speclist);
-   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(verb)---------------------------*/
-   rc = yPARSE_pushverb (a_verb);
-   DEBUG_YPARSE   yLOG_value   ("verb"      , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(column count)-------------------*/
-   n = yparse_spec_len (&G_qout);
-   DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
-   --rce;  if (n < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(create variadic)----------------*/
-   va_start (x_vlist, a_speclist);
-   DEBUG_YPARSE   yLOG_note    ("va_start successful");
-   /*---(cycle fields)-------------------*/
-   rc = yparse_out_variadic_OLD (x_vlist, n);
-   DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
-   --rce;  if (n < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(destroy variadic)---------------*/
-   va_end (x_vlist);
-   DEBUG_YPARSE   yLOG_note    ("va_end successful");
-   /*---(write)--------------------------*/
-   rc = yPARSE_write (NULL, NULL);
-   DEBUG_YPARSE   yLOG_value   ("write"     , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                  <* 
+ *> yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)   <* 
+ *> {                                                                                     <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                           <* 
+ *>    char        rce         =  -10;                                                    <* 
+ *>    char        rc          =    0;                                                    <* 
+ *>    char        n           =    0;                                                    <* 
+ *>    va_list     x_vlist;                                                               <* 
+ *>    /+---(header)-------------------------+/                                           <* 
+ *>    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);                                        <* 
+ *>    /+---(handler)------------------------+/                                           <* 
+ *>    rc = yparse_handler_micro (a_verb, a_speclist);                                    <* 
+ *>    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);                                    <* 
+ *>    --rce;  if (rc < 0)  {                                                             <* 
+ *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                     <* 
+ *>    }                                                                                  <* 
+ *>    /+---(verb)---------------------------+/                                           <* 
+ *>    rc = yPARSE_pushverb (a_verb);                                                     <* 
+ *>    DEBUG_YPARSE   yLOG_value   ("verb"      , rc);                                    <* 
+ *>    --rce;  if (rc < 0)  {                                                             <* 
+ *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                     <* 
+ *>    }                                                                                  <* 
+ *>    /+---(column count)-------------------+/                                           <* 
+ *>    n = yparse_spec_len (&G_qout);                                                     <* 
+ *>    DEBUG_YPARSE   yLOG_value   ("ncol"      , n);                                     <* 
+ *>    --rce;  if (n < 0)  {                                                              <* 
+ *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                     <* 
+ *>    }                                                                                  <* 
+ *>    /+---(create variadic)----------------+/                                           <* 
+ *>    va_start (x_vlist, a_speclist);                                                    <* 
+ *>    DEBUG_YPARSE   yLOG_note    ("va_start successful");                               <* 
+ *>    /+---(cycle fields)-------------------+/                                           <* 
+ *>    rc = yparse_out_variadic_OLD (x_vlist, n);                                         <* 
+ *>    DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);                                    <* 
+ *>    --rce;  if (n < 0)  {                                                              <* 
+ *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                     <* 
+ *>    }                                                                                  <* 
+ *>    /+---(destroy variadic)---------------+/                                           <* 
+ *>    va_end (x_vlist);                                                                  <* 
+ *>    DEBUG_YPARSE   yLOG_note    ("va_end successful");                                 <* 
+ *>    /+---(write)--------------------------+/                                           <* 
+ *>    rc = yPARSE_write (NULL, NULL);                                                    <* 
+ *>    DEBUG_YPARSE   yLOG_value   ("write"     , rc);                                    <* 
+ *>    --rce;  if (rc < 0)  {                                                             <* 
+ *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                     <* 
+ *>    }                                                                                  <* 
+ *>    /+---(complete)-----------------------+/                                           <* 
+ *>    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);                                        <* 
+ *>    return 0;                                                                          <* 
+ *> }                                                                                     <*/
 
 
 
@@ -270,7 +270,7 @@ yPARSE_vscanf           (char a_verb [LEN_LABEL], ...)
    }
    /*---(check on verb)------------------*/
    --rce;  if (G_qin.qu_first == 0) {
-      G_qin.qu_iverb = yparse_verb_find (&G_qin, a_verb);
+      G_qin.qu_iverb = yparse_queue_enverb (&G_qin, a_verb);
       DEBUG_YPARSE   yLOG_value   ("iverb"     , G_qin.qu_iverb);
       if (G_qin.qu_iverb < 0)  {
          DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);

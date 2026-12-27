@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 /*
  *  readers and writers must accept two arguments...
@@ -171,7 +171,7 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    }
    /*> }                                                                              <*/
    /*---(check existing)-----------------*/
-   n = x_found = yparse_verb_find (NULL, a_verb);
+   n = x_found = yparse_queue_enverb (NULL, a_verb);
    DEBUG_YPARSE   yLOG_value   ("S_nverb"   , S_nverb);
    DEBUG_YPARSE   yLOG_value   ("find"      , n);
    if (n < 0) {
@@ -551,174 +551,7 @@ yparse_verb_reset       (void)
    return 0;
 }
 
-char
-yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        n           =   -1;
-   char        x_spec      [LEN_TITLE] = "";
-   void       *x_reader    = NULL;
-   void       *x_writer    = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_queue"   , a_queue);
-   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   --rce;  if (a_verb  == NULL || a_verb [0] == '\0') {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   /*---(find verb)----------------------*/
-   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
-   DEBUG_YPARSE   yLOG_value   ("n"         , n);
-   --rce;  if (n < 0) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(update queue)-------------------*/
-   if (a_queue != NULL) {
-      DEBUG_YPARSE   yLOG_note    ("updating queue data");
-      a_queue->qu_iverb = n;
-      ystrlcpy (a_queue->qu_verb, a_verb, LEN_LABEL);
-      ystrlcpy (a_queue->qu_spec, x_spec, LEN_TITLE);
-      a_queue->qu_nspec = strlen (x_spec);
-      if (a_queue->qu_dir == 'I')  a_queue->qu_handler = x_reader;
-      if (a_queue->qu_dir == 'O')  a_queue->qu_handler = x_writer;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return n;
-}
-
-/*> char                                                                              <* 
- *> yparse_verb_by_name     (char a_verb [LEN_LABEL])                                 <* 
- *> {                                                                                 <* 
- *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
- *>    char        rce         =  -10;                                                <* 
- *>    int         i           =    0;                                                <* 
- *>    /+---(header)-------------------------+/                                       <* 
- *>    DEBUG_YPARSE   yLOG_senter  (__FUNCTION__);                                    <* 
- *>    /+---(short-cut)----------------------+/                                       <* 
- *>    DEBUG_YPARSE   yLOG_spoint  (a_verb);                                          <* 
- *>    --rce;  if (a_verb == NULL || a_verb [0] == '\0') {                            <* 
- *>       DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);                            <* 
- *>       return rce;                                                                 <* 
- *>    }                                                                              <* 
- *>    DEBUG_YPARSE   yLOG_snote   (a_verb);                                          <* 
- *>    /+---(walk entries)-------------------+/                                       <* 
- *>    for (i = 0; i < S_nverb; ++i) {                                                <* 
- *>       if (S_verbs [i].ve_verb [0] != a_verb [0])      continue;                    <* 
- *>       if (strcmp (S_verbs [i].ve_verb, a_verb) != 0)  continue;                    <* 
- *>       DEBUG_YPARSE   yLOG_snote   ("FOUND");                                      <* 
- *>       return i;                                                                   <* 
- *>    }                                                                              <* 
- *>    /+---(complete)-----------------------+/                                       <* 
- *>    --rce;                                                                         <* 
- *>    DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);                               <* 
- *>    return rce;                                                                    <* 
- *> }                                                                                 <*/
-
-
-/*> char                                                                                          <* 
- *> yparse_verb_find        (tQUEUE *a_queue, char *a_verb)                                       <* 
- *> {                                                                                             <* 
- *>    /+---(locals)-----------+-----+-----+-+/                                                   <* 
- *>    char        rce         =  -10;                                                            <* 
- *>    static char x_last      [LEN_LABEL] = "-";                                                 <* 
- *>    static char n           =   -1;                                                            <* 
- *>    int         i           =    0;                                                            <* 
- *>    /+---(header)-------------------------+/                                                   <* 
- *>    DEBUG_YPARSE   yLOG_senter  (__FUNCTION__);                                                <* 
- *>    /+---(short-cut)----------------------+/                                                   <* 
- *>    DEBUG_YPARSE   yLOG_spoint  (a_verb);                                                      <* 
- *>    --rce;  if (a_verb == NULL) {                                                              <* 
- *>       DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);                                        <* 
- *>       return rce;                                                                             <* 
- *>    }                                                                                          <* 
- *>    DEBUG_YPARSE   yLOG_snote   (a_verb);                                                      <* 
- *>    --rce;  if (a_verb [0] == '\0') {                                                          <* 
- *>       DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);                                        <* 
- *>       return rce;                                                                             <* 
- *>    }                                                                                          <* 
- *>    /+---(short-cut)----------------------+/                                                   <* 
- *>    /+> DEBUG_YPARSE   yLOG_sint    (n);                                               <+/     <* 
- *>    /+> DEBUG_YPARSE   yLOG_snote   (x_last);                                          <+/     <* 
- *>    /+> if (n >= 0 && strcmp (a_verb, x_last) == 0) {                                  <*      <* 
- *>     *>    if (a_queue != NULL)  a_queue->qu_iverb = n;                                   <*    <* 
- *>     *>    DEBUG_YPARSE   yLOG_snote   ("short-cut");                                  <*      <* 
- *>     *>    DEBUG_YPARSE   yLOG_sexit   (__FUNCTION__);                                 <*      <* 
- *>     *>    return n;                                                                   <*      <* 
- *>     *> }                                                                              <+/     <* 
- *>    /+---(find entry)---------------------+/                                                   <* 
- *>    DEBUG_YPARSE   yLOG_sint    (S_nverb);                                                     <* 
- *>    --rce;  if (S_nverb <= 0) {                                                                <* 
- *>       DEBUG_YPARSE   yLOG_sexitr  (__FUNCTION__, rce);                                        <* 
- *>       return rce;                                                                             <* 
- *>    }                                                                                          <* 
- *>    n = -1;                                                                                    <* 
- *>    for (i = 0; i < S_nverb; ++i) {                                                            <* 
- *>       if (S_verbs [i].ve_verb [0] != a_verb [0])      continue;                                <* 
- *>       if (strcmp (S_verbs [i].ve_verb, a_verb) != 0)  continue;                                <* 
- *>       DEBUG_YPARSE   yLOG_snote   ("FOUND");                                                  <* 
- *>       n = i;                                                                                  <* 
- *>       break;                                                                                  <* 
- *>    }                                                                                          <* 
- *>    /+---(save)---------------------------+/                                                   <* 
- *>    ystrlcpy (x_last, a_verb, LEN_LABEL);                                                      <* 
- *>    if (a_queue != NULL) {                                                                     <* 
- *>       a_queue->qu_iverb   = n;                                                                 <* 
- *>       if (n >= 0) {                                                                           <* 
- *>          if (a_queue == &G_qin)  a_queue->qu_handler = S_verbs [n].ve_reader;                   <* 
- *>          else                    a_queue->qu_handler = S_verbs [n].ve_writer;                   <* 
- *>       } else {                                                                                <* 
- *>          a_queue->qu_handler = NULL;                                                           <* 
- *>       }                                                                                       <* 
- *>    }                                                                                          <* 
- *>    DEBUG_YPARSE   yLOG_sint    (n);                                                           <* 
- *>    DEBUG_YPARSE   yLOG_snote   (x_last);                                                      <* 
- *>    /+---(complete)-----------------------+/                                                   <* 
- *>    DEBUG_YPARSE   yLOG_sexit   (__FUNCTION__);                                                <* 
- *>    return n;                                                                                  <* 
- *> }                                                                                             <*/
-
 char yparse_verb_mask        (int n) { return S_verbs [n].ve_mask; }
-
-/*> char                                                                              <* 
- *> yparse_specs_next_write  (void)                                                   <* 
- *> {                                                                                 <* 
- *>    if (G_qout.qu_iverb <  0       )  return -2;                                    <* 
- *>    if (G_qout.qu_count <  0       )  return -3;                                    <* 
- *>    if (G_qout.qu_count >= MAX_COLS)  return -4;                                    <* 
- *>    return S_verbs [G_qout.qu_iverb].ve_specs [G_qout.qu_count - 1];                  <* 
- *> }                                                                                 <*/
-
-/*> char                                                                              <* 
- *> yparse_specs_next_read  (void)                                                    <* 
- *> {                                                                                 <* 
- *>    if (G_qin.qu_iverb <  0       )  return -2;                                     <* 
- *>    if (G_qin.qu_first <  0       )  return -3;                                     <* 
- *>    if (G_qin.qu_first >= MAX_COLS)  return -4;                                     <* 
- *>    return S_verbs [G_qin.qu_iverb].ve_specs [G_qin.qu_first - 1];                    <* 
- *> }                                                                                 <*/
-
-/*> char                                                                                            <* 
- *> yparse_specs_len        (tQUEUE *a_queue)                                                       <* 
- *> {                                                                                               <* 
- *>    int         i           =    0;                                                              <* 
- *>    int         n           =    1;   /+ start with one for verb  +/                             <* 
- *>    if (a_queue        == NULL)  return -1;                                                      <* 
- *>    if (a_queue->qu_iverb <  0   )  return -2;                                                    <* 
- *>    /+> DEBUG_YPARSE   yLOG_info    ("spec"      , S_verbs [a_queue->qu_iverb].ve_specs);    <+/   <* 
- *>    for (i = 0; i < MAX_COLS; ++i) {                                                             <* 
- *>       if (S_verbs [a_queue->qu_iverb].ve_specs [i] == '£')   break;                               <* 
- *>       /+> if (S_verbs [a_queue->qu_iverb].ve_specs [i] == '-')    break;                    <+/   <* 
- *>       ++n;                                                                                      <* 
- *>    }                                                                                            <* 
- *>    return n;                                                                                    <* 
- *> }                                                                                               <*/
 
 char*
 yPARSE_verb             (int a_num)
@@ -812,7 +645,7 @@ yparse__unit_verb       (char *a_question, char *a_verb, int a_seq)
       if (a_verb == NULL || a_verb [0] == '\0') {
          sprintf (yparse_print, "VERB name   (--) : verb not given");
       } else {
-         n = yparse_verb_find (NULL, a_verb);
+         n = yparse_queue_enverb (NULL, a_verb);
          if (n < 0) sprintf (yparse_print, "VERB name   (--) : %s is unknown", a_verb);
          else       sprintf (yparse_print, "VERB name   (%2d) : %c, %-12.12s [%-12.12s] %cr %cw %3.1fs %2dm [%-20.20s] [%-10.10s]", n, S_verbs [n].ve_mode, S_verbs [n].ve_verb, S_verbs [n].ve_specs, (S_verbs [n].ve_reader != NULL) ? 'y' : '-', (S_verbs [n].ve_writer != NULL) ? 'y' : '-', S_verbs [n].ve_seq, S_verbs [n].ve_mask, S_verbs [n].ve_labels, S_verbs [n].ve_desc);
       }

@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 
@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5v"
-#define     P_VERTXT    "completed enmass support in yPARSE_verb.c and unit-tested"
+#define     P_VERNUM    "0.5w"
+#define     P_VERTXT    "yPARSE_queue and yPARSE_spec unit-tests updated and passing.
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -252,7 +252,7 @@ char        yparse_uhandler         (char a_verb [LEN_LABEL], char a_speclist [L
 char        yPARSE_uread            (int *r_nread, char r_verb [LEN_LABEL], char r_recd [LEN_RECD]);
 char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´············outgoing·´ ´·········································*/
-char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+/*> char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);   <*/
 /*········´ ´··············finish·´ ´·········································*/
 char        yPARSE_uwrap            (void);
 /*········´ ´················DONE·´ ´·········································*/
@@ -283,6 +283,7 @@ char        yparse_queue__defense   (tQUEUE *a_queue, char a_action);
 char        yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH]);
 char        yparse_queue_close      (tQUEUE *a_queue);
 /*········´ ´·············fieilds·´ ´·········································*/
+char        yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 char        yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD]);
 char        yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD]);
 /*········´ ´··············search·´ ´·········································*/
@@ -363,15 +364,13 @@ char        yparse_spec_len         (tQUEUE *a_queue);
 char        yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char r_mask [LEN_LABEL]);
 char        yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out [LEN_TITLE]);
 /*········´ ´···············input·´ ´·········································*/
-/*> char        yparse_spec__in_next    (void);                                       <*/
-char        yparse_spec__in_int     (char a_spec, char a_field [LEN_TITLE], void *r_value);
-char        yparse_spec__in_float   (char a_spec, char a_field [LEN_TITLE], void *r_value);
-char        yparse_spec__in_string  (char a_spec, char a_field [LEN_RECD], void *r_string);
+char        yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value);
+char        yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value);
+char        yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string);
 /*········´ ´··············output·´ ´·········································*/
-/*> char        yparse_spec__out_next   (void);                                       <*/
-char        yparse_spec__out_int    (char a_spec, llong a_val, char r_out [LEN_TITLE]);
-char        yparse_spec__out_float  (char a_spec, double a_val, char r_out [LEN_TITLE]);
-char        yparse_spec__out_string (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
+char        yparse_out_integer      (char a_spec, llong a_val, char r_out [LEN_TITLE]);
+char        yparse_out_float        (char a_spec, double a_val, char r_out [LEN_TITLE]);
+char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
 char        yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_LABEL]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_spec__entry      (char n);
@@ -399,15 +398,13 @@ char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char 
 char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_out__defense     (char a_type);
-/*········´ ´·············details·´ ´·········································*/
-char        yparse_out_integer      (char a_spec, llong a_llong, char r_out [LEN_TITLE]);
-char        yparse_out_float        (char a_spec, double a_double, char r_out [LEN_TITLE]);
-char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
 /*········´ ´············variadic·´ ´·········································*/
 char        yparse_out_variadic     (char a_speclist [LEN_TITLE], va_list a_vlist);
+char        yparse_out_printf       (char a_type, char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´···········aggregate·´ ´·········································*/
 char        yparse__popout          (char *a_item);
-char        yparse_aggregate        (void);
+char        yparse__aggregate       (void);
 /*········´ ´··············output·´ ´·········································*/
 char        yPARSE_write            (int *n, int *c);
 /*········´ ´················DONE·´ ´·········································*/
@@ -446,7 +443,6 @@ char        yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], c
 char        yparse_verb_lowest      (char r_next [LEN_LABEL]);
 char        yparse_verb_done        (char a_verb [LEN_LABEL]);
 char        yparse_verb_reset       (void);
-char        yparse_verb_find        (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_verb__entry      (char n);
 char*       yparse_verb_titles      (void);
@@ -493,7 +489,6 @@ char        yparse__popable         (void);
 /*---(saving)---------------*/
 
 
-char        yparse_aggregate        (void);
 char        yparse_verb_goodname    (char *a_verb);
 
 char*       yparse__unit_in         (char *a_question, int a_num);

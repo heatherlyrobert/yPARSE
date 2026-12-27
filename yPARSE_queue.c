@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 
@@ -401,6 +401,70 @@ yparse_queue_close      (tQUEUE *a_queue)
 /*===----                   data structure primatives                  ----===*/
 /*====================------------------------------------====================*/
 static void      o___PRIMATIVE_______________o (void) {;};
+
+char
+yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        n           =   -1;
+   char        x_spec      [LEN_TITLE] = "";
+   void       *x_reader    = NULL;
+   void       *x_writer    = NULL;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
+   /*---(defense on queue)---------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_queue"   , a_queue);
+   --rce;  if (a_queue == NULL) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   rc = yparse_queue_purge   (a_queue);
+   DEBUG_YPARSE  yLOG_value   ("purge"     , rc);
+   --rce;  if (rc < 0)  {
+      a_queue->qu_good = 'n';
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(defense on queue)---------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
+   --rce;  if (a_verb  == NULL || a_verb [0] == '\0') {
+      a_queue->qu_good = 'n';
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
+   /*---(find verb)----------------------*/
+   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
+   DEBUG_YPARSE   yLOG_value   ("n"         , n);
+   --rce;  if (n < 0) {
+      a_queue->qu_good = 'n';
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(update queue)-------------------*/
+   DEBUG_YPARSE   yLOG_note    ("updating queue data");
+   a_queue->qu_iverb = n;
+   ystrlcpy (a_queue->qu_verb, a_verb, LEN_LABEL);
+   ystrlcpy (a_queue->qu_spec, x_spec, LEN_TITLE);
+   a_queue->qu_nspec = strlen (x_spec);
+   if (a_queue->qu_dir == 'I')  a_queue->qu_handler = x_reader;
+   if (a_queue->qu_dir == 'O')  a_queue->qu_handler = x_writer;
+   /*---(enqueue)------------------------*/
+   rc = yparse_queue_enqueue (a_queue, a_verb);
+   DEBUG_YPARSE  yLOG_value   ("enqueue"   , rc);
+   if (rc < 0) {
+      a_queue->qu_good = 'n';
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rc);
+      return rc;
+   }
+   /*---(mark good)----------------------*/
+   a_queue->qu_good = 'y';
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return n;
+}
 
 char
 yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD])

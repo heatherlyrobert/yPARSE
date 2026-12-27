@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 
@@ -62,23 +62,6 @@ struct cTYPES {
    char        sp_mask     [LEN_TITLE];     /* masking for output when wrong  */
    /*---(done)--------------*/
 };
-
-/*
- *  c double can reliably, precicely represent 15 significant digits
- *  c long long can precisely hold 18 significant integer digits
- *  « i will fix digits in any format at 15sigs
- *
- *  123456789-123456789-123456789-
- *
- *  ˜123456789012345               
- *  ˜123,456,789.012'345               
- *  (123,456,789.012'345)                
- *  $(123,456,789.012'345)                
- *  123,456,789.012'345 -               
- *  ˜1.234'567'890'123'45Ë˜12
- *  ˜1.234'567'890'123'45Z
- *
- */
 
 static const tTYPES  S_specs [MAX_TYPES] = {
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
@@ -463,8 +446,6 @@ yparse_spec_check_list  (char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE
    /*---(prepare)------------------------*/
    ystrlcpy  (x_speclist, a_speclist, LEN_TITLE);
    DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
-   /*> ystrltrim (x_speclist, ySTR_BOTH , LEN_TITLE);                                 <*/
-   /*> DEBUG_YPARSE   yLOG_info    ("trimmed"   , x_speclist);                        <*/
    /*---(remove placeholders)------------*/
    l = strlen (x_speclist);
    for (i = l - 1; i >= 0; --i) {
@@ -493,24 +474,6 @@ yparse_spec_check_list  (char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;
 }
-
-/*> char                                                                                                                      <* 
- *> yparse_spec__by_cursor     (char a_spec, char a_dir, int *r_size, char *r_format [LEN_LABEL], char d_entry [LEN_RECD]);   <* 
- *> {                                                                                                                         <* 
- *>    int         i           =    0;                                                                                        <* 
- *>    DEBUG_YPARSE  yLOG_senter  (__FUNCTION__);                                                                             <* 
- *>    DEBUG_YPARSE  yLOG_schar   (a_spec);                                                                                   <* 
- *>    for (i = 0; i < S_nspec; ++i) {                                                                                        <* 
- *>       DEBUG_YPARSE  yLOG_schar   (S_specs [i].sp_abbr);                                                                    <* 
- *>       if (S_specs [i].sp_abbr != a_spec)  continue;                                                                        <* 
- *>       DEBUG_YPARSE  yLOG_snote   ("FOUND");                                                                               <* 
- *>       DEBUG_YPARSE  yLOG_sexit   (__FUNCTION__);                                                                          <* 
- *>       return S_specs [i].sp_size;                                                                                          <* 
- *>    }                                                                                                                      <* 
- *>    DEBUG_YPARSE  yLOG_snote   ("nada");                                                                                   <* 
- *>    DEBUG_YPARSE  yLOG_sexit   (__FUNCTION__);                                                                             <* 
- *>    return 0;                                                                                                              <* 
- *> }                                                                                                                         <*/
 
 char
 yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char r_mask [LEN_LABEL])
@@ -660,7 +623,7 @@ static void      o___INPUT___________________o (void) {;};
  *> }                                                                                 <*/
 
 char
-yparse_spec__in_int     (char a_spec, char a_field [LEN_TITLE], void *r_value)
+yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -760,7 +723,7 @@ yparse_spec__in_int     (char a_spec, char a_field [LEN_TITLE], void *r_value)
 }
 
 char
-yparse_spec__in_float   (char a_spec, char a_field [LEN_TITLE], void *r_value)
+yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -844,7 +807,7 @@ yparse_spec__in_float   (char a_spec, char a_field [LEN_TITLE], void *r_value)
 }
 
 char
-yparse_spec__in_string  (char a_spec, char a_field [LEN_RECD], void *r_string)
+yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1003,7 +966,7 @@ static void      o___OUTPUT__________________o (void) {;};
  *> }                                                                                 <*/
 
 char
-yparse_spec__out_int    (char a_spec, llong a_llong, char r_out [LEN_TITLE])
+yparse_out_integer      (char a_spec, llong a_llong, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1073,7 +1036,7 @@ yparse_spec__out_int    (char a_spec, llong a_llong, char r_out [LEN_TITLE])
 }
 
 char
-yparse_spec__out_float  (char a_spec, double a_double, char r_out [LEN_TITLE])
+yparse_out_float        (char a_spec, double a_double, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1157,7 +1120,7 @@ yparse_spec__out_float  (char a_spec, double a_double, char r_out [LEN_TITLE])
 }
 
 char
-yparse_spec__out_string (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD])
+yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1280,13 +1243,13 @@ yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_
       DEBUG_YPARSE   yLOG_char    ("x_cat"     , x_cat);
       --rce;  switch (x_cat) {
       case 'n' :
-         rc = yparse_spec__out_int    (x_spec, x_llong , x_out);   break;
+         rc = yparse_out_integer (x_spec, x_llong , x_out);   break;
          DEBUG_YPARSE   yLOG_complex (x_name      , "%d, %c, %lld, %4d, å%sæ", i, x_spec, x_llong , rc, x_out);
       case 'f' :
-         rc = yparse_spec__out_float  (x_spec, x_double, x_out);   break;
+         rc = yparse_out_float   (x_spec, x_double, x_out);   break;
          DEBUG_YPARSE   yLOG_complex (x_name      , "%d, %c, %lf, %4d, å%sæ" , i, x_spec, x_double, rc, x_out);
       case 's' :
-         rc = yparse_spec__out_string (x_spec, x_string, x_out);   break;
+         rc = yparse_out_string  (x_spec, x_string, x_out);   break;
          DEBUG_YPARSE   yLOG_complex (x_name      , "%d, %c, %s, %4d, å%sæ"  , i, x_spec, x_string,rc, x_out);
       default  :
          DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);

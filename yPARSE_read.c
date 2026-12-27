@@ -6,7 +6,7 @@
 
 
 
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ BEG GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
 
 #define  P_COPYRIGHT   \
@@ -33,7 +33,7 @@
    "find any number of freedom-minded hackers may take it quite personally ;)"
 
 /*´´·········1·········2·········3·········4·········5·········6·········7·········8  */
-/*===[[ GNU GENERAL PUBLIC LICENSE (GPL) ]]===================================*/
+/*===[[ END GNU GENERAL PUBLIC LICENSE (GPL) WARNING ]]=======================*/
 
 
 
@@ -348,7 +348,7 @@ yparse_read__finish     (tQUEUE *a_queue)
       return RC_POSITIVE;
    }
    /*---(auto process verb)-----------*/
-   n = yparse_verb_find (a_queue, x_verb);
+   n = yparse_queue_enverb (a_queue, x_verb);
    DEBUG_YPARSE  yLOG_value   ("find"      , n);
    if (n < 0) {
       if (myPARSE.my_verber == NULL) {
@@ -482,7 +482,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *> /+---(auto process verb)-----------+/                                                        <* 
     *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.my_verbs);                                  <* 
     *> --rce;  if (myPARSE.my_verbs == YPARSE_AUTO) {                                                <* 
-    *>    x_index = yparse_verb_find (a_queue, a_queue->qu_verb);                                    <* 
+    *>    x_index = yparse_queue_enverb (a_queue, a_queue->qu_verb);                                    <* 
     *>    DEBUG_YPARSE  yLOG_value   ("find"      , x_index);                                       <* 
     *>    if (x_index < 0) {                                                                        <* 
     *>       if (myPARSE.my_verber == NULL) {                                                        <* 
@@ -510,7 +510,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
    DEBUG_YPARSE  yLOG_complex ("reusing"   , "%c, %d, %c", myPARSE.my_reusing, a_line, a_queue->qu_hidden);
    --rce;  if (myPARSE.my_reusing == 'y' && a_line < 0 && a_queue->qu_hidden != 'y') {
       DEBUG_YPARSE  yLOG_note    ("preparing/saving for reuse");
-      if (x_index < 0)  x_index = yparse_verb_find (a_queue, a_queue->qu_verb);
+      if (x_index < 0)  x_index = yparse_queue_enverb (a_queue, a_queue->qu_verb);
       x_mask = yparse_verb_mask (x_index);
       rc = yparse_reusable (x_mask);
       if (rc < 0) {
