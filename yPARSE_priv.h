@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5w"
-#define     P_VERTXT    "yPARSE_queue and yPARSE_spec unit-tests updated and passing.
+#define     P_VERNUM    "0.5x"
+#define     P_VERTXT    "yPARSE_verb added yparse_verb_enqueue and passed unit-tests"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"

@@ -171,7 +171,7 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    }
    /*> }                                                                              <*/
    /*---(check existing)-----------------*/
-   n = x_found = yparse_queue_enverb (NULL, a_verb);
+   n = x_found = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("S_nverb"   , S_nverb);
    DEBUG_YPARSE   yLOG_value   ("find"      , n);
    if (n < 0) {
