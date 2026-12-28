@@ -249,7 +249,7 @@ yparse_read__lineno     (int a_line, int *b_nline, int *b_cline, char *r_hidden)
 char
 yparse_read__rollback   (tQUEUE *a_queue, int a_line)
 {
-   yPARSE_in_purge ();
+   yparse_in_purge ();
    a_queue->qu_good = 'n';
    if (a_line < 0) {
       --a_queue->qu_nused;
@@ -341,8 +341,8 @@ yparse_read__finish     (tQUEUE *a_queue)
    /*---(remove verb from queue)------*/
    yPARSE_toss ();  /* verb */
    /*---(quick-out for non-auto)------*/
-   DEBUG_YPARSE  yLOG_char    ("my_verbs"   , myPARSE.my_verbs);
-   if (myPARSE.my_verbs != YPARSE_AUTO) {
+   DEBUG_YPARSE  yLOG_char    ("my_mode"    , myPARSE.my_mode);
+   if (myPARSE.my_mode != YPARSE_AUTO) {
       DEBUG_YPARSE yLOG_note    ("auto-processing, not set, return");
       DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
       return RC_POSITIVE;
@@ -417,7 +417,7 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
       return rce;
    }
    /*---(temporary verbs)----------------*/
-   if (myPARSE.my_verbs  == YPARSE_MANUAL) {
+   if (myPARSE.my_mode  == YPARSE_MANUAL) {
       DEBUG_YPARSE  yLOG_note    ("single use verb/handlers, purge before each");
       rc = yparse_verb_init ();
    }
@@ -480,8 +480,8 @@ yparse_read             (char a_func [LEN_TITLE], tQUEUE *a_queue, int a_line, c
     *> }                                                                                            <* 
     *> DEBUG_YPARSE  yLOG_info    ("verb"      , a_queue->qu_verb);                                  <* 
     *> /+---(auto process verb)-----------+/                                                        <* 
-    *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.my_verbs);                                  <* 
-    *> --rce;  if (myPARSE.my_verbs == YPARSE_AUTO) {                                                <* 
+    *> DEBUG_YPARSE  yLOG_char    ("verbs"     , myPARSE.my_mode);                                  <* 
+    *> --rce;  if (myPARSE.my_mode == YPARSE_AUTO) {                                                <* 
     *>    x_index = yparse_queue_enverb (a_queue, a_queue->qu_verb);                                    <* 
     *>    DEBUG_YPARSE  yLOG_value   ("find"      , x_index);                                       <* 
     *>    if (x_index < 0) {                                                                        <* 

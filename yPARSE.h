@@ -47,7 +47,7 @@
 #define     YPARSE_MANUAL           '-'
 #define     YPARSE_SIMPLE           's'
 #define     YPARSE_AUTO             'y'
-#define     YPARSE_VERBS            "-sy"
+#define     YPARSE_STYLES           "-sy"
 
 /*---(myPARSE.reusing)----------------*/
 #define     YPARSE_ONETIME          '-'
@@ -88,11 +88,8 @@ char        yPARSE_force            (void);
 
 
 /*===[[ yPARSE_config.c ]]====================================================*/
-/*········´ ´·········simplifiers·´ ´·········································*/
-char        yPARSE_delimiters       (char a_delim, char a_fill);
-char        yPARSE_verber           (char a_auto, void *a_verber, char a_reusing);
-char        yPARSE_config           (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
-char        yPARSE_reconfig         (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
+char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
+char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -164,7 +161,6 @@ char        yPARSE_verber_stub      (int n, uchar *a_verb, char a_exist, void *a
 char        yPARSE_stdin            (void);
 char        yPARSE_tmpin            (void);
 char        yPARSE_stdin_peek       (void);
-char        yPARSE_open_in          (char a_name [LEN_PATH]);
 char        yPARSE_in_close         (void);
 
 char        yPARSE_section          (char *a_title);
@@ -187,8 +183,6 @@ char        yPARSE_inrecd           (char r_recd [LEN_RECD]);
 
 
 /*---(yPARSE_queue.c)-------*/
-char        yPARSE_in_purge         (void);
-char        yPARSE_in_reset         (void);
 
 /*---(yPARSE_in.c)----------*/
 char        yPARSE_ready            (int *a_count);
@@ -211,7 +205,6 @@ char        yPARSE_qout_info         (char r_label [LEN_SHORT], char r_loc [LEN_
 
 /*---(yPARSE_out.c)---------*/
 char        yPARSE_pushverb         (char a_verb [LEN_LABEL]);
-char        yPARSE_pushempty        (void);
 char        yPARSE_pushval          (double  a_val);
 char        yPARSE_pushstr          (char a_str [LEN_RECD]);
 char        yPARSE_pushchar         (uchar   a_val);

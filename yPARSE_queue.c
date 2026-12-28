@@ -412,6 +412,7 @@ yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
    char        x_spec      [LEN_TITLE] = "";
    void       *x_reader    = NULL;
    void       *x_writer    = NULL;
+   char        x_verb      [LEN_LABEL] = "";
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(defense on queue)---------------*/
@@ -452,7 +453,8 @@ yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
    if (a_queue->qu_dir == 'I')  a_queue->qu_handler = x_reader;
    if (a_queue->qu_dir == 'O')  a_queue->qu_handler = x_writer;
    /*---(enqueue)------------------------*/
-   rc = yparse_queue_enqueue (a_queue, a_verb);
+   sprintf (x_verb, "%-12.12s"  , a_verb);
+   rc = yparse_queue_enqueue (a_queue, x_verb);
    DEBUG_YPARSE  yLOG_value   ("enqueue"   , rc);
    if (rc < 0) {
       a_queue->qu_good = 'n';

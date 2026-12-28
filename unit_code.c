@@ -64,8 +64,8 @@ yparse_config_status    (void)
    char        x_out2      [LEN_PATH]  = "";
    /*---(master data)--------------------*/
    if      (myPARSE.my_ready   == 'y')            strcpy (x_ready , "ready··");
-   if      (myPARSE.my_verbs   == YPARSE_AUTO  )  strcpy (x_verbs , "auto···");
-   else if (myPARSE.my_verbs   == YPARSE_SIMPLE)  strcpy (x_verbs , "simple·");
+   if      (myPARSE.my_mode    == YPARSE_AUTO  )  strcpy (x_verbs , "auto···");
+   else if (myPARSE.my_mode    == YPARSE_SIMPLE)  strcpy (x_verbs , "simple·");
    if      (myPARSE.my_reusing == YPARSE_REUSING) strcpy (x_reuse , "reusing");
    if      (strcmp (myPARSE.my_dellist, YPARSE_FIELDS)     == 0)  strcpy (x_del, "field·····");
    else if (strcmp (myPARSE.my_dellist, YPARSE_FUNCTIONS)  == 0)  strcpy (x_del, "function··");
@@ -81,7 +81,7 @@ yparse_config_status    (void)
    ystrlcpy (x_out2 , yconv_pad_direct  (x_out, 20, '‡', '@', '*'), LEN_DESC);
    /*---(write output)-------------------*/
    sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s  Ï",
-         myPARSE.my_ready, x_ready, myPARSE.my_verbs, x_verbs, x_ver, myPARSE.my_reusing, x_reuse,
+         myPARSE.my_ready, x_ready, myPARSE.my_mode, x_verbs, x_ver, myPARSE.my_reusing, x_reuse,
          x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill);
    /*---(complete)-----------------------*/
    return yparse_print;

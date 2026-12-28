@@ -6,9 +6,6 @@ char        yparse__unit_loud       (void);
 char        yparse__unit_end        (void);
 /*········´ ´······config_related·´ ´·········································*/
 char*       yparse_config_status    (void);
-/*········´ ´·········out_related·´ ´·········································*/
-char        yparse_out_uconfig      (char a_name [LEN_PATH], char a_fullpath [LEN_PATH]);
-char        yparse_out_ucomplete    (char a_fancy);
 /*········´ ´·······queue_related·´ ´·········································*/
 char*       yparse_queue_by_ucursor (tQUEUE *a_queue, char a_dir);
 char*       yparse_queue_by_useq    (tQUEUE *a_queue, char a_seq);

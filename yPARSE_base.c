@@ -38,10 +38,10 @@
 
 /*--------- ----------- ----------- ----------- ------------------------------*/
 tACCESSOR   myPARSE = {
-   0, '-',
+   '-', '-',
    YPARSE_MANUAL, NULL, YPARSE_ONETIME,
    '-', YPARSE_FIELDS, YPARSE_NOFILL,
-   "", "", '-', 0
+   '-'
 };
 
 static      char        yPARSE_ver  [200] = "";
@@ -238,7 +238,7 @@ yparse_base__unit       (char *a_question, int a_num)
       else                                                  strcpy (x_del, "custom");
       if      (myPARSE.my_verber != NULL)  strcpy (x_ver, "SET");
       else                                strcpy (x_ver, "···");
-      sprintf (yparse_print, "BASE ready     : %c  %c  %-3.3s  %c   å%-20.20sæ  å%-20.20sæ  %s", myPARSE.my_ready, myPARSE.my_verbs, x_ver, myPARSE.my_reusing, x_in, x_out, x_del);
+      sprintf (yparse_print, "BASE ready     : %c  %c  %-3.3s  %c   å%-20.20sæ  å%-20.20sæ  %s", myPARSE.my_ready, myPARSE.my_mode, x_ver, myPARSE.my_reusing, x_in, x_out, x_del);
    }
    /*---(complete)----------------------------------------*/
    return yparse_print;

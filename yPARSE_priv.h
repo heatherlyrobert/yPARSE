@@ -82,9 +82,9 @@
 #define     P_CREATED   "2018-01"
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
-#define     P_VERMINOR  "0.5-, recreate to pull in latest standards and better unit testing"
-#define     P_VERNUM    "0.5x"
-#define     P_VERTXT    "yPARSE_verb added yparse_verb_enqueue and passed unit-tests"
+#define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
+#define     P_VERNUM    "0.6a"
+#define     P_VERTXT    "updated yPARSE_config to handle messages and errors (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -134,19 +134,22 @@ extern char yparse_print [LEN_RECD];  /* generic/debugging output holder */
 typedef  struct cACCESSOR  tACCESSOR;
 struct cACCESSOR {
    /*---(control)-----------*/
-   char        y_logger;                        /* yURG debugging handle      */
-   char        my_ready;
+   char        my_noisy;                    /* yURG_msg and yURG_err control  */
+   char        my_ready;                    /* system configured and ready    */
    /*---(verby)-------------*/
-   char        my_verbs;
+   char        my_mode;                     /* non-temporary verbs in use     */
    char        (*my_verber) (int n, uchar *a_verb, char a_exist, void *a_handler);
-   char        my_reusing;                       /* must lines be saved        */
+   char        my_reusing;                  /* must lines be saved            */
    /*---(delimiters)--------*/
-   char        my_deltype;
-   char        my_dellist     [LEN_LABEL];
-   char        my_fill;
-   /*---(done)--------------*/
+   char        my_deltype;                  /* delimeter style                */
+   char        my_dellist     [LEN_LABEL];  /* actual delimiters in use       */
+   char        my_fill;                     /* fill empty fields (y/-)        */
+   /*---(other)-------------*/
+   char        my_extras;                   /* input returns system comments  */
 };
 extern   tACCESSOR  myPARSE;
+#define  YPARSE_NOISY   if (myPARSE.my_noisy == 'y') 
+
 
 #define   MAX_FIELD     20
 typedef     struct      cFIELD      tFIELD;
@@ -218,9 +221,6 @@ char        yparse_init             (void);
 char        yparse_wrap             (char a_type);
 char        yPARSE_close_all        (void);
 char        yPARSE_wrap             (void);
-/*········´ ´··············config·´ ´·········································*/
-char        yPARSE_delimiters       (char a_delim, char a_fill);
-char        yPARSE_verber           (char a_auto, void *a_verber, char a_reusing);
 /*········´ ´···········unit-test·´ ´·········································*/
 char        yPARSE_force            (void);
 /*········´ ´················DONE·´ ´·········································*/
@@ -230,14 +230,12 @@ char        yPARSE_force            (void);
 /*===[[ yPARSE_config.c ]]====================================================*/
 /*········´ ´···············logic·´ ´·········································*/
 char        yparse_config_clear     (void);
-char        yparse_config__delimit  (char a_delim, char a_fill);
-char        yparse_config__verber   (char a_auto, void *a_verber, char a_reusing);
-char        yparse_config           (char a_1st, char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
+char        yparse_config__delimit  (char c_delim, char c_fill);
+char        yparse_config__verber   (char c_mode, void *f_verber, char c_reusing);
+char        yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
 /*········´ ´·········simplifiers·´ ´·········································*/
-char        yPARSE_delimiters       (char a_delim, char a_fill);
-char        yPARSE_verber           (char a_auto, void *a_verber, char a_reusing);
-char        yPARSE_config           (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
-char        yPARSE_reconfig         (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill);
+char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
+char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -250,7 +248,7 @@ char        yPARSE_uconfig          (char a_ifile [LEN_PATH], char a_ofile [LEN_
 char        yparse_uhandler         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]);
 /*········´ ´···········incomming·´ ´·········································*/
 char        yPARSE_uread            (int *r_nread, char r_verb [LEN_LABEL], char r_recd [LEN_RECD]);
-char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+/*> char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);   <*/
 /*········´ ´············outgoing·´ ´·········································*/
 /*> char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);   <*/
 /*········´ ´··············finish·´ ´·········································*/
@@ -381,8 +379,23 @@ char*       yparse_spec_entry       (char n);
 
 
 
-/*===[[ yPARSE_out.c ]]=======================================================*/
+/*===[[ yPARSE_in.c ]]========================================================*/
 /*········´ ´·············program·´ ´·········································*/
+char        yparse_in_init          (void);
+char        yparse_in_purge         (void);
+char        yparse_in_reset         (void);
+char        yparse_in_wrap          (void);
+/*········´ ´················file·´ ´·········································*/
+char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras);
+char        yparse_in_uconfig       (char a_name [LEN_PATH]);
+char        yPARSE_in_complete      (void);
+char        yparse_in_ucomplete     (void);
+/*········´ ´··············shared·´ ´·········································*/
+char        yparse_in_defense       (void);
+/*········´ ´············variadic·´ ´·········································*/
+char        yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist);
+char        yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -395,7 +408,9 @@ char        yparse_out_reset        (void);
 char        yparse_out_wrap         (void);
 /*········´ ´················file·´ ´·········································*/
 char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
+char        yparse_out_uconfig      (char a_name [LEN_PATH], char a_fullpath [LEN_PATH]);
 char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
+char        yparse_out_ucomplete    (char a_fancy);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_out__defense     (char a_type);
 /*········´ ´············variadic·´ ´·········································*/
@@ -404,19 +419,13 @@ char        yparse_out_printf       (char a_type, char a_verb [LEN_LABEL], char 
 char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´···········aggregate·´ ´·········································*/
 char        yparse__popout          (char *a_item);
-char        yparse__aggregate       (void);
+char        yparse_out_aggregate    (void);
 /*········´ ´··············output·´ ´·········································*/
 char        yPARSE_write            (int *n, int *c);
 /*········´ ´················DONE·´ ´·········································*/
 
 
 
-/*===[[ yPARSE_in.c ]]========================================================*/
-/*········´ ´·············program·´ ´·········································*/
-char        yparse_in_init          (void);
-char        yPARSE_in_purge         (void);
-char        yPARSE_in_reset         (void);
-char        yparse_in_wrap          (void);
 
 
 
@@ -431,7 +440,7 @@ char*       yPARSE_verb             (int a_num);
 char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
 char        yPARSE_handler_plus     (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD]);
 char        yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer);
-char        yparse_handler_micro    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]);
+char        yparse_handler_temp     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE]);
 char        yparse_handler_remove   (char a_verb [LEN_LABEL]);
 /*········´ ´···········searching·´ ´·········································*/
 char        yparse_verb_count       (void);
@@ -456,7 +465,7 @@ char*       yparse_verb_entry       (char n);
 
 
 
-char        yparse_in_variadic      (va_list a_vlist, int n);
+char        yparse_in_variadic_OLD      (va_list a_vlist, int n);
 char        yparse_out_variadic_OLD (va_list a_vlist, int n);
 
 char*       yparse_base__unit       (char *a_question, int a_num);
@@ -497,7 +506,6 @@ char*       yparse__unit_line       (char *a_question, int a_num);
 
 char        yparse_in__count        (void);
 char        yparse_out__count       (void);
-char        yparse_handler_remove   (char *a_verb);
 
 
 

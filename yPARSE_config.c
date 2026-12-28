@@ -46,105 +46,133 @@ char
 yparse_config_clear     (void)
 {
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   myPARSE.my_verbs   = YPARSE_MANUAL;
+   myPARSE.my_noisy   = '-';
+   myPARSE.my_mode    = YPARSE_MANUAL;
    myPARSE.my_verber  = NULL;
    myPARSE.my_reusing = YPARSE_ONETIME;
    strcpy (myPARSE.my_dellist, "");
    myPARSE.my_deltype = '-';
    myPARSE.my_fill    = '-';
    myPARSE.my_ready   = '-';
+   myPARSE.my_extras  = '-';
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
 char
-yparse_config__delimit  (char a_delim, char a_fill)
+yparse_config__delimit  (char c_delim, char c_fill)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("a_delim"   , a_delim);
-   DEBUG_YPARSE  yLOG_info    ("valid"     , YPARSE_DELIMS);
-   --rce;  if (a_delim == '\0' || strchr (YPARSE_DELIMS, a_delim) == NULL) {
-      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-      return rce;
-   }
-   DEBUG_YPARSE  yLOG_char    ("a_fill"    , a_fill);
-   DEBUG_YPARSE  yLOG_info    ("valid"     , YPARSE_FILLS);
-   --rce;  if (a_fill == '\0' || strchr (YPARSE_FILLS, a_fill) == NULL) {
-      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-      return rce;
-   }
    /*---(set delimiters)-----------------*/
-   switch (a_delim) {
+   DEBUG_YPARSE  yLOG_char    ("c_delim"   , c_delim);
+   --rce;  switch (c_delim) {
    case YPARSE_FUNCTION  :
       ystrlcpy (myPARSE.my_dellist, YPARSE_FUNCTIONS , LEN_LABEL);
+      YPARSE_NOISY  yURG_msg ('-', "delimiters placed in FUNCTION mode (%c)", c_delim);
       break;
    case YPARSE_TRADITION :
       ystrlcpy (myPARSE.my_dellist, YPARSE_TRADITIONS, LEN_LABEL);
+      YPARSE_NOISY  yURG_msg ('-', "delimiters placed in TRADITION mode (%c)", c_delim);
       break;
-   case YPARSE_FIELD     : default :
+   case '-'              :  /* default */
+      c_delim = YPARSE_FIELD;
+   case YPARSE_FIELD     :
       ystrlcpy (myPARSE.my_dellist, YPARSE_FIELDS    , LEN_LABEL);
-      a_delim = YPARSE_FIELD;
+      YPARSE_NOISY  yURG_msg ('-', "delimiters placed in FIELD mode (%c)", c_delim);
+      c_delim = YPARSE_FIELD;
+      break;
+   default              :
+      yURG_err (YURG_FATAL, "delimiter mode (%c) not understood", c_delim);
+      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+      return rce;
       break;
    }
-   DEBUG_YPARSE  yLOG_info    ("delimit"   , myPARSE.my_dellist);
-   /*---(set global)---------------------*/
-   myPARSE.my_deltype = a_delim;
-   myPARSE.my_fill    = a_fill;
+   myPARSE.my_deltype = c_delim;
+   DEBUG_YPARSE  yLOG_info    ("dellist"   , myPARSE.my_dellist);
+   /*---(set filler)---------------------*/
+   DEBUG_YPARSE  yLOG_char    ("c_fill"    , c_fill);
+   --rce;  switch (c_fill) {
+   case YPARSE_NOFILL    :
+      YPARSE_NOISY  yURG_msg ('-', "selected NOFILL mode (%c), empty fields left empty", c_fill);
+      break;
+   case YPARSE_FILL      :
+      YPARSE_NOISY  yURG_msg ('-', "selected FILL mode (%c), empty fields are filled", c_fill);
+      break;
+   case YPARSE_PACK      :
+      YPARSE_NOISY  yURG_msg ('-', "selected PACK mode (%c), all fields are packed", c_fill);
+      break;
+   default              :
+      yURG_err (YURG_FATAL, "fill mode (%c) not understood", c_fill);
+      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+      return rce;
+      break;
+   }
+   myPARSE.my_fill    = c_fill;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return 1;
+   return RC_POSITIVE;
 }
 
 char
-yparse_config__verber   (char a_auto, void *a_verber, char a_reusing)
+yparse_config__verber   (char c_mode, void *f_verber, char c_reusing)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("a_auto"    , a_auto);
-   DEBUG_YPARSE  yLOG_info    ("valid"     , YPARSE_VERBS);
-   --rce;  if (a_auto == '\0' || strchr (YPARSE_VERBS, a_auto) == NULL) {
+   /*---(configure mode)-----------------*/
+   DEBUG_YPARSE  yLOG_char    ("c_mode"    , c_mode);
+   --rce;  switch (c_mode) {
+   case YPARSE_MANUAL  :
+      YPARSE_NOISY  yURG_msg ('-', "yparse placed in MANUAL (%c) mode", c_mode);
+      break;
+   case YPARSE_SIMPLE  :
+      YPARSE_NOISY  yURG_msg ('-', "yparse placed in SIMPLE (%c) mode", c_mode);
+      break;
+   case YPARSE_AUTO    :
+      YPARSE_NOISY  yURG_msg ('-', "yparse placed in AUTO (%c) mode", c_mode);
+      break;
+   default             :
+      yURG_err (YURG_FATAL, "verb mode (%c) not understood", c_mode);
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return rce;
+      break;
    }
-   /*---(reusing)------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("a_reusing" , a_reusing);
-   DEBUG_YPARSE  yLOG_info    ("valid"     , YPARSE_REUSES);
-   --rce;  if (a_reusing == '\0' || strchr (YPARSE_REUSES, a_reusing) == NULL) {
+   myPARSE.my_mode    = c_mode;
+   /*---(configure verber)---------------*/
+   DEBUG_YPARSE  yLOG_point   ("f_verber"  , f_verber);
+   if (f_verber != NULL) {
+      YPARSE_NOISY  yURG_msg ('-', "verber callback SET");
+      myPARSE.my_verber  = f_verber;
+   } else {
+      YPARSE_NOISY  yURG_msg ('-', "verber callback NOT-IN_USE");
+   }
+   /*---(configure reuse)----------------*/
+   DEBUG_YPARSE  yLOG_char    ("c_reusing" , c_reusing);
+   --rce;  switch (c_reusing) {
+   case YPARSE_ONETIME :
+      YPARSE_NOISY  yURG_msg ('-', "reuse set to ONETIME (%c) mode", c_reusing);
+      break;
+   case YPARSE_REUSING :
+      YPARSE_NOISY  yURG_msg ('-', "reuse set to REUSING (%c) mode", c_reusing);
+      break;
+   default             :
+      yURG_err (YURG_FATAL, "reuse mode (%c) not understood", c_mode);
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return rce;
+      break;
    }
-   /*---(set global)---------------------*/
-   myPARSE.my_verbs   = a_auto;
-   myPARSE.my_verber  = a_verber;
-   myPARSE.my_reusing = a_reusing;
+   myPARSE.my_reusing = c_reusing;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return 1;
+   return RC_POSITIVE;
 }
 
 char
-yparse_config__fancy    (char a_fancy)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE  yLOG_char    ("a_fancy"   , a_fancy);
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return 1;
-}
-
-char
-yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill)
+yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -158,8 +186,12 @@ yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusin
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
       return rce;
    }
+   /*---(check for noisy)----------------*/
+   DEBUG_YPARSE  yLOG_char    ("c_noisy"   , c_noisy);
+   if (c_noisy == 'y')  myPARSE.my_noisy = 'y';
+   YPARSE_NOISY  yURG_msg ('>', "yPARSE main configuration");
    /*---(verber)-------------------------*/
-   rc = yparse_config__verber  (a_auto, a_verber, a_reusing);
+   rc = yparse_config__verber  (c_mode, f_verber, c_reusing);
    DEBUG_YPARSE  yLOG_value   ("verber"    , rc);
    --rce;  if (rc < 0) {
       yparse_config_clear ();
@@ -167,7 +199,7 @@ yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusin
       return rce;
    }
    /*---(reusing)------------------------*/
-   rc = yparse_config__delimit (a_delim, a_fill);
+   rc = yparse_config__delimit (c_delim, c_fill);
    DEBUG_YPARSE  yLOG_value   ("delims"    , rc);
    --rce;  if (rc < 0) {
       yparse_config_clear ();
@@ -189,6 +221,7 @@ yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusin
    }
    /*---(set ready)----------------------*/
    myPARSE.my_ready   = 'y';
+   YPARSE_NOISY  yURG_msg ('-', "yparse configured successfully");
    DEBUG_YPARSE  yLOG_note    ("yPARSE library marked as ready");
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
@@ -202,12 +235,12 @@ yparse_config            (char a_1st, char a_auto, void *a_verber, char a_reusin
 /*====================------------------------------------====================*/
 static void      o___SIMPLIFIERS_____________o (void) {;}
 
-char yPARSE_delimiters  (char a_delim, char a_fill) { return yparse_config__delimit (a_delim, a_fill); }
+/*> char yPARSE_delimiters  (char c_delim, char c_fill) { return yparse_config__delimit (c_delim, c_fill); }   <*/
 
-char yPARSE_verber      (char a_auto, void *a_verber, char a_reusing) { return yparse_config__verber (a_auto, a_verber, a_reusing); }
+/*> char yPARSE_verber      (char c_mode, void *f_verber, char c_reusing) { return yparse_config__verber (c_mode, f_verber, c_reusing); }   <*/
 
-char yPARSE_config      (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill) { return yparse_config ('y', a_auto, a_verber, a_reusing, a_delim, a_fill); }
+char yPARSE_config      (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill) { return yparse_config ('y', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill); }
 
-char yPARSE_reconfig    (char a_auto, void *a_verber, char a_reusing, char a_delim, char a_fill) { return yparse_config ('-', a_auto, a_verber, a_reusing, a_delim, a_fill); }
+char yPARSE_reconfig    (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill) { return yparse_config ('-', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill); }
 
 

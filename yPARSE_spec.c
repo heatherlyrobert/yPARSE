@@ -78,6 +78,7 @@ static const tTYPES  S_specs [MAX_TYPES] = {
    /*-A-   ---name-------  -C-   ---description----  -V-   -S-   --store-- -size-  -sigs-  -decs-   ---format--------   -R-   ---------min-int---  ---------max-int---  -------min-float---  -------max-float---  ---mask------------------- */
    { 'u' , "micro"       , 'f' , "micro float"     , 'f' , 'f' , LEN_TERSE,    6 ,     4 ,     3 , "%6.3f"           , 'f' ,                0   ,                0   ,             -9.999 ,              9.999 , "˜¬´¬¬¬"                   },
    { 'n' , "nano"        , 'f' , "nano float"      , 'f' , 'f' , LEN_LABEL,   10 ,     7 ,     6 , "%9.6f"           , 'f' ,                0   ,                0   ,          -9.999999 ,           9.999999 , "˜¬´¬¬¬á¬¬¬"               },
+   { 'x' , "seq"         , 'f' , "sequencer"       , 'f' , 'f' , LEN_SHORT,    4 ,     2 ,     1 , "%3.1f"           , 'f' ,                0   ,                0   ,                0.0 ,                9.9 , "¬´¬"                      },
    { 'k' , "ykine"       , 'f' , "short float"     , 'f' , 'f' , LEN_TERSE,    6 ,     4 ,     1 , "%6.1f"           , 'f' ,                0   ,                0   ,             -999.9 ,              999.9 , "˜¬¬¬´¬"                   },
    { 'f' , "float"       , 'f' , "normal float"    , 'f' , 'f' , LEN_TERSE,    9 ,     6 ,     2 , "%8.2f"           , 'f' ,                0   ,                0   ,           -9999.99 ,            9999.99 , "˜¬á¬¬¬´¬¬"                },
    { 'd' , "double"      , 'f' , "double float"    , 'D' , 'D' , LEN_LABEL,   12 ,     9 ,     3 , "%11.3lf"         , 'f' ,                0   ,                0   ,        -999999.999 ,         999999.999 , "˜¬¬¬á¬¬¬´¬¬¬"             },
@@ -706,8 +707,8 @@ yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value)
    rc = yparse_spec__range (a_spec, x_val, 0.0, NULL);
    DEBUG_YPARSE yLOG_value   ("range"     , rc);
    --rce;  if (rc <= 0) {
-      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
    }
    /*---(save-back)----------------------*/
    switch (x_save) {
@@ -793,8 +794,8 @@ yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value)
    rc = yparse_spec__range (a_spec, x_val, 0.0, NULL);
    DEBUG_YPARSE yLOG_value   ("range"     , rc);
    --rce;  if (rc <= 0) {
-      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
    }
    /*---(save-back)----------------------*/
    switch (x_save) {
@@ -880,6 +881,14 @@ yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string)
    case 'R'  : ystrlcpy (x_str, x_field, LEN_RECD );   break;
    case 'O'  : ystrlcpy (x_str, x_field, LEN_RECD );   break;
    default   : ystrlcpy (x_str, x_field, LEN_SHORT);   break;
+   }
+   /*---(check for truncation)-----------*/
+   DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
+   if (l > x_size) {
+      x_str [x_size - 1] = '>';
+      DEBUG_YPARSE   yLOG_info    ("truncated" , x_str);
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
    }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
@@ -1002,8 +1011,8 @@ yparse_out_integer      (char a_spec, llong a_llong, char r_out [LEN_TITLE])
       return rce;
    }
    if (rc == 0) {  /* was out of range and then masked */
-      DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
-      return 0;
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
    }
    /*---(handle char first)--------------*/
    if (strchr ("cs", a_spec) != NULL) {
@@ -1072,12 +1081,12 @@ yparse_out_float        (char a_spec, double a_double, char r_out [LEN_TITLE])
       return rce;
    }
    if (rc == 0) {  /* was out of range and then masked */
-      DEBUG_YPARSE yLOG_exit    (__FUNCTION__);
-      return 0;
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
    }
    /*---(normal formats)-----------------*/
    --rce;  switch (a_spec) {
-   case  'u' : case  'k' :
+   case  'u' : case  'x' : case  'k' :
       DEBUG_YPARSE   yLOG_note    ("small, non-comma float type");
       sprintf (r_out, x_format, (float) a_double);
       break;
@@ -1128,6 +1137,7 @@ yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_
    char        x_name      [LEN_LABEL] = "";
    char        x_cat       =  '-';
    char        x_save      =  '-';
+   short       x_size      =    0;
    char        x_format    [LEN_LABEL] = "";
    char        t           [LEN_RECD]  = "";
    int         l           =    0;
@@ -1149,7 +1159,7 @@ yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_
    }
    /*--(gather data)--------------------*/
    DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
-   rc = yparse_spec__check (a_spec, 's', &x_save, NULL, x_format, NULL);
+   rc = yparse_spec__check (a_spec, 's', &x_save, &x_size, x_format, NULL);
    DEBUG_YPARSE yLOG_value   ("check"     , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
@@ -1168,6 +1178,14 @@ yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_
    DEBUG_YPARSE   yLOG_info    ("x_format"  , x_format);
    snprintf   (r_out, LEN_RECD, x_format, t);
    DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
+   /*---(check for truncation)-----------*/
+   DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
+   if (l > x_size) {
+      r_out [x_size - 1] = '>';
+      DEBUG_YPARSE   yLOG_info    ("truncated" , r_out);
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
+   }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;

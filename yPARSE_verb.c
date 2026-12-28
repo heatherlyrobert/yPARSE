@@ -141,6 +141,7 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        x_len       =    0;
    int         n           =    0;
    char        x_found     =    0;
    char        x_new       =  '-';
@@ -163,15 +164,19 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
       return rce;
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   /*> --rce;  if (myPARSE.my_verbs  != YPARSE_MANUAL) {                              <*/
+   x_len = strlen (a_verb);
+   DEBUG_YPARSE   yLOG_value   ("x_len"     , x_len);
+   --rce;  if (x_len > 12) {
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    rc = ystrlgood (a_verb, YSTR_VERBS, LEN_LABEL);
    if (rc < 0) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*> }                                                                              <*/
    /*---(check existing)-----------------*/
-   n = x_found = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   n = x_found = yparse_verb_by_name (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("S_nverb"   , S_nverb);
    DEBUG_YPARSE   yLOG_value   ("find"      , n);
    if (n < 0) {
@@ -189,8 +194,8 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
       }
       DEBUG_YPARSE   yLOG_info    ("a_source"  , a_source);
       /*---(legal)-----------------------*/
-      if (strcmp (a_source, "(micro)") != 0) {
-         ystrlcpy (x_source, a_source, LEN_LABEL);
+      ystrlcpy (x_source, a_source, LEN_LABEL);
+      if (strcmp (a_source, "(TEMP)") != 0) {
          rc = ystrlgood (x_source, YSTR_ALPHA, LEN_LABEL);
          DEBUG_YPARSE   yLOG_value   ("source"    , rc);
          if (rc < 0) {
@@ -274,9 +279,9 @@ yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
 }
 
 char
-yparse_handler_micro    (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
+yparse_handler_temp     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
 {
-   return yPARSE_handler_max ("(micro)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
+   return yPARSE_handler_max ("(TEMP)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
 }
 
 char
@@ -284,9 +289,27 @@ yparse_handler_remove   (char a_verb [LEN_LABEL])
 {
    char        rce         =  -10;
    int         n           =    0;
+   char        x_source    [LEN_LABEL] = "";
+   DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
    n = yparse_verb_by_name     (a_verb, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-   --rce;  if (n < 0)  return rce;
-   yparse_verb__wipe (n);
+   DEBUG_YPARSE  yLOG_value   ("by_name"   , n);
+   --rce;  if (n < 0) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   ystrlcpy (x_source, S_verbs [n].ve_source, LEN_LABEL);
+   DEBUG_YPARSE  yLOG_info    ("x_source"  , x_source);
+   if (strcmp (x_source, "(TEMP)") != 0)  {
+      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+      return 0;
+   }
+   DEBUG_YPARSE  yLOG_value   ("S_nverb"   , S_nverb);
+   if (n + 1 == S_nverb) {
+      yparse_verb__wipe (n);
+      --S_nverb;
+      DEBUG_YPARSE  yLOG_value   ("S_nverb"   , S_nverb);
+   }
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
 }
 
