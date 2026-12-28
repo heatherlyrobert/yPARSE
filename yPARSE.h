@@ -43,17 +43,15 @@
 #define     YPARSE_READALL          'y'
 
 
-/*---(myPARSE.verbs)------------------*/
+/*---(myPARSE.mode)-------------------*/
 #define     YPARSE_MANUAL           '-'
 #define     YPARSE_SIMPLE           's'
 #define     YPARSE_AUTO             'y'
 #define     YPARSE_STYLES           "-sy"
-
 /*---(myPARSE.reusing)----------------*/
 #define     YPARSE_ONETIME          '-'
 #define     YPARSE_REUSING          'y'
 #define     YPARSE_REUSES           "-y"
-
 /*---(myPARSE.delimiters)-------------*/
 #define     YPARSE_FUNCTION         'a'
 #define     YPARSE_FUNCTIONS        "§(,)"

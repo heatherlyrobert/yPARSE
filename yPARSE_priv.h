@@ -84,7 +84,7 @@
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
 #define     P_VERNUM    "0.6a"
-#define     P_VERTXT    "updated yPARSE_config to handle messages and errors (unit-tested)"
+#define     P_VERTXT    "input variadic, scanf is re-built and unit-tested"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -283,6 +283,7 @@ char        yparse_queue_close      (tQUEUE *a_queue);
 /*········´ ´·············fieilds·´ ´·········································*/
 char        yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 char        yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD]);
+char        yparse_queue_deverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 char        yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD]);
 /*········´ ´··············search·´ ´·········································*/
 char        yparse_queue_count      (tQUEUE *a_queue);
