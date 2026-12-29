@@ -59,11 +59,13 @@ char yparse_in_wrap          (void) { return yparse_queue_purge (&G_qin);       
 static void      o___FILE____________________o (void) {;};
 
 char
-yPARSE_in_config        (char a_file [LEN_PATH], char c_extras)
+yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        l           =    0;
+   int         i           =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    YPARSE_NOISY  yURG_msg     ('>', "yPARSE input file configuration");
@@ -102,6 +104,27 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras)
       myPARSE.my_extras   = 'y';
       YPARSE_NOISY  yURG_msg     ('-', "elected to RECEIVE system data in file");
    }
+   /*---(check references)---------------*/
+   DEBUG_YPARSE  yLOG_point   ("c_numrefs" , c_numrefs);
+   --rce;  if (c_numrefs == NULL) {
+      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
+      strcpy   (myPARSE.my_numrefs, "");
+   } else if (strcmp (c_numrefs, "") == 0) {
+      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
+      strcpy   (myPARSE.my_numrefs, "");
+   } else {
+      l = strlen (c_numrefs);
+      for (i = 0; i < l; ++i) {
+         if (strchr (YSTR_NUMBER "+-.,·²()[]{}u", c_numrefs [i]) == NULL)   continue;
+         YPARSE_NOISY  yURG_err     ('f', "found illegal char (%c) at (%d) in c_numrefs", c_numrefs [i], i);
+         yparse_queue_close  (&G_qin);
+         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      YPARSE_NOISY  yURG_msg     ('-', "will ALLOW specific suffix reference markers on numbers");
+      ystrlcpy (myPARSE.my_numrefs, c_numrefs, LEN_HUND);
+   }
+   DEBUG_YPARSE  yLOG_info    ("my_numrefs", myPARSE.my_numrefs);
    /*---(message)------------------------*/
    YPARSE_NOISY  yURG_msg     ('-', "input file configuration successful");
    /*---(complete)-----------------------*/
@@ -112,7 +135,7 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras)
 char
 yparse_in_uconfig       (char a_name [LEN_PATH])
 {
-   return yPARSE_in_config (a_name, '-');
+   return yPARSE_in_config (a_name, '-', NULL);
 }
 
 char
@@ -221,12 +244,16 @@ yPARSE_qin_info          (char r_label [LEN_SHORT], char r_loc [LEN_PATH], void 
 static void      o___VARIADIC________________o (void) {;};
 
 char
-yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist)
+yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
-   int         x_len       =    0;
+   char        x_asked     =    0;
+   char        x_avail     =    0;
+   char        x_pass      =    0;
+   char        x_skip      =    0;
+   char        x_fail      =    0;
    int         i           =    0;
    char        x_spec      =  '-';
    char        x_cat       =  '-';
@@ -234,11 +261,17 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist)
    llong      *x_llong     = NULL;
    double     *x_double    = NULL;
    uchar      *x_string    = NULL;
-   int         c           =    0;
-   double      x_val       =  0.0;
-   int         x_end       = NULL;
+   char        x_numref    =  '-';
+   char        x_numrefs   [LEN_TITLE] = "";
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_numrefs != NULL)  strcpy (r_numrefs, "");
+   if (r_asked   != NULL)  *r_asked = 0;
+   if (r_avail   != NULL)  *r_avail = 0;
+   if (r_pass    != NULL)  *r_pass  = 0;
+   if (r_fail    != NULL)  *r_fail  = 0;
+   if (r_skip    != NULL)  *r_skip  = 0;
    /*---(defense)------------------------*/
    DEBUG_YPARSE  yLOG_point   ("a_speclist", a_speclist);
    --rce;  if (a_speclist == NULL) {
@@ -246,14 +279,34 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist)
       return rce;
    }
    DEBUG_YPARSE  yLOG_info    ("a_speclist", a_speclist);
-   x_len = strlen (a_speclist);
-   DEBUG_YPARSE  yLOG_point   ("x_len"     , x_len);
-   --rce;  if (x_len < 1 || x_len >= LEN_TITLE) {
+   /*---(get available)------------------*/
+   x_avail = yparse_queue_count (&G_qin);
+   DEBUG_YPARSE  yLOG_value   ("x_avail"   , x_avail);
+   if (r_avail != NULL)  *r_avail = x_avail;
+   sprintf (x_numrefs, "%*.*s", x_avail, x_avail, "------------------------------");
+   /*---(get asked)----------------------*/
+   x_asked = strlen (a_speclist);
+   DEBUG_YPARSE  yLOG_value   ("x_asked"   , x_asked);
+   if (r_asked != NULL)  *r_asked = x_asked;
+   /*---(check speclist)-----------------*/
+   --rce;  if (x_asked < 1 || x_asked >= LEN_TITLE) {
+      x_fail = x_avail;
+      if (r_fail  != NULL)  *r_fail  = x_fail;
+      YPARSE_NOISY  yURG_err     ('f', "variadic results  asked=%-2d  avail=%-2d  pass·=%-2d  skip·=%-2d  fail·=%-2d  asked is out-of-range (1-29)", x_asked, x_avail, x_pass, x_skip, x_fail);
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   /*---(check over ask)-----------------*/
+   --rce;  if (x_avail < x_asked) {
+      x_fail = x_avail;
+      if (r_fail  != NULL)  *r_fail  = x_fail;
+      YPARSE_NOISY  yURG_err     ('f', "variadic results  asked=%-2d  avail=%-2d  pass·=%-2d  skip·=%-2d  fail·=%-2d  asked for more than available", x_asked, x_avail, x_pass, x_skip, x_fail);
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   if (x_avail > x_asked)  x_skip = x_avail - x_asked;
    /*---(walk fields)--------------------*/
-   --rce;  for (i = 0; i < x_len; ++i) {
+   --rce;  for (i = 0; i < x_asked; ++i) {
       /*---(get specificition)-----------*/
       DEBUG_YPARSE  yLOG_value   ("LOOP"      , i);
       x_spec = a_speclist [i];
@@ -271,62 +324,87 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist)
       /*---(handle integers)-------------*/
       if      (x_cat == 'n') {
          x_llong   = va_arg (a_vlist, llong*);
-         rc = yparse_in_integer  (x_spec, x_field, x_llong);
+         rc = yparse_in_integer  (x_spec, x_field, x_llong, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("integer"   , rc);
       }
       /*---(handle floats)---------------*/
       else if (x_cat == 'f') {
          x_double   = va_arg (a_vlist, double*);
-         rc = yparse_in_float    (x_spec, x_field, x_double);
+         rc = yparse_in_float    (x_spec, x_field, x_double, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("float"     , rc);
       }
       /*---(handle strings)--------------*/
       else if (x_cat == 's') {
          x_string   = va_arg (a_vlist, char*);
-         rc = yparse_in_string   (x_spec, x_field, x_string);
+         rc = yparse_in_string   (x_spec, x_field, x_string, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("string"    , rc);
       }
       /*---(handle illegal cat)----------*/
       else {
          DEBUG_YPARSE  yLOG_note    ("not a legal specification category");
-         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
+         rc = -1;
       }
-      /*---(handle failed write)---------*/
-      if (rc < 0) {
-         DEBUG_YPARSE  yLOG_note    ("failed conversion from field");
-         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(handle a warning)------------*/
-      if (rc == RC_WARNING) {
-         DEBUG_YPARSE  yLOG_note    ("something was was truncated/masked");
-         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
+      /*---(numref)----------------------*/
+      DEBUG_YPARSE  yLOG_char    ("x_numref"  , x_numref);
+      x_numrefs [i] = x_numref;
       /*---(next)------------------------*/
-      ++c;
+      if      (rc == RC_POSITIVE) {
+         DEBUG_YPARSE  yLOG_note    ("field successfully assigned to return variable");
+         ++x_pass;
+      }
+      else if (rc == RC_ACK     ) {
+         DEBUG_YPARSE  yLOG_note    ("return variable was null, skipped");
+         ++x_skip;
+      }
+      else if (rc <  RC_ACK     ) {
+         DEBUG_YPARSE  yLOG_note    ("failed conversion from field");
+         ++x_fail;
+      }
+      else {
+         DEBUG_YPARSE  yLOG_note    ("something was was truncated/masked");
+         ++x_fail;
+      }
       /*---(done)------------------------*/
    }
+   /*---(save-back)----------------------*/
+   DEBUG_YPARSE  yLOG_info    ("x_numrefs" , x_numrefs);
+   if (r_numrefs != NULL)  ystrlcpy (r_numrefs, x_numrefs, LEN_TITLE);
+   DEBUG_YPARSE  yLOG_value   ("x_pass"    , x_pass);
+   if (r_pass  != NULL)  *r_pass  = x_pass;
+   DEBUG_YPARSE  yLOG_value   ("x_fail"    , x_fail);
+   if (r_fail  != NULL)  *r_fail  = x_fail;
+   DEBUG_YPARSE  yLOG_value   ("x_skip"    , x_skip);
+   if (r_skip  != NULL)  *r_skip  = x_skip;
+   /*---(catch trouble)------------------*/
+   --rce;  if (x_fail > 0) {
+      YPARSE_NOISY  yURG_err     ('f', "variadic results  asked=%-2d  avail=%-2d  pass·=%-2d  skip·=%-2d  fail·=%-2d", x_asked, x_avail, x_pass, x_skip, x_fail);
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   YPARSE_NOISY  yURG_msg     ('-', "variadic results  asked=%-2d  avail=%-2d  pass·=%-2d  skip·=%-2d  fail·=%-2d", x_asked, x_avail, x_pass, x_skip, x_fail);
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return c;
+   return x_pass;
 }
 
 char
-yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)
+yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    va_list     x_vlist;
    char        x_verb      [LEN_LABEL] = "";
+   char        x_left      =    0;
+   char        x_pass      =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(handler)------------------------*/
    rc = yparse_handler_temp  (a_verb, a_speclist);
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    --rce;  if (rc < 0)  {
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -334,6 +412,8 @@ yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    rc = yparse_queue_deverb (&G_qin, a_verb);
    DEBUG_YPARSE   yLOG_value   ("deverb"    , rc);
    --rce;  if (rc < 0)  {
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -341,9 +421,13 @@ yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    va_start (x_vlist, a_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   rc = yparse_in_variadic (a_speclist, x_vlist);
-   DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
-   --rce;  if (rc < 0)  {
+   x_pass = yparse_in_variadic (a_speclist, x_vlist, r_numrefs, NULL, NULL, NULL, NULL, NULL);
+   DEBUG_YPARSE   yLOG_value   ("variadic"  , x_pass);
+   --rce;  if (x_pass < 0)  {
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
+      rc = yparse_handler_remove (a_verb);
+      DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -354,14 +438,23 @@ yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], .
    rc = yparse_handler_remove (a_verb);
    DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
    --rce;  if (rc < 0)  {
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(update queue)-------------------*/
    G_qin.qu_iverb = -1;
+   /*---(check for left-overs)-----------*/
+   x_left = yparse_queue_count (&G_qin);
+   DEBUG_YPARSE  yLOG_value   ("x_left"    , x_left);
+   --rce;  if (x_left > 0) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
+      return RC_WARNING;
+   }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 0;
+   return x_pass;
 }
 
 char
@@ -706,6 +799,16 @@ static void      o___ADJUSTMENTS_____________o (void) {;};
  *
  *   123456789012345
  *   123,456,789.012'345
+ *
+ *
+ */
+
+/*
+ *   - = no context necerrary, just a number
+ *   r = explicit relative to last number in same context
+ *   a = absolute from center body
+ *   g = absolute from center grounded
+ *   p = absolute from a set point/environment
  *
  *
  */

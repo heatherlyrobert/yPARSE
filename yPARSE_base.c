@@ -41,7 +41,7 @@ tACCESSOR   myPARSE = {
    '-', '-',
    YPARSE_MANUAL, NULL, YPARSE_ONETIME,
    '-', YPARSE_FIELDS, YPARSE_NOFILL,
-   '-'
+   '-', ""
 };
 
 static      char        yPARSE_ver  [200] = "";

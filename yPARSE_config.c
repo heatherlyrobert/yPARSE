@@ -55,6 +55,7 @@ yparse_config_clear     (void)
    myPARSE.my_fill    = '-';
    myPARSE.my_ready   = '-';
    myPARSE.my_extras  = '-';
+   strcpy (myPARSE.my_numrefs, "");
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
 }

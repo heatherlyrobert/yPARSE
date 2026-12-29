@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6a"
-#define     P_VERTXT    "input variadic, scanf is re-built and unit-tested"
+#define     P_VERNUM    "0.6b"
+#define     P_VERTXT    "updated core input functions to recognize numrefs (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -146,6 +146,8 @@ struct cACCESSOR {
    char        my_fill;                     /* fill empty fields (y/-)        */
    /*---(other)-------------*/
    char        my_extras;                   /* input returns system comments  */
+   char        my_numrefs     [LEN_HUND];   /* reference symbols for numbers  */
+   /*---(done)--------------*/
 };
 extern   tACCESSOR  myPARSE;
 #define  YPARSE_NOISY   if (myPARSE.my_noisy == 'y') 
@@ -363,14 +365,14 @@ char        yparse_spec_len         (tQUEUE *a_queue);
 char        yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char r_mask [LEN_LABEL]);
 char        yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out [LEN_TITLE]);
 /*········´ ´···············input·´ ´·········································*/
-char        yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value);
-char        yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value);
-char        yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string);
+char        yparse_in_numref        (char a_numrefs [LEN_HUND], char b_field [LEN_TITLE]);
+char        yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value, char *r_numref);
+char        yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value, char *r_numref);
+char        yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string, char *r_numref);
 /*········´ ´··············output·´ ´·········································*/
 char        yparse_out_integer      (char a_spec, llong a_val, char r_out [LEN_TITLE]);
 char        yparse_out_float        (char a_spec, double a_val, char r_out [LEN_TITLE]);
 char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
-char        yparse_spec_output      (tQUEUE *a_queue, va_list a_vlist, char a_speclist [LEN_LABEL]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_spec__entry      (char n);
 char*       yparse_spec_titles      (void);
@@ -387,15 +389,15 @@ char        yparse_in_purge         (void);
 char        yparse_in_reset         (void);
 char        yparse_in_wrap          (void);
 /*········´ ´················file·´ ´·········································*/
-char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras);
+char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [LEN_HUND]);
 char        yparse_in_uconfig       (char a_name [LEN_PATH]);
 char        yPARSE_in_complete      (void);
 char        yparse_in_ucomplete     (void);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_in_defense       (void);
 /*········´ ´············variadic·´ ´·········································*/
-char        yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist);
-char        yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+char        yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail);
+char        yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...);
 char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
 /*········´ ´················DONE·´ ´·········································*/
 

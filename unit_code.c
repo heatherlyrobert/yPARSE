@@ -234,7 +234,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
    /*---(create variadic)----------------*/
    va_start (x_vlist, a_speclist);
    /*---(cycle fields)-------------------*/
-   rc = yparse_spec_output (a_queue, x_vlist, a_speclist);
+   rc = yparse_out_variadic (a_speclist, x_vlist);
    --rce;  if (rc < 0)  return rce;
    /*---(destroy variadic)---------------*/
    va_end (x_vlist);
