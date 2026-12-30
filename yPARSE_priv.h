@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6b"
-#define     P_VERTXT    "updated core input functions to recognize numrefs (unit-tested)"
+#define     P_VERNUM    "0.6c"
+#define     P_VERTXT    "added read/write stats to verb record and reporting (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -279,7 +279,7 @@ char        yparse_queue_purge      (tQUEUE *a_queue);
 char        yparse_queue_reset      (tQUEUE *a_queue);
 char        yparse_queue_init       (tQUEUE *a_queue, char a_dir, char a_label [LEN_SHORT]);
 /*········´ ´··············access·´ ´·········································*/
-char        yparse_queue__defense   (tQUEUE *a_queue, char a_action);
+char        yparse_queue__defense   (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL]);
 char        yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH]);
 char        yparse_queue_close      (tQUEUE *a_queue);
 /*········´ ´·············fieilds·´ ´·········································*/
@@ -397,8 +397,7 @@ char        yparse_in_ucomplete     (void);
 char        yparse_in_defense       (void);
 /*········´ ´············variadic·´ ´·········································*/
 char        yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail);
-char        yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...);
-char        yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
+char        yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -447,14 +446,15 @@ char        yparse_handler_temp     (char a_verb [LEN_LABEL], char a_speclist [L
 char        yparse_handler_remove   (char a_verb [LEN_LABEL]);
 /*········´ ´···········searching·´ ´·········································*/
 char        yparse_verb_count       (void);
-char        yparse_verb__search     (char a_verb [LEN_LABEL], char a_dir, char a_index, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
-char        yparse_verb_by_name     (char a_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
-char        yparse_verb_by_cursor   (char a_dir, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
-char        yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_FULL]);
+char        yparse_verb__search     (char a_verb [LEN_LABEL], char a_dir, char a_index, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_HALF]);
+char        yparse_verb_by_name     (char a_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_HALF]);
+char        yparse_verb_by_cursor   (char a_dir, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_HALF]);
+char        yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], char r_specs [LEN_TITLE], uchar *r_mode, char *r_mask, void **r_reader, void **r_writer, float *r_seq, char *r_done, char r_flags [LEN_TITLE], char r_labels [LEN_FULL], char r_desc [LEN_DESC], char d_entry [LEN_HALF]);
 /*········´ ´··············enmass·´ ´·········································*/
 char        yparse_verb_lowest      (char r_next [LEN_LABEL]);
 char        yparse_verb_done        (char a_verb [LEN_LABEL]);
 char        yparse_verb_reset       (void);
+char        yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char a_avail, char a_pass, char a_skip, char a_fail);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_verb__entry      (char n);
 char*       yparse_verb_titles      (void);
@@ -468,7 +468,6 @@ char*       yparse_verb_entry       (char n);
 
 
 
-char        yparse_in_variadic_OLD      (va_list a_vlist, int n);
 char        yparse_out_variadic_OLD (va_list a_vlist, int n);
 
 char*       yparse_base__unit       (char *a_question, int a_num);

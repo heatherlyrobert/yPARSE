@@ -159,7 +159,7 @@ yparse_queue_status     (tQUEUE *a_queue)
    }
    DEBUG_YPARSE  yLOG_note    ("requested actual queue");
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´');
+   rc = yparse_queue__defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       strcpy (yparse_print, "(run yPARSE_config and yparse_queue_init first)");
@@ -446,23 +446,23 @@ yparse_mock_handler     (int n, uchar *a_verb, char a_exist, void *a_handler)
    char rc = 0;
    ystrlcpy (s_verb, a_verb, LEN_USER);
    if      (strcmp (a_verb, "tiny"    ) == 0) {
-      rc = yPARSE_uscanf  (a_verb, "i"         , s_int);
+      rc = yPARSE_scanf  (a_verb, "i"         , NULL, s_int);
       yPARSE_uprintf ("tiny"     , "i"         , *s_int);
    }
    else if (strcmp (a_verb, "small"   ) == 0) {
-      rc = yPARSE_uscanf  (a_verb, "TL"        , s_terse, s_label);
+      rc = yPARSE_scanf  (a_verb, "TL"        , NULL, s_terse, s_label);
       yPARSE_uprintf ("small"    , "TL"        , s_terse, s_label);
    }
    else if (strcmp (a_verb, "medium"  ) == 0) {
-      rc = yPARSE_uscanf  (a_verb, "TidcO"     , s_terse, s_int, s_double, s_char, s_string);
+      rc = yPARSE_scanf  (a_verb, "TidcO"     , NULL, s_terse, s_int, s_double, s_char, s_string);
       yPARSE_uprintf ("medium"   , "TidcO"     , s_terse, *s_int, *s_double, *s_char, s_string);
    }
    else if (strcmp (a_verb, "large"   ) == 0) {
-      rc = yPARSE_uscanf  (a_verb, "LTfdcileLO", s_label, s_terse, s_float, s_double, s_char, s_int, s_long, s_exp, s_desc, s_string);
+      rc = yPARSE_scanf  (a_verb, "LTfdcileLO", NULL, s_label, s_terse, s_float, s_double, s_char, s_int, s_long, s_exp, s_desc, s_string);
       yPARSE_uprintf ("large"    , "LTfdcileLO", s_label, s_terse, *s_float, *s_double, *s_char, *s_int, *s_long, *s_exp, s_desc, s_string);
    }
    else if (strcmp (a_verb, "sample"  ) == 0) {
-      rc = yPARSE_uscanf  (a_verb, "LifcO"     , s_label, s_int, s_float, s_char, s_desc);
+      rc = yPARSE_scanf  (a_verb, "LifcO"     , NULL, s_label, s_int, s_float, s_char, s_desc);
       yPARSE_uprintf ("sample"   , "LifcO"     , s_label, *s_int, *s_float, *s_char, s_desc);
    }
    else {
@@ -503,7 +503,7 @@ yparse_mock_rtiny       (int n, uchar *a_verb)
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
    if (a_verb != NULL) DEBUG_YPARSE  yLOG_info    ("a_verb"    , a_verb);
-   yPARSE_vscanf (a_verb, s_int);
+   yPARSE_scanf (a_verb, "i", NULL, s_int);
    ystrlcpy (s_mocks [s_nmock].d_verb      , a_verb    , LEN_LABEL);
    s_mocks [s_nmock].d_int     = *s_int;
    ++s_nmock;
@@ -544,7 +544,7 @@ static void      o___MOCK_SMALL______________o (void) {;}
 char
 yparse_mock_rsmall      (int n, uchar *a_verb)
 {
-   yPARSE_vscanf (a_verb, s_terse, s_label);
+   yPARSE_scanf (a_verb, "TL", NULL, s_terse, s_label);
    ystrlcpy (s_mocks [s_nmock].d_verb      , a_verb    , LEN_LABEL);
    ystrlcpy (s_mocks [s_nmock].d_terse     , s_terse   , LEN_TERSE);
    ystrlcpy (s_mocks [s_nmock].d_label     , s_label   , LEN_LABEL);
@@ -579,7 +579,7 @@ static void      o___MOCK_MEDIUM_____________o (void) {;}
 char
 yparse_mock_rmedium     (int n, uchar *a_verb)
 {
-   yPARSE_vscanf (a_verb, s_terse, s_int, s_double, s_char, s_string);
+   yPARSE_scanf (a_verb, "SidcO", NULL, s_terse, s_int, s_double, s_char, s_string);
    ystrlcpy (s_mocks [s_nmock].d_verb      , a_verb    , LEN_LABEL);
    ystrlcpy (s_mocks [s_nmock].d_terse     , s_terse   , LEN_TERSE);
    s_mocks [s_nmock].d_int     = *s_int;
@@ -617,7 +617,7 @@ static void      o___MOCK_LARGE______________o (void) {;}
 char
 yparse_mock_rlarge      (int n, uchar *a_verb)
 {
-   yPARSE_vscanf (a_verb, s_terse, s_int, s_double, s_char, s_string);
+   yPARSE_scanf (a_verb, "TidcO", NULL, s_terse, s_int, s_double, s_char, s_string);
    ystrlcpy (s_mocks [s_nmock].d_verb      , a_verb    , LEN_LABEL);
    ystrlcpy (s_mocks [s_nmock].d_terse     , s_terse   , LEN_TERSE);
    ystrlcpy (s_mocks [s_nmock].d_label     , s_label   , LEN_LABEL);
@@ -674,7 +674,7 @@ yparse_mock_reader      (void)
 {
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    DEBUG_YPARSE  yLOG_value   ("s_nmock"   , s_nmock);
-   yPARSE_vscanf    ("macro", &(s_mocks[s_nmock].d_char), &(s_mocks[s_nmock].d_int), &(s_mocks[s_nmock].d_label), &(s_mocks[s_nmock].d_float), &(s_mocks[s_nmock].d_desc));
+   yPARSE_scanf    ("macro", "ciTfO", &(s_mocks[s_nmock].d_char), &(s_mocks[s_nmock].d_int), &(s_mocks[s_nmock].d_label), &(s_mocks[s_nmock].d_float), &(s_mocks[s_nmock].d_desc));
    DEBUG_YPARSE  yLOG_info    ("recd"      , G_qin.qu_recd);
    ystrlcpy (s_mocks [s_nmock++].d_recd, G_qin.qu_recd, LEN_RECD);
    DEBUG_YPARSE  yLOG_value   ("s_nmock"   , s_nmock);

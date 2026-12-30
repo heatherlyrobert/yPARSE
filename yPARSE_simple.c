@@ -253,46 +253,6 @@ static void      o___OUT_____________________o (void) {;}
 static void      o___PLANNED_________________o (void) {;}
 
 char
-yPARSE_vscanf           (char a_verb [LEN_LABEL], ...)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =  -10;
-   char        n           =    0;
-   va_list     x_vlist;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   --rce;  if (a_verb == NULL) {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check on verb)------------------*/
-   --rce;  if (G_qin.qu_first == 0) {
-      G_qin.qu_iverb = yparse_queue_enverb (&G_qin, a_verb);
-      DEBUG_YPARSE   yLOG_value   ("iverb"     , G_qin.qu_iverb);
-      if (G_qin.qu_iverb < 0)  {
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      yPARSE_toss ();
-   }
-   /*---(column count)-------------------*/
-   n = yparse_spec_len (&G_qin);
-   DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
-   /*---(cycle columns)------------------*/
-   va_start (x_vlist, a_verb);
-   DEBUG_YPARSE   yLOG_note    ("va_start successful");
-   rc = yparse_in_variadic_OLD (x_vlist, n);
-   va_end (x_vlist);
-   G_qin.qu_good = 'R';
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 1;
-}
-
-char
 yPARSE_vprintf          (int c, char a_verb [LEN_LABEL], ...)
 {
    /*---(locals)-----------+-----+-----+-*/

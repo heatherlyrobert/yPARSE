@@ -68,29 +68,29 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [
    int         i           =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   YPARSE_NOISY  yURG_msg     ('>', "yPARSE input file configuration");
+   YPARSE_NOISY  yURG_msg     ('>', "yPARSE qin input file configuration");
    /*---(overall defense)----------------*/
    DEBUG_YPARSE  yLOG_char    ("my_ready"   , myPARSE.my_ready);
    --rce;  if (myPARSE.my_ready != 'y')  {
-      DEBUG_YPARSE  yLOG_note    ("must call yPARSE_config () first");
-      YPARSE_NOISY  yURG_err     (YURG_FATAL, "must call yPARSE_config () first");
+      DEBUG_YPARSE  yLOG_note    ("yPARSE not ready, must call yPARSE_config () first");
+      YPARSE_NOISY  yURG_err     (YURG_FATAL, "yPARSE NOT READY must call yPARSE_config () first");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(defense)------------------------*/
    DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qin.qu_file);
    --rce;  if (G_qin.qu_file != NULL) {
-      DEBUG_YPARSE  yLOG_note    ("queue already open");
-      YPARSE_NOISY  yURG_err     (YURG_FATAL, "queue is ALREADY open and assigned");
+      DEBUG_YPARSE  yLOG_note    ("qin queue already open");
+      YPARSE_NOISY  yURG_err     (YURG_FATAL, "queue is ALREADY assigned to å%sæ", G_qin.qu_loc);
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(open file)----------------------*/
-   YPARSE_NOISY  yURG_msg     ('-', "openning å%sæ", a_file);
+   YPARSE_NOISY  yURG_msg     ('-', "openning qin to å%sæ", a_file);
    rc = yparse_queue_open  (&G_qin , a_file);
    DEBUG_YPARSE  yLOG_value   ("open"      , rc);
    --rce;  if (rc < 0)  {
-      YPARSE_NOISY  yURG_err     (YURG_FATAL, "queue open failed");
+      YPARSE_NOISY  yURG_err     (YURG_FATAL, "qin queue å%sæ open failed", a_file);
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -116,7 +116,7 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [
       l = strlen (c_numrefs);
       for (i = 0; i < l; ++i) {
          if (strchr (YSTR_NUMBER "+-.,·²()[]{}u", c_numrefs [i]) == NULL)   continue;
-         YPARSE_NOISY  yURG_err     ('f', "found illegal char (%c) at (%d) in c_numrefs", c_numrefs [i], i);
+         YPARSE_NOISY  yURG_err     ('f', "illegal char (%c) at (%d) in c_numrefs å%sæ", c_numrefs [i], i, c_numrefs);
          yparse_queue_close  (&G_qin);
          DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
          return rce;
@@ -126,7 +126,7 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [
    }
    DEBUG_YPARSE  yLOG_info    ("my_numrefs", myPARSE.my_numrefs);
    /*---(message)------------------------*/
-   YPARSE_NOISY  yURG_msg     ('-', "input file configuration successful");
+   YPARSE_NOISY  yURG_msg     ('-', "qin input file configuration successful");
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;
@@ -146,7 +146,7 @@ yPARSE_in_complete      (void)
    char        rc          =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   YPARSE_NOISY  yURG_msg     ('>', "yPARSE input file completion");
+   YPARSE_NOISY  yURG_msg     ('>', "yPARSE qin input file completion");
    /*---(defense)------------------------*/
    DEBUG_YPARSE  yLOG_point   ("qu_file"    , G_qin.qu_file);
    --rce;  if (G_qin.qu_file == NULL) {
@@ -163,7 +163,7 @@ yPARSE_in_complete      (void)
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   YPARSE_NOISY  yURG_msg     ('-', "input file completion successful");
+   YPARSE_NOISY  yURG_msg     ('-', "qin input file completion successful");
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return RC_POSITIVE;
@@ -388,63 +388,125 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
 }
 
 char
-yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...)
+yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    va_list     x_vlist;
    char        x_verb      [LEN_LABEL] = "";
+   char        x_speclist  [LEN_TITLE] = "";
+   char        x_temp      =  '-';
    char        x_left      =    0;
    char        x_pass      =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   /*---(handler)------------------------*/
-   rc = yparse_handler_temp  (a_verb, a_speclist);
-   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
-   --rce;  if (rc < 0)  {
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
+   --rce;  if (a_verb  == NULL || a_verb  [0] == '\0') {
+      YPARSE_NOISY  yURG_err     ('f', "scanf was provided a null/empty verb");
       rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*---(handle verb in record)----------*/
+   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   /*---(search for handler)-------------*/
+   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
+   /*---(check existing handler)---------*/
+   --rce;  if (rc >= 0)  {
+      if (a_speclist == NULL) {
+         DEBUG_YPARSE   yLOG_note    ("using existing verb and speclist");
+      } else {
+         DEBUG_YPARSE   yLOG_note    ("using existing verb BUT NEW speclist");
+         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
+         DEBUG_YPARSE   yLOG_value   ("max"       , rc);
+         if (rc >= 0) {
+            ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
+         } else {
+            YPARSE_NOISY  yURG_err     ('f', "scanf can not update verb å%sæ speclist", a_verb);
+            if (x_temp == 'y')   yparse_handler_remove (a_verb);
+            rc = yparse_queue_purge   (&G_qin);
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
+      }
+   }
+   /*---(create a temp handler)----------*/
+   else {
+      DEBUG_YPARSE   yLOG_note    ("must create a temporary haudler");
+      rc = yparse_handler_temp (a_verb, a_speclist);
+      DEBUG_YPARSE   yLOG_value   ("temp"      , rc);
+      if (rc >= 0) {
+         ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
+      } else {
+         YPARSE_NOISY  yURG_err     ('f', "scanf can not create temp verb å%sæ", a_verb);
+         if (x_temp == 'y')   yparse_handler_remove (a_verb);
+         rc = yparse_queue_purge   (&G_qin);
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      x_temp = 'y';
+   }
+   /*---(handle trouble)-----------------*/
+   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
+   DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
+   --rce;  if (rc < 0)  {
+      YPARSE_NOISY  yURG_err     ('f', "scanf can not find or create temp verb å%sæ", a_verb);
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check speclist)-----------------*/
+   DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
+   --rce;  if (x_speclist  == NULL || x_speclist  [0] == '\0') {
+      YPARSE_NOISY  yURG_err     ('f', "verb provided a null/empty speclist");
+      if (x_temp == 'y')   yparse_handler_remove (a_verb);
+      rc = yparse_queue_purge   (&G_qin);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(full verb in queue)-------------*/
    rc = yparse_queue_deverb (&G_qin, a_verb);
    DEBUG_YPARSE   yLOG_value   ("deverb"    , rc);
    --rce;  if (rc < 0)  {
+      YPARSE_NOISY  yURG_err     ('f', "scanf verb å%sæ does not match queued verb", a_verb);
+      if (x_temp == 'y')   yparse_handler_remove (a_verb);
       rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(create variadic)----------------*/
-   va_start (x_vlist, a_speclist);
+   va_start (x_vlist, x_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   x_pass = yparse_in_variadic (a_speclist, x_vlist, r_numrefs, NULL, NULL, NULL, NULL, NULL);
+   x_pass = yparse_in_variadic (x_speclist, x_vlist, r_numrefs, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("variadic"  , x_pass);
    --rce;  if (x_pass < 0)  {
+      if (x_temp == 'y')   yparse_handler_remove (a_verb);
       rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
-      rc = yparse_handler_remove (a_verb);
-      DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(destroy variadic)---------------*/
    va_end (x_vlist);
    DEBUG_YPARSE   yLOG_note    ("va_end successful");
-   /*---(remove verb)--------------------*/
-   rc = yparse_handler_remove (a_verb);
-   DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
-   --rce;  if (rc < 0)  {
-      rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_value   ("purge"     , rc);
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
+   /*---(remove temp verb)---------------*/
+   DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
+   if (x_temp == 'y') {
+      DEBUG_YPARSE   yLOG_note    ("must remove temp verb");
+      rc = yparse_handler_remove (a_verb);
+      DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
+      --rce;  if (rc < 0)  {
+         YPARSE_NOISY  yURG_err     ('f', "scanf cound not remove temp verb å%sæ", a_verb);
+         rc = yparse_queue_purge   (&G_qin);
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(update queue)----------------*/
+      G_qin.qu_iverb = -1;
    }
-   /*---(update queue)-------------------*/
-   G_qin.qu_iverb = -1;
    /*---(check for left-overs)-----------*/
    x_left = yparse_queue_count (&G_qin);
    DEBUG_YPARSE  yLOG_value   ("x_left"    , x_left);
@@ -455,242 +517,6 @@ yparse_in_scanf         (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
    return x_pass;
-}
-
-char
-yPARSE_uscanf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        n           =    0;
-   va_list     x_vlist;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
-   rc = yparse_handler_temp  (a_verb, a_speclist);
-   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(force verb)---------------------*/
-   rc = yparse_queue_enverb (&G_qin, a_verb);
-   DEBUG_YPARSE   yLOG_value   ("find"      , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*> yPARSE_toss ();                                                                <*/
-   /*---(column count)-------------------*/
-   n = strlen (a_speclist);
-   DEBUG_YPARSE   yLOG_value   ("n"         , n);
-   --rce;  if (n < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(create variadic)----------------*/
-   va_start (x_vlist, a_speclist);
-   DEBUG_YPARSE   yLOG_note    ("va_start successful");
-   /*---(cycle fields)-------------------*/
-   rc = yparse_in_variadic_OLD (x_vlist, n);
-   DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
-   --rce;  if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(destroy variadic)---------------*/
-   va_end (x_vlist);
-   DEBUG_YPARSE   yLOG_note    ("va_end successful");
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
-
-char
-yparse_in_variadic_OLD  (va_list a_vlist, int n)
-{
-   /*> /+---(locals)-----------+-----+-----+-+/                                                                                                  <* 
-    *> char        rce         =  -10;                                                                                                           <* 
-    *> char        rc          =    0;                                                                                                           <* 
-    *> int         i           =    0;                                                                                                           <* 
-    *> uchar       x_type      =  '-';                                                                                                           <* 
-    *> uchar      *x_char      = NULL;                                                                                                           <* 
-    *> int        *x_short     = NULL;                                                                                                           <* 
-    *> int        *x_int       = NULL;                                                                                                           <* 
-    *> llong      *x_long      = NULL;                                                                                                           <* 
-    *> float      *x_float     = NULL;                                                                                                           <* 
-    *> double     *x_double    = NULL;                                                                                                           <* 
-    *> uchar      *x_str       = NULL;                                                                                                           <* 
-    *> uchar       x_work      [LEN_RECD] = "";                                                                                                  <* 
-    *> int         a           =    0;                                                                                                           <* 
-    *> int         c           =    0;                                                                                                           <* 
-    *> uchar       t           [LEN_RECD] = "";                                                                                                  <* 
-    *> double      x_val       =  0.0;                                                                                                           <* 
-    *> /+---(header)-------------------------+/                                                                                                  <* 
-    *> DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);                                                                                                <* 
-    *> DEBUG_YPARSE  yLOG_value   ("n"         , n);                                                                                             <* 
-    *> DEBUG_YPARSE  yLOG_value   ("first"     , G_qin.qu_first);                                                                                <* 
-    *> /+---(check position)-----------------+/                                                                                                  <* 
-    *> if (G_qin.qu_first == 0)   yPARSE_toss ();                                                                                                <* 
-    *> /+---(walk fields)--------------------+/                                                                                                  <* 
-    *> --rce;  for (i = 1; i < n; ++i) {                                                                                                         <* 
-    *>    x_type =  G_qin.qu_spec [i - 1];                                                                                                       <* 
-    *>    yparse_peek_in (i, &t);                                                                                                                <* 
-    *>    DEBUG_YPARSE   yLOG_complex ("FIELD"     , "%2d, %c, %2d, %s", i, x_type, G_qin.qu_first, t);                                          <* 
-    *>    switch (x_type) {                                                                                                                      <* 
-    *>    case 'c' :                                                                                                                             <* 
-    *>       x_char    = (char *) va_arg (a_vlist, int*);                                                                                        <* 
-    *>       if (x_char == NULL) {                                                                                                               <* 
-    *>          DEBUG_YPARSE   yLOG_note    ("char type, return null");                                                                          <* 
-    *>          yPARSE_toss ();                                                                                                                  <* 
-    *>          break;                                                                                                                           <* 
-    *>       }                                                                                                                                   <* 
-    *>       rc = yPARSE_popchar   (x_char);                                                                                                     <* 
-    *>       DEBUG_YPARSE   yLOG_complex ("char"      , "%d, %c, %3d, %p, %d", i, x_type, rc, x_char, *x_char);                                  <* 
-    *>       break;                                                                                                                              <* 
-    *>    case 's' :                                                                                                                             <* 
-    *>       x_short   = (short *) va_arg (a_vlist, int*);                                                                                       <* 
-    *>       if (x_short == NULL) {                                                                                                              <* 
-    *>          DEBUG_YPARSE   yLOG_note    ("short type, return null");                                                                         <* 
-    *>          yPARSE_toss ();                                                                                                                  <* 
-    *>          break;                                                                                                                           <* 
-    *>       }                                                                                                                                   <* 
-    *>       rc = yPARSE_popint    (&a);                                                                                                         <* 
-    *>       *x_short = a;                                                                                                                       <* 
-    *>       DEBUG_YPARSE   yLOG_complex ("short"     , "%d, %c, %3d, %p, %d", i, x_type, rc, x_short, *x_short);                                <* 
-    *>       break;                                                                                                                              <* 
-    *>    case 'i' :                                                                                                                             <* 
-    *>       x_int     = va_arg (a_vlist, int*);                                                                                                 <* 
-    *>       if (x_int == NULL) {                                                                                                                <* 
-    *>          DEBUG_YPARSE   yLOG_note    ("int type, return null");                                                                           <* 
-    *>          yPARSE_toss ();                                                                                                                  <* 
-    *>          break;                                                                                                                           <* 
-    *>       }                                                                                                                                   <* 
-    *>       rc = yPARSE_popint    (x_int);                                                                                                      <* 
-    *>       DEBUG_YPARSE   yLOG_complex ("int"       , "%d, %c, %3d, %p, %d", i, x_type, rc, x_int, *x_int);                                    <* 
-    *>       break;                                                                                                                              <* 
-    *>    case ',' :                                                                                                                             <* 
-    *>       x_int     = va_arg (a_vlist, int*);                                                                                                 <* 
-    *>       if (x_int == NULL) {                                                                                                                <* 
-    *>          DEBUG_YPARSE   yLOG_note    ("comma type, return null");                                                                         <* 
-    *>          yPARSE_toss ();                                                                                                                  <* 
-    *>          break;                                                                                                                           <* 
-    *>       }                                                                                                                                   <* 
-    *>       rc = yPARSE_popstr    (x_work);                                                                                                     <* 
-    *>       if (x_work [0] == (uchar) '¬')  x_val = -666.0;                                                                                     <* 
-    *>       else  yconv_2float (x_work, NULL, &x_val);                                                                                          <* 
-    *>       *x_int = (int) x_val;                                                                                                               <* 
-   *>       DEBUG_YPARSE   yLOG_complex ("comma"     , "%d, %c, %3d, %s, %lf, %p, %d", i, x_type, rc, x_work, x_val, x_int, *x_int);            <* 
-      *>       break;                                                                                                                              <* 
-      *>    case 'l' : case 'h' :                                                                                                                  <* 
-      *>       x_long    = va_arg (a_vlist, llong*);                                                                                               <* 
-      *>       if (x_long == NULL) {                                                                                                               <* 
-         *>          DEBUG_YPARSE   yLOG_note    ("long type, return null");                                                                          <* 
-            *>          yPARSE_toss ();                                                                                                                  <* 
-            *>          break;                                                                                                                           <* 
-            *>       }                                                                                                                                   <* 
-            *>       rc = yPARSE_poplong   (x_long);                                                                                                     <* 
-            *>       DEBUG_YPARSE   yLOG_complex ("long"      , "%d, %c, %3d, %p, %ld", i, x_type, rc, x_long, *x_long);                                 <* 
-            *>       break;                                                                                                                              <* 
-            *>    case ';' :                                                                                                                             <* 
-            *>       x_long    = va_arg (a_vlist, llong*);                                                                                               <* 
-            *>       if (x_long == NULL) {                                                                                                               <* 
-               *>          DEBUG_YPARSE   yLOG_note    ("hcomma type, return null");                                                                        <* 
-                  *>          yPARSE_toss ();                                                                                                                  <* 
-                  *>          break;                                                                                                                           <* 
-                  *>       }                                                                                                                                   <* 
-                  *>       rc = yPARSE_popstr    (x_work);                                                                                                     <* 
-                  *>       if (x_work [0] == (uchar) '¬')  x_val = -666.0;                                                                                     <* 
-                  *>       else  yconv_2float (x_work, NULL, &x_val);                                                                                          <* 
-                  *>       *x_long = (llong) x_val;                                                                                                            <* 
-                  *>       DEBUG_YPARSE   yLOG_complex ("hcomma"    , "%d, %c, %3d, %s, %lf, %p, %ld", i, x_type, rc, x_work, x_val, x_long, *x_long);         <* 
-                  *>       break;                                                                                                                              <* 
-                  *>    case 'k' : case 'f' :                                                                                                                  <* 
-                  *>       x_float   = (float *) va_arg (a_vlist, float*);                                                                                     <* 
-                  *>       if (x_float == NULL) {                                                                                                              <* 
-                     *>          DEBUG_YPARSE   yLOG_note    ("float type, return null");                                                                         <* 
-                        *>          yPARSE_toss ();                                                                                                                  <* 
-                        *>          break;                                                                                                                           <* 
-                        *>       }                                                                                                                                   <* 
-                        *>       rc = yPARSE_popfloat  (x_float);                                                                                                    <* 
-                        *>       DEBUG_YPARSE   yLOG_complex ("float"     , "%d, %c, %3d, %p, %f", i, x_type, rc, x_float, (x_float == NULL) ? -666.0 : *x_float);   <* 
-                        *>       break;                                                                                                                              <* 
-                        *>    case 'd' : case 't' :                                                                                                                  <* 
-                        *>       x_double  = va_arg (a_vlist, double*);                                                                                              <* 
-                        *>       if (x_double == NULL) {                                                                                                             <* 
-                           *>          DEBUG_YPARSE   yLOG_note    ("double type, return null");                                                                        <* 
-                              *>          yPARSE_toss ();                                                                                                                  <* 
-                              *>          break;                                                                                                                           <* 
-                              *>       }                                                                                                                                   <* 
-                              *>       rc = yPARSE_popdouble (x_double);                                                                                                   <* 
-                              *>       DEBUG_YPARSE   yLOG_complex ("double"    , "%d, %c, %3d, %p, %lf", i, x_type, rc, x_double, *x_double);                             <* 
-                              *>       break;                                                                                                                              <* 
-                              *>    case 'e' : case 'm' : case 'b' :                                                                                                       <* 
-                              *>       x_double  = va_arg (a_vlist, double*);                                                                                              <* 
-                              *>       if (x_double == NULL) {                                                                                                             <* 
-                                 *>          DEBUG_YPARSE   yLOG_note    ("exp type, return null");                                                                           <* 
-                                    *>          yPARSE_toss ();                                                                                                                  <* 
-                                    *>          break;                                                                                                                           <* 
-                                    *>       }                                                                                                                                   <* 
-                                    *>       rc = yPARSE_popexp    (x_double);                                                                                                   <* 
-                                    *>       DEBUG_YPARSE   yLOG_complex ("exp"       , "%d, %c, %3d, %p, %lf", i, x_type, rc, x_double, *x_double);                             <* 
-                                    *>       break;                                                                                                                              <* 
-                                    *>    case 'C' : case 'S' : case 'T' : case 'U' : case 'L' :                                                                                 <* 
-                                    *>    case '3' : case '4' : case 'D' : case '5' : case '6' :                                                                                 <* 
-                                    *>    case '7' : case '8' : case 'H' : case 'F' : case 'R' : case 'O' :                                                                      <* 
-                                    *>       DEBUG_YPARSE  yLOG_note    ("string");                                                                                              <* 
-                                    *>       x_str     = (char *) va_arg (a_vlist, int*);                                                                                        <* 
-                                    *>       if (x_str == NULL) {                                                                                                                <* 
-                                       *>          DEBUG_YPARSE   yLOG_note    ("string type, return null");                                                                        <* 
-                                          *>          yPARSE_toss ();                                                                                                                  <* 
-                                          *>          break;                                                                                                                           <* 
-                                          *>       }                                                                                                                                   <* 
-                                          *>       rc = yPARSE_popstr    (x_work);                                                                                                     <* 
-                                          *>       DEBUG_YPARSE  yLOG_value   ("popstr"    , rc);                                                                                      <* 
-                                          *>       DEBUG_YPARSE  yLOG_info    ("x_work"    , x_work);                                                                                  <* 
-                                          *>       if (x_str != NULL) {                                                                                                                <* 
-                                             *>          switch (x_type) {                                                                                                                <* 
-                                                *>          case 'C'  : *x_str = x_work [0];                  break;                                                                         <* 
-                                                   *>          case 'S'  : ystrlcpy (x_str, x_work, LEN_SHORT);   break;                                                                        <* 
-                                                   *>          case 'T'  : ystrlcpy (x_str, x_work, LEN_TERSE);   break;                                                                        <* 
-                                                   *>          case 'U'  : ystrlcpy (x_str, x_work, LEN_USER );   break;                                                                        <* 
-                                                   *>          case 'L'  : ystrlcpy (x_str, x_work, LEN_LABEL);   break;                                                                        <* 
-                                                   *>          case '3'  : ystrlcpy (x_str, x_work, LEN_TITLE);   break;                                                                        <* 
-                                                   *>          case '4'  : ystrlcpy (x_str, x_work, 40       );   break;                                                                        <* 
-                                                   *>          case 'D'  : ystrlcpy (x_str, x_work, LEN_DESC );   break;                                                                        <* 
-                                                   *>          case '6'  : ystrlcpy (x_str, x_work, 60       );   break;                                                                        <* 
-                                                   *>          case '7'  : ystrlcpy (x_str, x_work, 70       );   break;                                                                        <* 
-                                                   *>          case '8'  : ystrlcpy (x_str, x_work, 80       );   break;                                                                        <* 
-                                                   *>          case 'H'  : ystrlcpy (x_str, x_work, LEN_HUND );   break;                                                                        <* 
-                                                   *>          case 'F'  : ystrlcpy (x_str, x_work, LEN_FULL );   break;                                                                        <* 
-                                                   *>          case 'R'  : ystrlcpy (x_str, x_work, LEN_RECD );   break;                                                                        <* 
-                                                   *>          case 'O'  : strcpy  (x_str, x_work);              break;                                                                         <* 
-                                                   *>          default   : ystrlcpy  (x_str, x_work, LEN_SHORT);  break;                                                                        <* 
-                                                   *>          }                                                                                                                                <* 
-                                                   *>       }                                                                                                                                   <* 
-                                                   *>       DEBUG_YPARSE   yLOG_complex ("string"    , "%d, %c, %3d, %s, %p, %s", i, x_type, rc, x_work, x_str, x_str);                         <* 
-                                                   *>       break;                                                                                                                              <* 
-                                                   *>    case '-' :                                                                                                                             <* 
-                                                   *>       DEBUG_YPARSE   yLOG_bullet  (i           , "skipping field");                                                                       <* 
-                                                   *>       rc = yPARSE_toss   ();                                                                                                              <* 
-                                                   *>       break;                                                                                                                              <* 
-                                                   *>    default  :                                                                                                                             <* 
-                                                   *>       DEBUG_YPARSE   yLOG_bullet  (i           , "unknown type");                                                                         <* 
-                                                   *>       va_end (a_vlist);                                                                                                                   <* 
-                                                   *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                                                                    <* 
-                                                   *>       return rce;                                                                                                                         <* 
-                                                   *>       break;                                                                                                                              <* 
-                                                   *>    }                                                                                                                                      <* 
-                                                   *>    if (rc < 0)  {                                                                                                                         <* 
-                                                      *>       va_end (a_vlist);                                                                                                                   <* 
-                                                         *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rc);                                                                                     <* 
-                                                         *>       return rc;                                                                                                                          <* 
-                                                         *>    }                                                                                                                                      <* 
-                                                         *>    ++c;                                                                                                                                   <* 
-                                                         *> }                                                                                                                                         <* 
-                                                         *> /+---(complete)-----------------------+/                                                                                                  <* 
-                                                         *> DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);                                                                                                <* 
-                                                         *> return c;                                                                                                                                 <*/
 }
 
 
@@ -1122,7 +948,6 @@ static void      o___FILES___________________o (void) {;};
 
 char yPARSE_stdin      (void)                    { return yparse_queue_open  (&G_qin, "stdin"); }
 char yPARSE_tmpin      (void)                    { return yparse_queue_open  (&G_qin, "/tmp/yparse.txt"); };
-char yPARSE_in_close   (void)                    { return yparse_queue_close (&G_qin);          }
 
 char         /*===[[ read a node ]]=======================[ ------ [ ------ ]=*/
 yPARSE_stdin_peek       (void)

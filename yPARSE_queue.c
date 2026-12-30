@@ -146,23 +146,31 @@ yparse_queue_init       (tQUEUE *a_queue, char a_dir, char a_label [LEN_SHORT])
 static void      o___ACCESS__________________o (void) {;};
 
 char
-yparse_queue__defense   (tQUEUE *a_queue, char a_action)
+yparse_queue__defense   (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
    int         l           =    0;
+   char        x_error     [LEN_FULL]  = "";
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_senter  (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_error  != NULL)  strcpy (r_error, "");
    /*---(config check)-------------------*/
    DEBUG_YPARSE  yLOG_schar   (myPARSE.my_ready);
    --rce;  if (myPARSE.my_ready != 'y')  {
-      DEBUG_YPARSE   yLOG_snote   ("must call yPARSE_config () first");
+      sprintf (x_error, "yPARSE is NOT READY, must first call yPARSE_config ()");
+      if (r_error  != NULL)  ystrlcpy (r_error, x_error, LEN_FULL);
+      DEBUG_YPARSE  yLOG_snote   (x_error);
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
    }
    /*---(queue check)--------------------*/
    DEBUG_YPARSE  yLOG_spoint  (a_queue);
    --rce;  if (a_queue == NULL) {
+      sprintf (x_error, "queue is NOT READY, must first call yPARSE_config ()");
+      if (r_error  != NULL)  ystrlcpy (r_error, x_error, LEN_FULL);
+      DEBUG_YPARSE  yLOG_snote   (x_error);
       DEBUG_YPARSE  yLOG_snote   ("null queue");
       DEBUG_YPARSE  yLOG_sexitr  (__FUNCTION__, rce);
       return rce;
@@ -242,7 +250,7 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense (a_queue, '<');
+   rc = yparse_queue__defense (a_queue, '<', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -350,7 +358,7 @@ yparse_queue_close      (tQUEUE *a_queue)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense (a_queue, '>');
+   rc = yparse_queue__defense (a_queue, '>', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -540,7 +548,7 @@ yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´');
+   rc = yparse_queue__defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -612,7 +620,7 @@ yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD])
    /*---(default)------------------------*/
    if (r_data != NULL)  strcpy (r_data, "");
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´');
+   rc = yparse_queue__defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -674,7 +682,7 @@ char
 yparse_queue_count      (tQUEUE *a_queue)
 {
    char        rc          =    0;
-   rc = yparse_queue__defense   (a_queue, '´');
+   rc = yparse_queue__defense   (a_queue, '´', NULL);
    if (rc < 0)  return rc;
    return a_queue->qu_count;
 }
@@ -695,10 +703,9 @@ yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_fie
    if (r_data  != NULL)  strcpy (r_data , "");
    if (d_entry != NULL)  ystrlcpy (d_entry, yparse_queue_empty (), LEN_FULL);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´');
+   rc = yparse_queue__defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
-      if (d_entry != NULL)  strcpy (d_entry, "(run yPARSE_config and yparse_queue_init first)");
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
