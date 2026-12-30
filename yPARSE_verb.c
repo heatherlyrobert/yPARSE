@@ -74,6 +74,7 @@ struct cVERBS {
    int         ve_rskip;
    int         ve_rfail;
    int         ve_rboom;
+   int         ve_rrefs;
    /*---(write stats)-------*/
    int         ve_wuses;
    int         ve_wasked;
@@ -82,12 +83,35 @@ struct cVERBS {
    int         ve_wskip;
    int         ve_wfail;
    int         ve_wboom;
+   int         ve_wrefs;
    /*---(done)--------------*/
 };
 tVERBS      S_verbs   [MAX_VERBS];
 int         S_nverb   = 0;
 int         S_cverb   = 0;
 char       *S_nada    = "";
+
+static struct {
+   /*---(read stats)--------*/
+   int         to_ruses;
+   int         to_rasked;
+   int         to_ravail;
+   int         to_rpass;
+   int         to_rskip;
+   int         to_rfail;
+   int         to_rboom;
+   int         to_rrefs;
+   /*---(write stats)-------*/
+   int         to_wuses;
+   int         to_wasked;
+   int         to_wavail;
+   int         to_wpass;
+   int         to_wskip;
+   int         to_wfail;
+   int         to_wboom;
+   int         to_wrefs;
+   /*---(done)--------------*/
+} S_total;
 
 
 
@@ -139,6 +163,29 @@ yparse_verb__wipe       (char n)
 }
 
 char
+yparse_verb_purge_tot   (void)
+{
+   /*---(read stats)--------*/
+   S_total.to_ruses   =    0;
+   S_total.to_rasked  =    0;
+   S_total.to_ravail  =    0;
+   S_total.to_rpass   =    0;
+   S_total.to_rskip   =    0;
+   S_total.to_rfail   =    0;
+   S_total.to_rboom   =    0;
+   /*---(write stats)-------*/
+   S_total.to_wuses   =    0;
+   S_total.to_wasked  =    0;
+   S_total.to_wavail  =    0;
+   S_total.to_wpass   =    0;
+   S_total.to_wskip   =    0;
+   S_total.to_wfail   =    0;
+   S_total.to_wboom   =    0;
+   /*---(complete)----------*/
+   return 0;
+}
+
+char
 yparse_verb__purge      (void)
 {
    /*---(locals)-----------+-----+-----+-*/
@@ -152,6 +199,7 @@ yparse_verb__purge      (void)
    /*---(counts)-------------------------*/
    S_nverb = 0;
    S_cverb = 0;
+   yparse_verb_purge_tot ();
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -617,16 +665,25 @@ yPARSE_verb             (int a_num)
 }
 
 char 
-yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char a_avail, char a_pass, char a_skip, char a_fail)
+yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char a_avail, char a_pass, char a_skip, char a_fail, char a_numrefs [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        n           =   -1;
+   int         l           =    0;
+   int         i           =    0;
+   char        x_refs      =    0;
    /*---(read stats)--------*/
    n = yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
    --rce;  if (n <  0)  return rce;
-   /*---(read stats)--------*/
+   /*---(get refs)-----------------------*/
+   if (a_numrefs != NULL) {
+      l = strlen (a_numrefs);
+      for (i = 0; i < l; ++i)  { if (a_numrefs [i] != '-')  ++x_refs; }
+   }
+   /*---(read stats)---------------------*/
    if (a_dir == 'r') {
+      /*---(verb-based)------------------*/
       ++(S_verbs [n].ve_ruses);
       S_verbs [n].ve_rasked += a_asked;
       S_verbs [n].ve_ravail += a_avail;
@@ -634,9 +691,21 @@ yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char
       S_verbs [n].ve_rskip  += a_skip;
       S_verbs [n].ve_rfail  += a_fail;
       if (a_fail > 0)   ++(S_verbs [n].ve_rboom);
+      S_verbs [n].ve_rrefs  += x_refs;
+      /*---(totals)----------------------*/
+      ++(S_total.to_ruses);
+      S_total.to_rasked += a_asked;
+      S_total.to_ravail += a_avail;
+      S_total.to_rpass  += a_pass;
+      S_total.to_rskip  += a_skip;
+      S_total.to_rfail  += a_fail;
+      if (a_fail > 0)   ++(S_total.to_rboom);
+      S_total.to_rrefs  += x_refs;
+      /*---(done)------------------------*/
    }
-   /*---(write stats)-------*/
+   /*---(write stats)--------------------*/
    else if (a_dir == 'w') {
+      /*---(verb-based)------------------*/
       ++(S_verbs [n].ve_wuses);
       S_verbs [n].ve_wasked += a_asked;
       S_verbs [n].ve_wavail += a_avail;
@@ -644,12 +713,23 @@ yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char
       S_verbs [n].ve_wskip  += a_skip;
       S_verbs [n].ve_wfail  += a_fail;
       if (a_fail > 0)   ++(S_verbs [n].ve_wboom);
+      S_verbs [n].ve_wrefs  += x_refs;
+      /*---(totals)----------------------*/
+      ++(S_total.to_wuses);
+      S_total.to_wasked += a_asked;
+      S_total.to_wavail += a_avail;
+      S_total.to_wpass  += a_pass;
+      S_total.to_wskip  += a_skip;
+      S_total.to_wfail  += a_fail;
+      if (a_fail > 0)   ++(S_total.to_wboom);
+      S_total.to_wrefs  += x_refs;
+      /*---(done)------------------------*/
    }
-   /*---(trouble)-----------*/
+   /*---(trouble)------------------------*/
    else {
       return rce;
    }
-   /*---(complete)----------*/
+   /*---(complete)-----------------------*/
    return 0;
 }
 
@@ -658,6 +738,7 @@ yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char
 /*===----                     debugging assistance                     ----===*/
 /*====================------------------------------------====================*/
 static void      o___DEBUGGING_______________o (void) {;};
+
 char*
 yparse_verb__entry      (char n)
 {
@@ -681,13 +762,14 @@ yparse_verb__entry      (char n)
    char        x_skip      [LEN_TERSE] = "";
    char        x_fail      [LEN_TERSE] = "";
    char        x_boom      [LEN_TERSE] = "";
+   char        x_refs      [LEN_TERSE] = "";
    /*---(defenses)-----------------------*/
    if (n <  -2)         return "(underflow)";
    if (n >= S_nverb)    return "(n/a)";
    if (n >= MAX_VERBS)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)   return "nu  source------  verb--------  speclist------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------  description-------------------  READ- asked avail -pass -skip -fail -boom  WRITE asked avail -pass -skip -fail -boom  Ï";
-   if (n == -1)   return "·-  ´···········  ´···········  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································  ´·····························  ····- ····- ····- ····- ····- ····- ····-  ····- ····- ····- ····- ····- ····- ····-  Ï";
+   if (n == -2)   return "nu  source------  verb--------  speclist------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------  description-------------------  READ- asked avail -pass -skip -fail -boom -refs  WRITE asked avail -pass -skip -fail -boom -refs  Ï";
+   if (n == -1)   return "·-  ´···········  ´···········  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································  ´·····························  ····- ····- ····- ····- ····- ····- ····- ····-  ····- ····- ····- ····- ····- ····- ····- ····-  Ï";
    /*---(write master)-------------------*/
    ystrlcpy (x_num   , yconv_4direct     ( 0, n                     ,  2, '†', 'i', '0', '?', '.', '?', '0'), LEN_SHORT);
    ystrlcpy (x_source, yconv_pad_direct  (S_verbs [n].ve_source , 12, '‡', '.', '*'), LEN_LABEL);
@@ -716,8 +798,9 @@ yparse_verb__entry      (char n)
    ystrlcpy (x_skip  , yconv_4direct     ( 0, S_verbs [n].ve_rskip  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_fail  , yconv_4direct     ( 0, S_verbs [n].ve_rfail  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_boom  , yconv_4direct     ( 0, S_verbs [n].ve_rboom  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
-   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  ",
-         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom);
+   ystrlcpy (x_refs  , yconv_4direct     ( 0, S_verbs [n].ve_rrefs  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  ",
+         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom, x_refs);
    ystrlcat (yparse_print, x_temp, LEN_HALF);
    /*---(write read stats)---------------*/
    ystrlcpy (x_uses  , yconv_4direct     ( 0, S_verbs [n].ve_wuses  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
@@ -727,8 +810,9 @@ yparse_verb__entry      (char n)
    ystrlcpy (x_skip  , yconv_4direct     ( 0, S_verbs [n].ve_wskip  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_fail  , yconv_4direct     ( 0, S_verbs [n].ve_wfail  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
    ystrlcpy (x_boom  , yconv_4direct     ( 0, S_verbs [n].ve_wboom  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
-   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  Ï",
-         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom);
+   ystrlcpy (x_refs  , yconv_4direct     ( 0, S_verbs [n].ve_wrefs  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  Ï",
+         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom, x_refs);
    ystrlcat (yparse_print, x_temp, LEN_HALF);
    /*---(complete)-----------------------*/
    return yparse_print;
@@ -738,6 +822,52 @@ char*  yparse_verb_titles   (void)    { return yparse_verb__entry (-2); }
 char*  yparse_verb_empty    (void)    { return yparse_verb__entry (-1); }
 char*  yparse_verb_entry    (char n)  { return yparse_verb__entry ( n); }
 
+char*
+yparse_verb_totals      (char n)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        x_temp      [LEN_FULL]  = "";
+   char        x_uses      [LEN_TERSE] = "";
+   char        x_asked     [LEN_TERSE] = "";
+   char        x_avail     [LEN_TERSE] = "";
+   char        x_pass      [LEN_TERSE] = "";
+   char        x_skip      [LEN_TERSE] = "";
+   char        x_fail      [LEN_TERSE] = "";
+   char        x_boom      [LEN_TERSE] = "";
+   char        x_refs      [LEN_TERSE] = "";
+   /*---(defenses)-----------------------*/
+   if (n <  -2)         return "(underflow)";
+   if (n >  0)          return "(overflow)";
+   /*---(helpers)------------------------*/
+   if (n == -2)   return "READ- asked avail -pass -skip -fail -boom -refs  WRITE asked avail -pass -skip -fail -boom -refs  Ï";
+   if (n == -1)   return "····- ····- ····- ····- ····- ····- ····- ····-  ····- ····- ····- ····- ····- ····- ····- ····-  Ï";
+   /*---(write read stats)---------------*/
+   ystrlcpy (x_uses  , yconv_4direct     ( 0, S_total.to_ruses  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_asked , yconv_4direct     ( 0, S_total.to_rasked ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_avail , yconv_4direct     ( 0, S_total.to_ravail ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_pass  , yconv_4direct     ( 0, S_total.to_rpass  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_skip  , yconv_4direct     ( 0, S_total.to_rskip  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_fail  , yconv_4direct     ( 0, S_total.to_rfail  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_boom  , yconv_4direct     ( 0, S_total.to_rboom  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_refs  , yconv_4direct     ( 0, S_total.to_rrefs  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  ",
+         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom, x_refs);
+   ystrlcpy (yparse_print, x_temp, LEN_HALF);
+   /*---(write read stats)---------------*/
+   ystrlcpy (x_uses  , yconv_4direct     ( 0, S_total.to_wuses  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_asked , yconv_4direct     ( 0, S_total.to_wasked ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_avail , yconv_4direct     ( 0, S_total.to_wavail ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_pass  , yconv_4direct     ( 0, S_total.to_wpass  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_skip  , yconv_4direct     ( 0, S_total.to_wskip  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_fail  , yconv_4direct     ( 0, S_total.to_wfail  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_boom  , yconv_4direct     ( 0, S_total.to_wboom  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   ystrlcpy (x_refs  , yconv_4direct     ( 0, S_total.to_wrefs  ,  5, '†', 'I', '0', '?', '.', '*', '0'), LEN_TERSE);
+   sprintf (x_temp, "%-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s %-5.5s  Ï",
+         x_uses, x_asked, x_avail, x_pass, x_skip, x_fail, x_boom, x_refs);
+   ystrlcat (yparse_print, x_temp, LEN_HALF);
+   /*---(complete)-----------------------*/
+   return yparse_print;
+}
 
 
 /*====================------------------------------------====================*/

@@ -398,7 +398,7 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    char        x_speclist  [LEN_TITLE] = "";
    char        x_temp      =  '-';
    char        x_left      =    0;
-   char        x_pass      =    0;
+   char        x_asked, x_avail, x_pass, x_skip, x_fail;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
@@ -481,9 +481,10 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    va_start (x_vlist, x_speclist);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   x_pass = yparse_in_variadic (x_speclist, x_vlist, r_numrefs, NULL, NULL, NULL, NULL, NULL);
-   DEBUG_YPARSE   yLOG_value   ("variadic"  , x_pass);
-   --rce;  if (x_pass < 0)  {
+   rc = yparse_in_variadic (x_speclist, x_vlist, r_numrefs, &x_asked, &x_avail, &x_pass, &x_skip, &x_fail);
+   DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
+   yparse_verb_stats (a_verb, 'r', x_asked, x_avail, x_pass, x_skip, x_fail, r_numrefs);
+   --rce;  if (rc < 0)  {
       if (x_temp == 'y')   yparse_handler_remove (a_verb);
       rc = yparse_queue_purge   (&G_qin);
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);

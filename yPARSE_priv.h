@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6c"
-#define     P_VERTXT    "added read/write stats to verb record and reporting (unit-tested)"
+#define     P_VERNUM    "0.6d"
+#define     P_VERTXT    "added numrefs stat to verb record and unit-tested in yPARSE_in.unit"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -454,12 +454,13 @@ char        yparse_verb_by_queue    (tQUEUE *a_queue, char r_verb [LEN_LABEL], c
 char        yparse_verb_lowest      (char r_next [LEN_LABEL]);
 char        yparse_verb_done        (char a_verb [LEN_LABEL]);
 char        yparse_verb_reset       (void);
-char        yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char a_avail, char a_pass, char a_skip, char a_fail);
+char        yparse_verb_stats       (char a_verb [LEN_LABEL], char a_dir, char a_asked, char a_avail, char a_pass, char a_skip, char a_fail, char a_numrefs [LEN_TITLE]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_verb__entry      (char n);
 char*       yparse_verb_titles      (void);
 char*       yparse_verb_empty       (void);
 char*       yparse_verb_entry       (char n);
+char*       yparse_verb_totals      (char n);
 /*········´ ´················DONE·´ ´·········································*/
 
 
