@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6e"
-#define     P_VERTXT    "moved numrefs to yPARSE_config vs in yPARSE_in_config (unit-tested)"
+#define     P_VERNUM    "0.6f"
+#define     P_VERTXT    "finished extraction of numrefs from yPARSE_in_config (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -390,7 +390,7 @@ char        yparse_in_purge         (void);
 char        yparse_in_reset         (void);
 char        yparse_in_wrap          (void);
 /*········´ ´················file·´ ´·········································*/
-char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [LEN_HUND]);
+char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras);
 char        yparse_in_uconfig       (char a_name [LEN_PATH]);
 char        yPARSE_in_complete      (void);
 char        yparse_in_ucomplete     (void);

@@ -132,7 +132,7 @@ char        yPARSE_reuse_set        (void);
 
 
 /*===[[ yPARSE_in.c ]]========================================================*/
-char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [LEN_HUND]);
+char        yPARSE_in_config        (char a_file [LEN_PATH], char c_extras);
 char        yPARSE_in_complete      (void);
 char        yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_numrefs [LEN_TITLE], ...);
 /*········´ ´················DONE·´ ´·········································*/

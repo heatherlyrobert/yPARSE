@@ -59,7 +59,7 @@ char yparse_in_wrap          (void) { return yparse_queue_purge (&G_qin);       
 static void      o___FILE____________________o (void) {;};
 
 char
-yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [LEN_HUND])
+yPARSE_in_config        (char a_file [LEN_PATH], char c_extras)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -104,27 +104,6 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [
       myPARSE.my_extras   = 'y';
       YPARSE_NOISY  yURG_msg     ('-', "elected to RECEIVE system data in file");
    }
-   /*---(check references)---------------*/
-   DEBUG_YPARSE  yLOG_point   ("c_numrefs" , c_numrefs);
-   --rce;  if (c_numrefs == NULL) {
-      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
-      strcpy   (myPARSE.my_numrefs, "");
-   } else if (strcmp (c_numrefs, "") == 0) {
-      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
-      strcpy   (myPARSE.my_numrefs, "");
-   } else {
-      l = strlen (c_numrefs);
-      for (i = 0; i < l; ++i) {
-         if (strchr (YSTR_NUMBER "+-.,·²()[]{}u", c_numrefs [i]) == NULL)   continue;
-         YPARSE_NOISY  yURG_err     ('f', "illegal char (%c) at (%d) in c_numrefs å%sæ", c_numrefs [i], i, c_numrefs);
-         yparse_queue_close  (&G_qin);
-         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      YPARSE_NOISY  yURG_msg     ('-', "will ALLOW specific suffix reference markers on numbers");
-      ystrlcpy (myPARSE.my_numrefs, c_numrefs, LEN_HUND);
-   }
-   DEBUG_YPARSE  yLOG_info    ("my_numrefs", myPARSE.my_numrefs);
    /*---(message)------------------------*/
    YPARSE_NOISY  yURG_msg     ('-', "qin input file configuration successful");
    /*---(complete)-----------------------*/
@@ -135,7 +114,7 @@ yPARSE_in_config        (char a_file [LEN_PATH], char c_extras, char c_numrefs [
 char
 yparse_in_uconfig       (char a_name [LEN_PATH])
 {
-   return yPARSE_in_config (a_name, '-', NULL);
+   return yPARSE_in_config (a_name, '-');
 }
 
 char
