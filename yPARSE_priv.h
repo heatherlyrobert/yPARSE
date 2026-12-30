@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6d"
-#define     P_VERTXT    "added numrefs stat to verb record and unit-tested in yPARSE_in.unit"
+#define     P_VERNUM    "0.6e"
+#define     P_VERTXT    "moved numrefs to yPARSE_config vs in yPARSE_in_config (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -234,10 +234,11 @@ char        yPARSE_force            (void);
 char        yparse_config_clear     (void);
 char        yparse_config__delimit  (char c_delim, char c_fill);
 char        yparse_config__verber   (char c_mode, void *f_verber, char c_reusing);
-char        yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
+char        yparse_config__numrefs  (char c_numrefs [LEN_HUND]);
+char        yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
 /*········´ ´·········simplifiers·´ ´·········································*/
-char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
-char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
+char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
+char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
 /*········´ ´················DONE·´ ´·········································*/
 
 

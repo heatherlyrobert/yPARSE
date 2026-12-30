@@ -173,7 +173,40 @@ yparse_config__verber   (char c_mode, void *f_verber, char c_reusing)
 }
 
 char
-yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill)
+yparse_config__numrefs  (char c_numrefs [LEN_HUND])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        l           =    0;
+   int         i           =    0;
+   /*---(check references)---------------*/
+   DEBUG_YPARSE  yLOG_point   ("c_numrefs" , c_numrefs);
+   --rce;  if (c_numrefs == NULL) {
+      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
+      strcpy   (myPARSE.my_numrefs, "");
+   } else if (strcmp (c_numrefs, "") == 0) {
+      YPARSE_NOISY  yURG_msg     ('-', "will NOT ALLOW suffix reference markers on numbers");
+      strcpy   (myPARSE.my_numrefs, "");
+   } else {
+      l = strlen (c_numrefs);
+      for (i = 0; i < l; ++i) {
+         if (strchr (YSTR_NUMBER "+-.,·²()[]{}u", c_numrefs [i]) == NULL)   continue;
+         YPARSE_NOISY  yURG_err     ('f', "illegal char (%c) at (%d) in c_numrefs å%sæ", c_numrefs [i], i, c_numrefs);
+         yparse_queue_close  (&G_qin);
+         DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      YPARSE_NOISY  yURG_msg     ('-', "will ALLOW specific suffix reference markers on numbers");
+      ystrlcpy (myPARSE.my_numrefs, c_numrefs, LEN_HUND);
+   }
+   DEBUG_YPARSE  yLOG_info    ("my_numrefs", myPARSE.my_numrefs);
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+   return RC_POSITIVE;
+}
+
+char
+yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -202,6 +235,14 @@ yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, 
    /*---(reusing)------------------------*/
    rc = yparse_config__delimit (c_delim, c_fill);
    DEBUG_YPARSE  yLOG_value   ("delims"    , rc);
+   --rce;  if (rc < 0) {
+      yparse_config_clear ();
+      DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
+      return rce;
+   }
+   /*---(reusing)------------------------*/
+   rc = yparse_config__numrefs (c_numrefs);
+   DEBUG_YPARSE  yLOG_value   ("numrefs"   , rc);
    --rce;  if (rc < 0) {
       yparse_config_clear ();
       DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
@@ -240,8 +281,8 @@ static void      o___SIMPLIFIERS_____________o (void) {;}
 
 /*> char yPARSE_verber      (char c_mode, void *f_verber, char c_reusing) { return yparse_config__verber (c_mode, f_verber, c_reusing); }   <*/
 
-char yPARSE_config      (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill) { return yparse_config ('y', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill); }
+char yPARSE_config      (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]) { return yparse_config ('y', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill, c_numrefs); }
 
-char yPARSE_reconfig    (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill) { return yparse_config ('-', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill); }
+char yPARSE_reconfig    (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]) { return yparse_config ('-', c_noisy, c_mode, f_verber, c_reusing, c_delim, c_fill, c_numrefs); }
 
 

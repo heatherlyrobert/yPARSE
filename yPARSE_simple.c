@@ -59,7 +59,7 @@ yparse_opener           (char a_auto, char a_ifile [LEN_PATH], char a_ofile [LEN
    s_count = -1;
    s_last  = -1;
    /*---(initialize)---------------------*/
-   rc = yPARSE_reconfig ('-', a_auto, a_verber, a_reuse, myPARSE.my_deltype, myPARSE.my_fill);
+   rc = yPARSE_reconfig ('-', a_auto, a_verber, a_reuse, myPARSE.my_deltype, myPARSE.my_fill, myPARSE.my_numrefs);
    DEBUG_YPARSE   yLOG_value   ("getready"  , rc);
    /*---(open)---------------------------*/
    --rce;  if (a_ifile != NULL && a_ofile != NULL) {
@@ -99,7 +99,7 @@ yPARSE_uconfig          (char a_ifile [LEN_PATH], char a_ofile [LEN_PATH])
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(configure)----------------------*/
-   rc = yPARSE_config ('-', YPARSE_MANUAL, NULL, YPARSE_ONETIME, YPARSE_FIELD, YPARSE_NOFILL);
+   rc = yPARSE_config ('-', YPARSE_MANUAL, NULL, YPARSE_ONETIME, YPARSE_FIELD, YPARSE_NOFILL, NULL);
    DEBUG_YPARSE   yLOG_value   ("config"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);

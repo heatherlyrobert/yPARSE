@@ -62,6 +62,7 @@ yparse_config_status    (void)
    char        x_in2       [LEN_PATH]  = "";
    char        x_out       [LEN_PATH]  = "";
    char        x_out2      [LEN_PATH]  = "";
+   char        x_numrefs   [LEN_DESC]  = "";
    /*---(master data)--------------------*/
    if      (myPARSE.my_ready   == 'y')            strcpy (x_ready , "ready··");
    if      (myPARSE.my_mode    == YPARSE_AUTO  )  strcpy (x_verbs , "auto···");
@@ -79,10 +80,11 @@ yparse_config_status    (void)
    ystrlcpy (x_in2  , yconv_pad_direct  (x_in , 20, '‡', '@', '*'), LEN_DESC);
    yPARSE_qout_info  (NULL, x_out, NULL, NULL);
    ystrlcpy (x_out2 , yconv_pad_direct  (x_out, 20, '‡', '@', '*'), LEN_DESC);
+   ystrlcpy (x_numrefs, yconv_pad_direct  (myPARSE.my_numrefs, 30, '‡', '.', '*'), LEN_DESC);
    /*---(write output)-------------------*/
-   sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s  Ï",
+   sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s  å%-30.30sæ  Ï",
          myPARSE.my_ready, x_ready, myPARSE.my_mode, x_verbs, x_ver, myPARSE.my_reusing, x_reuse,
-         x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill);
+         x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill, x_numrefs);
    /*---(complete)-----------------------*/
    return yparse_print;
 }

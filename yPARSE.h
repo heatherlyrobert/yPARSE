@@ -86,8 +86,8 @@ char        yPARSE_force            (void);
 
 
 /*===[[ yPARSE_config.c ]]====================================================*/
-char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
-char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill);
+char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
+char        yPARSE_reconfig         (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
 /*········´ ´················DONE·´ ´·········································*/
 
 
