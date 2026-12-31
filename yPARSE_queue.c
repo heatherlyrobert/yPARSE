@@ -146,7 +146,7 @@ yparse_queue_init       (tQUEUE *a_queue, char a_dir, char a_label [LEN_SHORT])
 static void      o___ACCESS__________________o (void) {;};
 
 char
-yparse_queue__defense   (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL])
+yparse_queue_defense    (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL])
 {
    /*---(locals)-----------+-----------+-*/
    char        rce         =  -10;
@@ -250,7 +250,7 @@ yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense (a_queue, '<', NULL);
+   rc = yparse_queue_defense (a_queue, '<', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -358,7 +358,7 @@ yparse_queue_close      (tQUEUE *a_queue)
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense (a_queue, '>', NULL);
+   rc = yparse_queue_defense (a_queue, '>', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -406,9 +406,95 @@ yparse_queue_close      (tQUEUE *a_queue)
 
 
 /*====================------------------------------------====================*/
-/*===----                   data structure primatives                  ----===*/
+/*===----                      variadic support                        ----===*/
 /*====================------------------------------------====================*/
-static void      o___PRIMATIVE_______________o (void) {;};
+static void      o___VARIADIC________________o (void) {;};
+
+char
+yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE], char *r_temp)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   char        x_speclist  [LEN_TITLE] = "";
+   char        x_temp      =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
+   /*---(default)------------------------*/
+   if (r_speclist != NULL)  strcpy (r_speclist, "");
+   if (r_temp     != NULL)  *r_temp = '-';
+   /*---(defense)------------------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
+   --rce;  if (a_verb  == NULL || a_verb  [0] == '\0') {
+      YPARSE_NOISY  yURG_err     ('f', "%s was provided a null/empty verb", a_label);
+      rc = yparse_queue_purge   (a_queue);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
+   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
+   /*---(search for handler)-------------*/
+   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
+   /*---(check existing handler)---------*/
+   --rce;  if (rc >= 0)  {
+      if (a_speclist == NULL) {
+         DEBUG_YPARSE   yLOG_note    ("using existing verb and speclist");
+      } else {
+         DEBUG_YPARSE   yLOG_note    ("using existing verb BUT NEW speclist");
+         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
+         DEBUG_YPARSE   yLOG_value   ("max"       , rc);
+         if (rc >= 0) {
+            ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
+         } else {
+            YPARSE_NOISY  yURG_err     ('f', "%s can not update verb å%sæ speclist", a_label, a_verb);
+            rc = yparse_queue_purge   (a_queue);
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
+      }
+   }
+   /*---(create a temp handler)----------*/
+   else {
+      DEBUG_YPARSE   yLOG_note    ("must create a temporary haudler");
+      x_temp = 'y';
+      rc = yparse_handler_temp (a_verb, a_speclist);
+      DEBUG_YPARSE   yLOG_value   ("temp"      , rc);
+      if (rc >= 0) {
+         ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
+      } else {
+         YPARSE_NOISY  yURG_err     ('f', "%s can not create temp verb å%sæ", a_label, a_verb);
+         if (x_temp == 'y')   yparse_handler_remove (a_verb);
+         rc = yparse_queue_purge   (a_queue);
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(handle trouble)-----------------*/
+   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
+   DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
+   --rce;  if (rc < 0)  {
+      YPARSE_NOISY  yURG_err     ('f', "%s can not find or create temp verb å%sæ", a_label, a_verb);
+      rc = yparse_queue_purge   (a_queue);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(check speclist)-----------------*/
+   DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
+   --rce;  if (x_speclist  == NULL || x_speclist  [0] == '\0') {
+      YPARSE_NOISY  yURG_err     ('f', "verb provided a null/empty speclist");
+      if (x_temp == 'y')   yparse_handler_remove (a_verb);
+      rc = yparse_queue_purge   (a_queue);
+      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   /*---(save-back)----------------------*/
+   if (r_speclist != NULL)  ystrlcpy (r_speclist, x_speclist, LEN_TITLE);
+   if (r_temp     != NULL)  *r_temp = x_temp;
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
 
 char
 yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
@@ -548,7 +634,7 @@ yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD])
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´', NULL);
+   rc = yparse_queue_defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -620,7 +706,7 @@ yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD])
    /*---(default)------------------------*/
    if (r_data != NULL)  strcpy (r_data, "");
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´', NULL);
+   rc = yparse_queue_defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
@@ -671,6 +757,34 @@ yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD])
    return 1;
 }
 
+char
+yparse_queue_end        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_temp)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   /*---(header)-------------------------*/
+   DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
+   /*---(remove temp verb)---------------*/
+   DEBUG_YPARSE   yLOG_char    ("x_temp"    , a_temp);
+   if (a_temp == 'y') {
+      DEBUG_YPARSE   yLOG_note    ("must remove temp verb");
+      rc = yparse_handler_remove (a_verb);
+      DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
+      --rce;  if (rc < 0)  {
+         YPARSE_NOISY  yURG_err     ('f', "%s cound not remove temp verb å%sæ", a_label, a_verb);
+         rc = yparse_queue_purge   (a_queue);
+         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+      /*---(update queue)----------------*/
+      a_queue->qu_iverb = -1;
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
 
 
 /*====================------------------------------------====================*/
@@ -682,7 +796,7 @@ char
 yparse_queue_count      (tQUEUE *a_queue)
 {
    char        rc          =    0;
-   rc = yparse_queue__defense   (a_queue, '´', NULL);
+   rc = yparse_queue_defense   (a_queue, '´', NULL);
    if (rc < 0)  return rc;
    return a_queue->qu_count;
 }
@@ -703,7 +817,7 @@ yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_fie
    if (r_data  != NULL)  strcpy (r_data , "");
    if (d_entry != NULL)  ystrlcpy (d_entry, yparse_queue_empty (), LEN_FULL);
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´', NULL);
+   rc = yparse_queue_defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);

@@ -206,6 +206,27 @@ yparse_config__numrefs  (char c_numrefs [LEN_HUND])
 }
 
 char
+yparse_config_refcheck  (char a_numrefs [LEN_TITLE])
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   int         x_len       =    0;
+   int         i           =    0;
+   /*---(prepare)------------------------*/
+   if (a_numrefs == NULL)  return 0;
+   x_len = strlen (a_numrefs);
+   /*---(walk string)--------------------*/
+   --rce;  for (i = 0; i < x_len; ++i) {
+      if (a_numrefs [i] == '\0')                               return rce;
+      if (a_numrefs [i] == '-')                                continue;
+      if (a_numrefs [i] == '·')                                continue;
+      if (strchr (myPARSE.my_numrefs, a_numrefs [i]) == NULL)  return rce;
+   }
+   /*---(complete)-----------------------*/
+   return 0;
+}
+
+char
 yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND])
 {
    /*---(locals)-----------+-----+-----+-*/

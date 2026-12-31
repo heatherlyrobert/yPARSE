@@ -258,15 +258,17 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
       return rce;
    }
    DEBUG_YPARSE  yLOG_info    ("a_speclist", a_speclist);
-   /*---(get available)------------------*/
-   x_avail = yparse_queue_count (&G_qin);
-   DEBUG_YPARSE  yLOG_value   ("x_avail"   , x_avail);
-   if (r_avail != NULL)  *r_avail = x_avail;
-   sprintf (x_numrefs, "%*.*s", x_avail, x_avail, "------------------------------");
    /*---(get asked)----------------------*/
    x_asked = strlen (a_speclist);
    DEBUG_YPARSE  yLOG_value   ("x_asked"   , x_asked);
    if (r_asked != NULL)  *r_asked = x_asked;
+   /*---(format numrefs)-----------------*/
+   sprintf (x_numrefs, "%*.*s", x_asked, x_asked, "------------------------------");
+   DEBUG_YPARSE  yLOG_value   ("x_numrefs" , x_numrefs);
+   /*---(get available)------------------*/
+   x_avail = yparse_queue_count (&G_qin);
+   DEBUG_YPARSE  yLOG_value   ("x_avail"   , x_avail);
+   if (r_avail != NULL)  *r_avail = x_avail;
    /*---(check speclist)-----------------*/
    --rce;  if (x_asked < 1 || x_asked >= LEN_TITLE) {
       x_fail = x_avail;
@@ -373,77 +375,16 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    char        rce         =  -10;
    char        rc          =    0;
    va_list     x_vlist;
-   char        x_verb      [LEN_LABEL] = "";
    char        x_speclist  [LEN_TITLE] = "";
    char        x_temp      =  '-';
-   char        x_left      =    0;
    char        x_asked, x_avail, x_pass, x_skip, x_fail;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   --rce;  if (a_verb  == NULL || a_verb  [0] == '\0') {
-      YPARSE_NOISY  yURG_err     ('f', "scanf was provided a null/empty verb");
-      rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
-   DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
-   /*---(search for handler)-------------*/
-   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-   DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
-   /*---(check existing handler)---------*/
-   --rce;  if (rc >= 0)  {
-      if (a_speclist == NULL) {
-         DEBUG_YPARSE   yLOG_note    ("using existing verb and speclist");
-      } else {
-         DEBUG_YPARSE   yLOG_note    ("using existing verb BUT NEW speclist");
-         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
-         DEBUG_YPARSE   yLOG_value   ("max"       , rc);
-         if (rc >= 0) {
-            ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
-         } else {
-            YPARSE_NOISY  yURG_err     ('f', "scanf can not update verb å%sæ speclist", a_verb);
-            if (x_temp == 'y')   yparse_handler_remove (a_verb);
-            rc = yparse_queue_purge   (&G_qin);
-            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-            return rce;
-         }
-      }
-   }
-   /*---(create a temp handler)----------*/
-   else {
-      DEBUG_YPARSE   yLOG_note    ("must create a temporary haudler");
-      rc = yparse_handler_temp (a_verb, a_speclist);
-      DEBUG_YPARSE   yLOG_value   ("temp"      , rc);
-      if (rc >= 0) {
-         ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
-      } else {
-         YPARSE_NOISY  yURG_err     ('f', "scanf can not create temp verb å%sæ", a_verb);
-         if (x_temp == 'y')   yparse_handler_remove (a_verb);
-         rc = yparse_queue_purge   (&G_qin);
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      x_temp = 'y';
-   }
-   /*---(handle trouble)-----------------*/
-   DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
-   DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
-   --rce;  if (rc < 0)  {
-      YPARSE_NOISY  yURG_err     ('f', "scanf can not find or create temp verb å%sæ", a_verb);
-      rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check speclist)-----------------*/
-   DEBUG_YPARSE   yLOG_point   ("x_speclist", x_speclist);
-   --rce;  if (x_speclist  == NULL || x_speclist  [0] == '\0') {
-      YPARSE_NOISY  yURG_err     ('f', "verb provided a null/empty speclist");
-      if (x_temp == 'y')   yparse_handler_remove (a_verb);
-      rc = yparse_queue_purge   (&G_qin);
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+   rc = yparse_queue_beg (&G_qin, "scanf", a_verb, a_speclist, x_speclist, &x_temp);
+   DEBUG_YPARSE  yLOG_value   ("beg"       , rc);
+   --rce; if (rc < 0) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
    /*---(full verb in queue)-------------*/
@@ -457,10 +398,10 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
       return rce;
    }
    /*---(create variadic)----------------*/
-   va_start (x_vlist, x_speclist);
+   va_start (x_vlist, r_numrefs);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   rc = yparse_in_variadic (x_speclist, x_vlist, r_numrefs, &x_asked, &x_avail, &x_pass, &x_skip, &x_fail);
+   rc = yparse_in_variadic  (x_speclist, x_vlist, r_numrefs, &x_asked, &x_avail, &x_pass, &x_skip, &x_fail);
    DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
    yparse_verb_stats (a_verb, 'r', x_asked, x_avail, x_pass, x_skip, x_fail, r_numrefs);
    --rce;  if (rc < 0)  {
@@ -473,26 +414,11 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    va_end (x_vlist);
    DEBUG_YPARSE   yLOG_note    ("va_end successful");
    /*---(remove temp verb)---------------*/
-   DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
-   if (x_temp == 'y') {
-      DEBUG_YPARSE   yLOG_note    ("must remove temp verb");
-      rc = yparse_handler_remove (a_verb);
-      DEBUG_YPARSE   yLOG_value   ("remove"    , rc);
-      --rce;  if (rc < 0)  {
-         YPARSE_NOISY  yURG_err     ('f', "scanf cound not remove temp verb å%sæ", a_verb);
-         rc = yparse_queue_purge   (&G_qin);
-         DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(update queue)----------------*/
-      G_qin.qu_iverb = -1;
-   }
-   /*---(check for left-overs)-----------*/
-   x_left = yparse_queue_count (&G_qin);
-   DEBUG_YPARSE  yLOG_value   ("x_left"    , x_left);
-   --rce;  if (x_left > 0) {
-      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
-      return RC_WARNING;
+   rc = yparse_queue_end (&G_qin, "scanf", a_verb, x_temp);
+   DEBUG_YPARSE  yLOG_value   ("end"       , rc);
+   --rce; if (rc < 0) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
    }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);

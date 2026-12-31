@@ -171,7 +171,6 @@ char        yPARSE_columns          (int c, char a_speclist [LEN_TITLE], char a_
 char        yPARSE_footer           (int c);
 
 
-char        yPARSE_write            (int *r_nused, int *r_ncurr);
 char        yPARSE_dump             (int *r_nused, int *r_ncurr);
 
 char        yPARSE_read             (int *r_nfull, int *r_nused, int *r_ncurr, char r_verb [LEN_LABEL]);
@@ -207,12 +206,12 @@ char        yPARSE_qout_info         (char r_label [LEN_SHORT], char r_loc [LEN_
 
 
 /*---(yPARSE_out.c)---------*/
-char        yPARSE_pushverb         (char a_verb [LEN_LABEL]);
-char        yPARSE_pushval          (double  a_val);
-char        yPARSE_pushstr          (char a_str [LEN_RECD]);
-char        yPARSE_pushchar         (uchar   a_val);
-char        yPARSE_pushint          (llong   a_val);
-char        yPARSE_pushfloat        (double  a_val);
+/*> char        yPARSE_pushverb         (char a_verb [LEN_LABEL]);                    <*/
+/*> char        yPARSE_pushval          (double  a_val);                              <*/
+/*> char        yPARSE_pushstr          (char a_str [LEN_RECD]);                      <*/
+/*> char        yPARSE_pushchar         (uchar   a_val);                              <*/
+/*> char        yPARSE_pushint          (llong   a_val);                              <*/
+/*> char        yPARSE_pushfloat        (double  a_val);                              <*/
 char        yPARSE_spacer           (char a_lines);
 
 char        yPARSE_sect_begin       (char a_verb [LEN_LABEL]);

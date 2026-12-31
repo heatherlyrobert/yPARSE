@@ -234,7 +234,7 @@ static void      o___OUT_____________________o (void) {;}
  *>    va_end (x_vlist);                                                                  <* 
  *>    DEBUG_YPARSE   yLOG_note    ("va_end successful");                                 <* 
  *>    /+---(write)--------------------------+/                                           <* 
- *>    rc = yPARSE_write (NULL, NULL);                                                    <* 
+ *>    rc = yparse_out_write (NULL, NULL);                                                    <* 
  *>    DEBUG_YPARSE   yLOG_value   ("write"     , rc);                                    <* 
  *>    --rce;  if (rc < 0)  {                                                             <* 
  *>       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);                                <* 
@@ -251,59 +251,6 @@ static void      o___OUT_____________________o (void) {;}
 /*===----                      planned interface                       ----===*/
 /*====================------------------------------------====================*/
 static void      o___PLANNED_________________o (void) {;}
-
-char
-yPARSE_vprintf          (int c, char a_verb [LEN_LABEL], ...)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         n           =    0;
-   va_list     x_vlist;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
-   DEBUG_YPARSE  yLOG_value   ("c"         , c);
-   /*---(verb)---------------------------*/
-   DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
-   if (a_verb != NULL) DEBUG_YPARSE  yLOG_info    ("a_verb"    , a_verb);
-   rc = yPARSE_pushverb (a_verb);
-   if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rc);
-      return rc;
-   }
-   /*---(fancy)--------------------------*/
-   DEBUG_YPARSE   yLOG_value   ("iverb"     , G_qout.qu_iverb);
-   if (c >= 0 && G_qout.qu_iverb >= 0) {
-      if (s_last != -1 && G_qout.qu_iverb != s_last)   yparse_fancy_end  (s_count + 1);
-      if (c == 0)  {
-         rc = yparse_fancy_begin (a_verb);
-         s_count = -1;
-      }
-      yparse_fancy_break (c);
-   }
-   /*---(column count)-------------------*/
-   n = yparse_spec_len (&G_qout);
-   DEBUG_YPARSE   yLOG_value   ("ncol"      , n);
-   /*---(call variadic)------------------*/
-   va_start (x_vlist, a_verb);
-   DEBUG_YPARSE   yLOG_note    ("va_start successful");
-   yparse_out_variadic_OLD (x_vlist, n);
-   va_end (x_vlist);
-   /*---(write)--------------------------*/
-   rc = yPARSE_write (NULL, NULL);
-   if (rc < 0)  {
-      DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rc);
-      return rc;
-   }
-   /*---(save)---------------------------*/
-   if (G_qout.qu_iverb != -1) {
-      s_last  = G_qout.qu_iverb;
-      s_count = c;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
-   return 0;
-}
 
 
 

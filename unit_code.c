@@ -161,7 +161,7 @@ yparse_queue_status     (tQUEUE *a_queue)
    }
    DEBUG_YPARSE  yLOG_note    ("requested actual queue");
    /*---(defense)------------------------*/
-   rc = yparse_queue__defense   (a_queue, '´', NULL);
+   rc = yparse_queue_defense   (a_queue, '´', NULL);
    DEBUG_YPARSE  yLOG_value   ("defense"   , rc);
    --rce;  if (rc < 0) {
       strcpy (yparse_print, "(run yPARSE_config and yparse_queue_init first)");
@@ -236,7 +236,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
    /*---(create variadic)----------------*/
    va_start (x_vlist, a_speclist);
    /*---(cycle fields)-------------------*/
-   rc = yparse_out_variadic (a_speclist, x_vlist);
+   rc = yparse_out_variadic (a_speclist, x_vlist, NULL, NULL, NULL, NULL, NULL, NULL);
    --rce;  if (rc < 0)  return rce;
    /*---(destroy variadic)---------------*/
    va_end (x_vlist);

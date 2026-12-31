@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6f"
-#define     P_VERTXT    "finished extraction of numrefs from yPARSE_in_config (unit-tested)"
+#define     P_VERNUM    "0.6g"
+#define     P_VERTXT    "yPARSE_printf now handles numrefs and mostly passes unit-tests"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -235,6 +235,7 @@ char        yparse_config_clear     (void);
 char        yparse_config__delimit  (char c_delim, char c_fill);
 char        yparse_config__verber   (char c_mode, void *f_verber, char c_reusing);
 char        yparse_config__numrefs  (char c_numrefs [LEN_HUND]);
+char        yparse_config_refcheck  (char a_numrefs [LEN_TITLE]);
 char        yparse_config           (char a_1st, char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
 /*········´ ´·········simplifiers·´ ´·········································*/
 char        yPARSE_config           (char c_noisy, char c_mode, void *f_verber, char c_reusing, char c_delim, char c_fill, char c_numrefs [LEN_HUND]);
@@ -280,14 +281,16 @@ char        yparse_queue_purge      (tQUEUE *a_queue);
 char        yparse_queue_reset      (tQUEUE *a_queue);
 char        yparse_queue_init       (tQUEUE *a_queue, char a_dir, char a_label [LEN_SHORT]);
 /*········´ ´··············access·´ ´·········································*/
-char        yparse_queue__defense   (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL]);
+char        yparse_queue_defense    (tQUEUE *a_queue, char a_action, char r_error [LEN_FULL]);
 char        yparse_queue_open       (tQUEUE *a_queue, char a_name [LEN_PATH]);
 char        yparse_queue_close      (tQUEUE *a_queue);
-/*········´ ´·············fieilds·´ ´·········································*/
+/*········´ ´············variadic·´ ´·········································*/
+char        yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE], char *r_temp);
 char        yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 char        yparse_queue_enqueue    (tQUEUE *a_queue, char a_data [LEN_RECD]);
 char        yparse_queue_deverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL]);
 char        yparse_queue_dequeue    (tQUEUE *a_queue, char r_data [LEN_RECD]);
+char        yparse_queue_end        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_temp);
 /*········´ ´··············search·´ ´·········································*/
 char        yparse_queue_count      (tQUEUE *a_queue);
 char        yparse_queue__search    (tQUEUE *a_queue, char a_dir, char a_seq, tFIELD **r_field, char r_data [LEN_RECD], char d_entry [LEN_RECD]);
@@ -371,9 +374,9 @@ char        yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void
 char        yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value, char *r_numref);
 char        yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string, char *r_numref);
 /*········´ ´··············output·´ ´·········································*/
-char        yparse_out_integer      (char a_spec, llong a_val, char r_out [LEN_TITLE]);
-char        yparse_out_float        (char a_spec, double a_val, char r_out [LEN_TITLE]);
-char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char r_out [LEN_RECD]);
+char        yparse_out_integer      (char a_spec, llong a_llong, char a_numref, char r_out [LEN_TITLE]);
+char        yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out [LEN_TITLE]);
+char        yparse_out_string       (char a_spec, char a_string [LEN_RECD], char a_numref, char r_out [LEN_RECD]);
 /*········´ ´···········debugging·´ ´·········································*/
 char*       yparse_spec__entry      (char n);
 char*       yparse_spec_titles      (void);
@@ -417,14 +420,12 @@ char        yparse_out_ucomplete    (char a_fancy);
 /*········´ ´··············shared·´ ´·········································*/
 char        yparse_out__defense     (char a_type);
 /*········´ ´············variadic·´ ´·········································*/
-char        yparse_out_variadic     (char a_speclist [LEN_TITLE], va_list a_vlist);
-char        yparse_out_printf       (char a_type, char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
-char        yPARSE_uprintf          (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], ...);
-/*········´ ´···········aggregate·´ ´·········································*/
-char        yparse__popout          (char *a_item);
-char        yparse_out_aggregate    (void);
+char        yparse_out_variadic     (char a_speclist [LEN_TITLE], va_list a_vlist, char a_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail);
+char        yPARSE_printf           (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_numrefs [LEN_TITLE], ...);
 /*········´ ´··············output·´ ´·········································*/
-char        yPARSE_write            (int *n, int *c);
+/*> char        yparse__popout          (char *a_item);                               <*/
+char        yparse_out_aggregate    (void);
+char        yparse_out_write        (int *n, int *c);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -470,7 +471,7 @@ char*       yparse_verb_totals      (char n);
 
 
 
-char        yparse_out_variadic_OLD (va_list a_vlist, int n);
+/*> char        yparse_out_variadic_OLD (va_list a_vlist, int n);                     <*/
 
 char*       yparse_base__unit       (char *a_question, int a_num);
 
