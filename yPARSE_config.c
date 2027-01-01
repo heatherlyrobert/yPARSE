@@ -56,6 +56,7 @@ yparse_config_clear     (void)
    myPARSE.my_ready   = '-';
    myPARSE.my_extras  = '-';
    strcpy (myPARSE.my_numrefs, "");
+   myPARSE.my_fancy   = '-';
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);
    return 0;
 }
@@ -197,7 +198,8 @@ yparse_config__numrefs  (char c_numrefs [LEN_HUND])
          return rce;
       }
       YPARSE_NOISY  yURG_msg     ('-', "will ALLOW specific suffix reference markers on numbers");
-      ystrlcpy (myPARSE.my_numrefs, c_numrefs, LEN_HUND);
+      ystrlcpy (myPARSE.my_numrefs, "á"      , LEN_HUND);
+      ystrlcat (myPARSE.my_numrefs, c_numrefs, LEN_HUND);
    }
    DEBUG_YPARSE  yLOG_info    ("my_numrefs", myPARSE.my_numrefs);
    /*---(complete)-----------------------*/

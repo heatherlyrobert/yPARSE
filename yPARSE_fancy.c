@@ -129,7 +129,7 @@ yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE],
    DEBUG_YPARSE   yLOG_point   ("a_basename", a_basename);
    if (a_basename   != NULL) {
       DEBUG_YPARSE   yLOG_info    ("a_basename", a_basename);
-      rc = yPARSE_uprintf  ("#]", "TO", "program", a_basename);
+      rc = yPARSE_printf  ("#]", "TO", NULL, "program", a_basename);
       DEBUG_YPARSE   yLOG_value   ("program"   , rc);
    }
    /*---(version)------------------------*/
@@ -140,26 +140,26 @@ yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE],
       DEBUG_YPARSE   yLOG_point   ("a_vertxt"  , a_vertxt);
       if (a_vertxt      != NULL)  ystrlcpy  (t, a_vertxt, LEN_HUND);
       DEBUG_YPARSE   yLOG_info    ("vertxt"    , t);
-      rc = yPARSE_uprintf  ("#]", "TOO" , "version", s, t);
+      rc = yPARSE_printf  ("#]", "TOO" , NULL, "version", s, t);
       DEBUG_YPARSE   yLOG_value   ("version"   , rc);
    }
    /*---(one-line)-----------------------*/
    DEBUG_YPARSE   yLOG_point   ("a_oneline" , a_oneline);
    if (a_oneline    != NULL) {
-      rc = yPARSE_uprintf ("#]", "TO"  , "oneline", a_oneline);
+      rc = yPARSE_printf ("#]", "TO"  , NULL, "oneline", a_oneline);
       DEBUG_YPARSE   yLOG_value   ("oneline"   , rc);
    }
    /*---(output file)--------------------*/
    DEBUG_YPARSE   yLOG_point   ("qu_loc"     , G_qout.qu_loc);
    if (G_qout.qu_loc != NULL) {
       DEBUG_YPARSE   yLOG_info    ("qu_loc"     , G_qout.qu_loc);
-      rc = yPARSE_uprintf ("#]", "TO"  , "filename", G_qout.qu_loc);
+      rc = yPARSE_printf ("#]", "TO"  , NULL, "filename", G_qout.qu_loc);
       DEBUG_YPARSE   yLOG_value   ("file"      , rc);
    }
    DEBUG_YPARSE   yLOG_point   ("a_content" , a_content);
    if (a_content    != NULL) {
       DEBUG_YPARSE   yLOG_info    ("a_content" , a_content);
-      rc = yPARSE_uprintf ("#]", "TO"  , "content" , a_content);
+      rc = yPARSE_printf ("#]", "TO"  , NULL, "content" , a_content);
       DEBUG_YPARSE   yLOG_value   ("content"   , rc);
    }
    /*---(timestamp)----------------------*/
@@ -169,18 +169,18 @@ yPARSE_header           (char a_basename [LEN_LABEL], char a_vernum [LEN_TERSE],
    DEBUG_YPARSE   yLOG_info    ("stamp"     , s);
    strftime (t, LEN_HUND, "%Y-%b-%d (%a) %H:%M%P", x_broke);
    DEBUG_YPARSE   yLOG_info    ("english"   , t);
-   rc = yPARSE_uprintf ("#]", "TOO"  , "written"  , s, t);
+   rc = yPARSE_printf ("#]", "TOO"  , NULL, "written"  , s, t);
    DEBUG_YPARSE   yLOG_value   ("written"   , rc);
    /*---(host/pid)-----------------------*/
    gethostname (s, LEN_HUND);
    DEBUG_YPARSE   yLOG_info    ("host"      , s);
-   rc = yPARSE_uprintf ("#]", "TOi"  , "machine", s, getpid ());
+   rc = yPARSE_printf ("#]", "TOi"  , NULL, "machine", s, getpid ());
    DEBUG_YPARSE   yLOG_value   ("machine"   , rc);
    /*---(cmdline)------------------------*/
    DEBUG_YPARSE   yLOG_point   ("a_cmdline" , a_cmdline);
    if (a_cmdline != NULL) {
       DEBUG_YPARSE   yLOG_info    ("a_cmdline" , a_cmdline);
-      rc = yPARSE_uprintf  ("#]", "TO", "cmdline"  , a_cmdline);
+      rc = yPARSE_printf  ("#]", "TO", NULL, "cmdline"  , a_cmdline);
       DEBUG_YPARSE   yLOG_value   ("cmdline"   , rc);
    }
    /*---(call for more)------------------*/

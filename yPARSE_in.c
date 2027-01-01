@@ -242,6 +242,7 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
    uchar      *x_string    = NULL;
    char        x_numref    =  '-';
    char        x_numrefs   [LEN_TITLE] = "";
+   char        x_refmask   =  '-';
    /*---(header)-------------------------*/
    DEBUG_YPARSE  yLOG_enter   (__FUNCTION__);
    /*---(default)------------------------*/
@@ -305,19 +306,19 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
       /*---(handle integers)-------------*/
       if      (x_cat == 'n') {
          x_llong   = va_arg (a_vlist, llong*);
-         rc = yparse_in_integer  (x_spec, x_field, x_llong, &x_numref);
+         rc = yparse_in_integer  (x_spec, x_field, x_refmask, x_llong, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("integer"   , rc);
       }
       /*---(handle floats)---------------*/
       else if (x_cat == 'f') {
          x_double   = va_arg (a_vlist, double*);
-         rc = yparse_in_float    (x_spec, x_field, x_double, &x_numref);
+         rc = yparse_in_float    (x_spec, x_field, x_refmask, x_double, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("float"     , rc);
       }
       /*---(handle strings)--------------*/
       else if (x_cat == 's') {
          x_string   = va_arg (a_vlist, char*);
-         rc = yparse_in_string   (x_spec, x_field, x_string, &x_numref);
+         rc = yparse_in_string   (x_spec, x_field, x_refmask, x_string, &x_numref);
          DEBUG_YPARSE  yLOG_value   ("string"    , rc);
       }
       /*---(handle illegal cat)----------*/

@@ -143,7 +143,7 @@ char        yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [L
 /*===[[ yPARSE_out.c ]]=======================================================*/
 /*········´ ´···············file··´ ´·········································*/
 char        yPARSE_out_config       (char a_file [LEN_PATH], char c_fancy, char a_fullpath [LEN_HUND], char a_formal [LEN_HUND], char a_purpose [LEN_HUND], char a_vernum [LEN_TERSE], char a_vertxt [LEN_HUND], char a_cmdline [LEN_FULL], char a_title [LEN_HUND], char a_labels [LEN_RECD], char a_sizing [LEN_RECD], char a_context [LEN_RECD]);
-char        yPARSE_out_complete     (char a_fancy, int a_count, int a_total);
+char        yPARSE_out_complete     (int a_count, int a_total);
 /*········´ ´·····················´ ´·········································*/
 
 
@@ -220,7 +220,7 @@ char        yPARSE_sect_end         (int c);
 
 
 char*       yPARSE_verb             (int a_num);
-char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_RECD], char a_desc [LEN_DESC]);
+char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_refmask [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC]);
 
 char        yPARSE_outclear         (void);
 char*       yPARSE_outrecd          (void);

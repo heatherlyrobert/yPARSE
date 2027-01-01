@@ -62,6 +62,7 @@ yparse_config_status    (void)
    char        x_in2       [LEN_PATH]  = "";
    char        x_out       [LEN_PATH]  = "";
    char        x_out2      [LEN_PATH]  = "";
+   char        x_fancy     [LEN_TERSE] = "´······";
    char        x_numrefs   [LEN_DESC]  = "";
    /*---(master data)--------------------*/
    if      (myPARSE.my_ready   == 'y')            strcpy (x_ready , "ready··");
@@ -75,6 +76,10 @@ yparse_config_status    (void)
    if      (myPARSE.my_verber != NULL)  strcpy (x_ver , "SET");
    if      (myPARSE.my_fill   == YPARSE_FILL)   strcpy (x_fill, "fill··");
    else if (myPARSE.my_fill   == YPARSE_PACK)   strcpy (x_fill, "pack··");
+   if      (myPARSE.my_fancy  == '´')           strcpy (x_fancy, "little·");
+   else if (myPARSE.my_fancy  == 'r')           strcpy (x_fancy, "recd···");
+   else if (myPARSE.my_fancy  == 'h')           strcpy (x_fancy, "header·");
+   else if (myPARSE.my_fancy  == '*')           strcpy (x_fancy, "full···");
    /*---(file data)----------------------*/
    yPARSE_qin_info   (NULL, x_in , NULL, NULL, NULL, NULL);
    ystrlcpy (x_in2  , yconv_pad_direct  (x_in , 20, '‡', '@', '*'), LEN_DESC);
@@ -82,9 +87,9 @@ yparse_config_status    (void)
    ystrlcpy (x_out2 , yconv_pad_direct  (x_out, 20, '‡', '@', '*'), LEN_DESC);
    ystrlcpy (x_numrefs, yconv_pad_direct  (myPARSE.my_numrefs, 30, '‡', '.', '*'), LEN_DESC);
    /*---(write output)-------------------*/
-   sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s  å%-30.30sæ  Ï",
+   sprintf (yparse_print, "%c/%-7.7s  %c/%-7.7s  verber %-3.3s  %c/%-7.7s  ·inå%-20.20sæ  outå%-20.20sæ  %c/%-10.10s %c/%-6.6s %c/%-7.7s  å%-30.30sæ  Ï",
          myPARSE.my_ready, x_ready, myPARSE.my_mode, x_verbs, x_ver, myPARSE.my_reusing, x_reuse,
-         x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill, x_numrefs);
+         x_in2, x_out2, myPARSE.my_deltype, x_del, myPARSE.my_fill, x_fill, myPARSE.my_fancy, x_fancy, x_numrefs);
    /*---(complete)-----------------------*/
    return yparse_print;
 }
@@ -449,23 +454,23 @@ yparse_mock_handler     (int n, uchar *a_verb, char a_exist, void *a_handler)
    ystrlcpy (s_verb, a_verb, LEN_USER);
    if      (strcmp (a_verb, "tiny"    ) == 0) {
       rc = yPARSE_scanf  (a_verb, "i"         , NULL, s_int);
-      yPARSE_uprintf ("tiny"     , "i"         , *s_int);
+      yPARSE_printf ("tiny"     , "i"         , NULL, *s_int);
    }
    else if (strcmp (a_verb, "small"   ) == 0) {
       rc = yPARSE_scanf  (a_verb, "TL"        , NULL, s_terse, s_label);
-      yPARSE_uprintf ("small"    , "TL"        , s_terse, s_label);
+      yPARSE_printf ("small"    , "TL"        , NULL, s_terse, s_label);
    }
    else if (strcmp (a_verb, "medium"  ) == 0) {
       rc = yPARSE_scanf  (a_verb, "TidcO"     , NULL, s_terse, s_int, s_double, s_char, s_string);
-      yPARSE_uprintf ("medium"   , "TidcO"     , s_terse, *s_int, *s_double, *s_char, s_string);
+      yPARSE_printf ("medium"   , "TidcO"     , NULL, s_terse, *s_int, *s_double, *s_char, s_string);
    }
    else if (strcmp (a_verb, "large"   ) == 0) {
       rc = yPARSE_scanf  (a_verb, "LTfdcileLO", NULL, s_label, s_terse, s_float, s_double, s_char, s_int, s_long, s_exp, s_desc, s_string);
-      yPARSE_uprintf ("large"    , "LTfdcileLO", s_label, s_terse, *s_float, *s_double, *s_char, *s_int, *s_long, *s_exp, s_desc, s_string);
+      yPARSE_printf ("large"    , "LTfdcileLO", NULL, s_label, s_terse, *s_float, *s_double, *s_char, *s_int, *s_long, *s_exp, s_desc, s_string);
    }
    else if (strcmp (a_verb, "sample"  ) == 0) {
       rc = yPARSE_scanf  (a_verb, "LifcO"     , NULL, s_label, s_int, s_float, s_char, s_desc);
-      yPARSE_uprintf ("sample"   , "LifcO"     , s_label, *s_int, *s_float, *s_char, s_desc);
+      yPARSE_printf ("sample"   , "LifcO"     , NULL, s_label, *s_int, *s_float, *s_char, s_desc);
    }
    else {
       rc = -100;
@@ -487,8 +492,8 @@ yparse_mock_verber      (void)
 char
 yparse_mock_header      (void)
 {
-   yPARSE_uprintf  ("#]", "TcOO" , "control", 'y', "0.6w", "testing integration");
-   yPARSE_uprintf  ("#]", "TO"   , "format" , "mimecat");
+   yPARSE_printf  ("#]", "TcOO" , NULL, "control", 'y', "0.6w", "testing integration");
+   yPARSE_printf  ("#]", "TO"   , NULL, "format" , "mimecat");
    return 0;
 }
 

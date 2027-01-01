@@ -615,62 +615,54 @@ yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out
 static void      o___INPUT___________________o (void) {;};
 
 char
-yparse_in_numref        (char a_numrefs [LEN_HUND], char b_field [LEN_TITLE])
+yparse_in_numref        (char a_cat, char a_spec, char a_refmask, char b_field [LEN_TITLE], char *r_ref)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    int         l           =    0;
    char        x_ch        =  '-';
    char       *p           = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_YPARSE yLOG_senter  (__FUNCTION__);
-   /*---(defense numrefs)----------------*/
-   DEBUG_YPARSE yLOG_spoint  (a_numrefs);
-   --rce;  if (a_numrefs == NULL) {
-      DEBUG_YPARSE yLOG_sexitr  (__FUNCTION__, rce);
-      return '-';
+   /*---(default)-----------------------*/
+   if (r_ref  != NULL)  *r_ref   = '-';
+   /*---(defense)-----------------------*/
+   --rce;  if (a_cat     == 0)              return rce;
+   --rce;  if (a_spec    == 0)              return rce;
+   --rce;  if (a_refmask == 0)              return rce;
+   --rce;  if (b_out     == NULL)           return rce;
+   /*---(clean-up)----------------------*/
+   if (strchr ("-·² ", a_refmask) != NULL)  return 0;
+   /*---(quick-out)---------------------*/
+   if (b_out [0] == '\0')                   return 0;
+   --rce;  if (myPARSE.my_numrefs [0] == '\0') {
+      if (a_refmask != '-')  return rce;
+      return 0;
    }
-   DEBUG_YPARSE yLOG_snote   (a_numrefs);
-   /*---(quick-out)----------------------*/
-   l = strlen (a_numrefs);
-   DEBUG_YPARSE yLOG_sint    (l);
-   if (l <  1)  {
-      DEBUG_YPARSE yLOG_sexit   (__FUNCTION__);
-      return '-';
+   /*---(no-go spec types)--------------*/
+   --rce;  if (a_cat     == 's') {
+      if (a_refmask != '-')  return rce;
+      return  0;
    }
-   /*---(defense field)------------------*/
-   DEBUG_YPARSE yLOG_spoint  (b_field);
-   --rce;  if (b_field == NULL) {
-      DEBUG_YPARSE yLOG_sexitr  (__FUNCTION__, rce);
-      return '-';
+   --rce;  if (strchr ("cemb", a_spec) != NULL) {
+      if (a_refmask != '-')  return rce;
+      return 0;
    }
-   DEBUG_YPARSE yLOG_snote   (b_field);
-   /*---(quick-out)----------------------*/
+   /*---(get last character)-------------*/
    l = strlen (b_field);
-   DEBUG_YPARSE yLOG_sint    (l);
-   if (l <= 1)  {
-      DEBUG_YPARSE yLOG_sexit   (__FUNCTION__);
-      return '-';
-   }
-   /*---(match possible)-----------------*/
    x_ch  = b_field [l - 1];
-   DEBUG_YPARSE yLOG_schar   (x_ch);
-   p = strchr (a_numrefs, x_ch);
-   DEBUG_YPARSE yLOG_spoint  (p);
-   if (p == NULL) {
-      DEBUG_YPARSE yLOG_sexit   (__FUNCTION__);
-      return '-';
-   }
+   /*---(check that legal)---------------*/
+   p = strchr (myPARSE.my_numrefs, x_ch);
+   if (p == NULL)    return 0;
+   /*---(save-back)----------------------*/
+   if (r_ref  != NULL)  *r_ref = x_ch;
    /*---(update field)-------------------*/
    b_field [l - 1] = '\0';
    ystrltrim (b_field, ySTR_BOTH, LEN_TITLE);
    /*---(complete)-----------------------*/
-   DEBUG_YPARSE yLOG_sexit   (__FUNCTION__);
-   return x_ch;
+   return RC_POSITIVE;
 }
 
 char
-yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value, char *r_numref)
+yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], char a_refmask, void *r_value, char *r_numref)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -737,10 +729,13 @@ yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value, c
       return rce;
    }
    /*---(check for numref)---------------*/
-   if (x_save != 'c') {
-      x_ref = yparse_in_numref (myPARSE.my_numrefs, x_field);
-      DEBUG_YPARSE yLOG_value   ("numrefs"   , x_ref);
+   rc = yparse_in_numref ('n', a_spec, a_refmask, x_field, &x_ref);
+   DEBUG_YPARSE yLOG_value   ("numrefs"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
    }
+   DEBUG_YPARSE yLOG_char    ("x_ref"     , x_ref);
    /*---(check length)-------------------*/
    l = strlen (x_field);
    DEBUG_YPARSE yLOG_value   ("l"         , l);
@@ -784,7 +779,7 @@ yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], void *r_value, c
 }
 
 char
-yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value, char *r_numref)
+yparse_in_float         (char a_spec, char a_field [LEN_TITLE], char a_refmask, void *r_value, char *r_numref)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -844,10 +839,13 @@ yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value, c
       return rce;
    }
    /*---(check for numref)---------------*/
-   if (strchr ("emb", a_spec) == NULL) {
-      x_ref = yparse_in_numref (myPARSE.my_numrefs, x_field);
-      DEBUG_YPARSE yLOG_value   ("numrefs"   , x_ref);
+   rc = yparse_in_numref ('f', a_spec, a_refmask, x_field, &x_ref);
+   DEBUG_YPARSE yLOG_value   ("numrefs"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
    }
+   DEBUG_YPARSE yLOG_char    ("x_ref"     , x_ref);
    /*---(check length)-------------------*/
    l = strlen (x_field);
    DEBUG_YPARSE yLOG_value   ("l"         , l);
@@ -882,7 +880,7 @@ yparse_in_float         (char a_spec, char a_field [LEN_TITLE], void *r_value, c
 }
 
 char
-yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string, char *r_numref)
+yparse_in_string        (char a_spec, char a_field [LEN_RECD], char a_refmask, void *r_string, char *r_numref)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -935,6 +933,14 @@ yparse_in_string        (char a_spec, char a_field [LEN_RECD], void *r_string, c
    DEBUG_YPARSE   yLOG_info    ("unstored"  , x_field);
    ystrlmark (x_field, ySTR_HEATH, LEN_RECD);
    DEBUG_YPARSE   yLOG_info    ("marked"    , x_field);
+   /*---(check for numref)---------------*/
+   rc = yparse_in_numref ('s', a_spec, a_refmask, x_field, &x_ref);
+   DEBUG_YPARSE yLOG_value   ("numrefs"   , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE yLOG_char    ("x_ref"     , x_ref);
    /*---(check length)-------------------*/
    l = strlen (x_field);
    DEBUG_YPARSE   yLOG_value   ("l"         , l);
@@ -989,19 +995,56 @@ static void      o___OUTPUT__________________o (void) {;};
  *> }                                                                                 <*/
 
 char
-yparse_out__addref      (char a_numref, char b_out [LEN_TITLE])
+yparse_out_numref       (char a_cat, char a_spec, char a_refmask, char a_numref, char b_out [LEN_TITLE])
 {
-   char        x_numref    [LEN_SHORT] = "";
-   if (strcmp (myPARSE.my_numrefs, "") != 0) {
-      sprintf (x_numref, "%c", a_numref);
-      if (a_numref == '-') ystrlcat (b_out, " "     , LEN_TITLE);
-      else                 ystrlcat (b_out, x_numref, LEN_TITLE);
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        x_numref    [LEN_SHORT] = "á";
+   char       *p           = NULL;
+   /*---(defense)-----------------------*/
+   --rce;  if (a_cat     == 0)              return rce;
+   --rce;  if (a_spec    == 0)              return rce;
+   --rce;  if (a_numref  == 0)              return rce;
+   --rce;  if (a_refmask == 0)              return rce;
+   --rce;  if (b_out     == NULL)           return rce;
+   /*---(clean-up)----------------------*/
+   if (strchr ("-·² ", a_numref)  != NULL)  a_numref  = '-';
+   if (strchr ("-·² ", a_refmask) != NULL)  a_refmask = '-';
+   /*---(quick-out)---------------------*/
+   if (b_out [0] == '\0')                   return 0;
+   --rce;  if (myPARSE.my_numrefs [0] == '\0') {
+      if (a_numref  != '-')  return rce;
+      if (a_refmask != '-')  return rce;
+      return 0;
    }
-   return 0;
+   /*---(test legality)------------------*/
+   if (a_numref == '-' && a_refmask == '-') return 0;
+   --rce;  if (a_numref != '-' && a_refmask == '-') return rce;
+   /*---(no-go spec types)--------------*/
+   --rce;  if (a_cat     == 's') {
+      if (a_numref  != '-')  return rce;
+      if (a_refmask != '-')  return rce;
+      return  0;
+   }
+   --rce;  if (strchr ("cemb", a_spec) != NULL) {
+      if (a_numref  != '-')  return rce;
+      if (a_refmask != '-')  return rce;
+      return 0;
+   }
+   /*---(check numref)-------------------*/
+   --rce;  if (a_numref != '-') {
+      p = strchr (myPARSE.my_numrefs, a_numref);
+      if (p == NULL)                       return rce;
+      sprintf (x_numref, "%c", a_numref);
+   }
+   /*---(contatinate)------------------+-*/
+   ystrlcat (b_out, x_numref, LEN_TITLE);
+   /*---(complete)---------------------+-*/
+   return RC_POSITIVE;
 }
 
 char
-yparse_out_integer      (char a_spec, llong a_llong, char a_numref, char r_out [LEN_TITLE])
+yparse_out_integer      (char a_spec, llong a_llong, char a_refmask, char a_numref, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1063,9 +1106,13 @@ yparse_out_integer      (char a_spec, llong a_llong, char a_numref, char r_out [
          return RC_ACK;
       }
       sprintf (r_out, "%*.*s", x_size, x_size, t);
-      yparse_out__addref  (a_numref, r_out);
-      DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
-      return RC_POSITIVE;
+   }
+   /*---(add numref)---------------------*/
+   rc = yparse_out_numref ('n', a_spec, a_refmask, a_numref, r_out);
+   DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
    }
    /*---(debug)--------------------------*/
    DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
@@ -1075,7 +1122,7 @@ yparse_out_integer      (char a_spec, llong a_llong, char a_numref, char r_out [
 }
 
 char
-yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out [LEN_TITLE])
+yparse_out_float        (char a_spec, double a_double, char a_refmask, char a_numref, char r_out [LEN_TITLE])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1120,7 +1167,6 @@ yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out
    case  'u' : case  'x' : case  'k' :
       DEBUG_YPARSE   yLOG_note    ("small, non-comma float type");
       sprintf (r_out, x_format, (float) a_double);
-      yparse_out__addref  (a_numref, r_out);
       break;
    case  'n' : case  'f' : case  'd' : case  't' :
       DEBUG_YPARSE   yLOG_note    ("comma-float/technical type");
@@ -1139,7 +1185,6 @@ yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out
       DEBUG_YPARSE   yLOG_info    ("t"         , t);
       DEBUG_YPARSE   yLOG_value   ("x_size"    , x_size);
       sprintf (r_out, "%*.*s", x_size, x_size, t);
-      yparse_out__addref  (a_numref, r_out);
       break;
    case  'e' : case  'm' : case  'b' :
       DEBUG_YPARSE   yLOG_note    ("exponent type");
@@ -1159,6 +1204,13 @@ yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out
       if (r_out [0] == '+')  r_out [0] = ' ';
       break;
    }
+   /*---(add numref)---------------------*/
+   rc = yparse_out_numref ('f', a_spec, a_refmask, a_numref, r_out);
+   DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    /*---(debug)--------------------------*/
    DEBUG_YPARSE   yLOG_info    ("formatted" , r_out);
    /*---(complete)-----------------------*/
@@ -1167,7 +1219,7 @@ yparse_out_float        (char a_spec, double a_double, char a_numref, char r_out
 }
 
 char
-yparse_out_string       (char a_spec, char a_string [LEN_RECD], char a_numref, char r_out [LEN_RECD])
+yparse_out_string       (char a_spec, char a_string [LEN_RECD], char a_refmask, char a_numref, char r_out [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -1230,6 +1282,13 @@ yparse_out_string       (char a_spec, char a_string [LEN_RECD], char a_numref, c
       DEBUG_YPARSE   yLOG_info    ("truncated" , r_out);
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, RC_WARNING);
       return RC_WARNING;
+   }
+   /*---(add numref)---------------------*/
+   rc = yparse_out_numref ('s', a_spec, a_refmask, a_numref, r_out);
+   DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
    }
    /*---(complete)-----------------------*/
    DEBUG_YPARSE  yLOG_exit    (__FUNCTION__);

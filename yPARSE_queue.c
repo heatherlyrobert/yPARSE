@@ -442,7 +442,7 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
          DEBUG_YPARSE   yLOG_note    ("using existing verb and speclist");
       } else {
          DEBUG_YPARSE   yLOG_note    ("using existing verb BUT NEW speclist");
-         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
+         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, NULL, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
          DEBUG_YPARSE   yLOG_value   ("max"       , rc);
          if (rc >= 0) {
             ystrlcpy (x_speclist, a_speclist, LEN_TITLE);

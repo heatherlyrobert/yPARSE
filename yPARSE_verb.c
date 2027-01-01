@@ -54,6 +54,7 @@ struct cVERBS {
    char        ve_source   [LEN_LABEL];     /* program requesting (tracing)   */
    char        ve_verb     [LEN_LABEL];     /* verb name as used in files     */
    char        ve_specs    [LEN_TITLE];     /* field specifications           */
+   char        ve_refmask  [LEN_TITLE];     /* where numrefs are allowed      */
    char        ve_mode;                     /* one char yvikeys mode id       */
    char        ve_mask;                     /* field for reload/change        */
    /*---(handlers)----------*/
@@ -131,6 +132,7 @@ yparse_verb__wipe       (char n)
    ystrlcpy (S_verbs [n].ve_source , "", LEN_LABEL);
    ystrlcpy (S_verbs [n].ve_verb   , "", LEN_LABEL);
    ystrlcpy (S_verbs [n].ve_specs  , "", LEN_TITLE);
+   ystrlcpy (S_verbs [n].ve_refmask, "", LEN_TITLE);
    S_verbs [n].ve_mode    =  '´';
    S_verbs [n].ve_mask    =   -1;
    /*---(handlers)----------*/
@@ -216,7 +218,7 @@ char yparse_verb_wrap        (void) { return yparse_verb__purge (); }
 static void      o___HANDLER_________________o (void) {;};
 
 char
-yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC])
+yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_refmask [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -227,8 +229,10 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    char        x_new       =  '-';
    char        x_source    [LEN_LABEL] = "";
    char        x_speclist  [LEN_TITLE] = "";
+   char        x_numrefs   [LEN_TITLE] = "";
    char        x_labels    [LEN_FULL]  = "";
-   int         l           =    0;
+   int         ls, ln;
+   int         i           =   0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(quick-stop)---------------------*/
@@ -306,11 +310,25 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
       /*---(done)------------------------*/
    }
    DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   /*---(numrefs fixing)-----------------*/
+   DEBUG_YPARSE   yLOG_point   ("a_refmask" , a_refmask);
+   if (strcmp (S_verbs [n].ve_refmask, "") == 0 || a_refmask != NULL) {
+      ls = strlen (x_speclist);
+      sprintf (x_numrefs, "%*.*s", ls, ls, YSTR_DASH);
+      DEBUG_YPARSE   yLOG_info    ("x_numrefs" , x_numrefs);
+   }
+   if (a_refmask != NULL) {
+      DEBUG_YPARSE   yLOG_info    ("a_refmask" , a_refmask);
+      ln = strlen (a_refmask);
+      if (ln > ls)  ln = ls;
+      for (i = 0; i < ln; ++i)  x_numrefs [i] = a_refmask [i];
+   }
+   DEBUG_YPARSE   yLOG_info    ("x_numrefs" , x_numrefs);
    /*---(labels defense)-----------------*/
    DEBUG_YPARSE   yLOG_point   ("a_labels"  , a_labels);
    --rce;  if (x_new == 'y' || a_labels != NULL) {
       /*---(null/empty)------------------*/
-      if (a_labels == NULL || a_labels [0] == '\0')  ystrlcpy (x_labels, "", LEN_TITLE);
+      if (a_labels == NULL || a_labels [0] == '\0')  ystrlcpy (x_labels, ""      , LEN_FULL);
       else                                           ystrlcpy (x_labels, a_labels, LEN_FULL);
       DEBUG_YPARSE   yLOG_info    ("x_labels"  , x_labels);
       /*---(legal)-----------------------*/
@@ -328,8 +346,9 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
    /*---(debugging/tracing)--------------*/
    if (strcmp (x_source  , "") != 0)  ystrlcpy (S_verbs [n].ve_source, x_source  , LEN_LABEL);
    /*---(copy manditory)-----------------*/
-   if (x_new == 'y')                  ystrlcpy (S_verbs [n].ve_verb  , a_verb    , LEN_LABEL);
-   if (strcmp (x_speclist, "") != 0)  ystrlcpy (S_verbs [n].ve_specs , x_speclist, LEN_TITLE);
+   if (x_new == 'y')                  ystrlcpy (S_verbs [n].ve_verb   , a_verb    , LEN_LABEL);
+   if (strcmp (x_speclist, "") != 0)  ystrlcpy (S_verbs [n].ve_specs  , x_speclist, LEN_TITLE);
+   if (strcmp (x_numrefs , "") != 0)  ystrlcpy (S_verbs [n].ve_refmask, x_numrefs , LEN_TITLE);
    /*---(copy optional)------------------*/
    if (a_mode   != 0   )  S_verbs [n].ve_mode    = a_mode;
    if (a_seq    >  0.0 )  S_verbs [n].ve_seq     = a_seq;
@@ -349,19 +368,19 @@ yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], cha
 char
 yPARSE_handler_plus     (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer, float a_seq, char a_labels [LEN_RECD])
 {
-   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, NULL, '´', -1, a_reader, a_writer, a_seq, NULL, a_labels, NULL);
 }
 
 char
 yPARSE_handler_small    (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], void *a_reader, void *a_writer)
 {
-   return yPARSE_handler_max (a_source, a_verb, a_speclist, '´', -1, a_reader, a_writer, 0.0, NULL, NULL, NULL);
+   return yPARSE_handler_max (a_source, a_verb, a_speclist, NULL, '´', -1, a_reader, a_writer, 0.0, NULL, NULL, NULL);
 }
 
 char
 yparse_handler_temp     (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE])
 {
-   return yPARSE_handler_max ("(TEMP)", a_verb, a_speclist, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
+   return yPARSE_handler_max ("(TEMP)", a_verb, a_speclist, NULL, '´', -1, NULL, NULL, 0.0, NULL, NULL, NULL);
 }
 
 char
@@ -748,6 +767,7 @@ yparse_verb__entry      (char n)
    char        x_source    [LEN_LABEL] = "";
    char        x_verb      [LEN_LABEL] = "";
    char        x_specs     [LEN_TITLE] = "";
+   char        x_refmsk    [LEN_TITLE] = "";
    char        x_mark      [LEN_SHORT] = "";
    char        x_reader    [LEN_TERSE] = "···";
    char        x_writer    [LEN_TERSE] = "···";
@@ -768,16 +788,17 @@ yparse_verb__entry      (char n)
    if (n >= S_nverb)    return "(n/a)";
    if (n >= MAX_VERBS)  return "(overflow)";
    /*---(helpers)------------------------*/
-   if (n == -2)   return "nu  source------  verb--------  speclist------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------  description-------------------  READ- asked avail -pass -skip -fail -boom -refs  WRITE asked avail -pass -skip -fail -boom -refs  Ï";
-   if (n == -1)   return "·-  ´···········  ´···········  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································  ´·····························  ····- ····- ····- ····- ····- ····- ····- ····-  ····- ····- ····- ····- ····- ····- ····- ····-  Ï";
+   if (n == -2)   return "nu  source------  verb--------  speclist------------  refmask-------------  M  mk  rdr  wtr  seq  D  flags-------  labels--------------------------------------------  description-------------------  READ- asked avail -pass -skip -fail -boom -refs  WRITE asked avail -pass -skip -fail -boom -refs  Ï";
+   if (n == -1)   return "·-  ´···········  ´···········  ´···················  ´···················  ´  ·-  ´··  ´··  ··-  ´  ´···········  ´·················································  ´·····························  ····- ····- ····- ····- ····- ····- ····- ····-  ····- ····- ····- ····- ····- ····- ····- ····-  Ï";
    /*---(write master)-------------------*/
    ystrlcpy (x_num   , yconv_4direct     ( 0, n                     ,  2, '†', 'i', '0', '?', '.', '?', '0'), LEN_SHORT);
    ystrlcpy (x_source, yconv_pad_direct  (S_verbs [n].ve_source , 12, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_verb  , yconv_pad_direct  (S_verbs [n].ve_verb   , 12, '‡', '.', '*'), LEN_LABEL);
    ystrlcpy (x_specs , yconv_pad_direct  (S_verbs [n].ve_specs  , 20, '‡', '.', '*'), LEN_TITLE);
+   ystrlcpy (x_refmsk, yconv_pad_direct  (S_verbs [n].ve_refmask, 20, '‡', '.', '*'), LEN_TITLE);
    ystrlcpy (x_mark  , yconv_4direct     ( 0, S_verbs [n].ve_mask   ,  2, '†', 'i', '0', '?', '.', 'n', '0'), LEN_SHORT);
-   sprintf (x_temp, "%-2.2s  %-12.12s  %-12.12s  %-20.20s  %c  %-2.2s  ",
-         x_num, x_source,x_verb, x_specs, S_verbs [n].ve_mode, x_mark);
+   sprintf (x_temp, "%-2.2s  %-12.12s  %-12.12s  %-20.20s  %-20.20s  %c  %-2.2s  ",
+         x_num, x_source,x_verb, x_specs, x_refmsk, S_verbs [n].ve_mode, x_mark);
    ystrlcpy (yparse_print, x_temp, LEN_HALF);
    /*---(write chars)--------------------*/
    if (S_verbs [n].ve_reader != NULL)  strcpy (x_reader, "SET");
