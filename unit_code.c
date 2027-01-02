@@ -280,14 +280,14 @@ yparse_spec_by_ucursor  (char a_dir)
 char*
 yparse_verb_by_uname    (char a_verb [LEN_LABEL])
 {
-   yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
    return yparse_print;
 }
 
 char*
 yparse_verb_by_ucursor  (char a_dir)
 {
-   yparse_verb__search  (NULL, a_dir, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_verb__search  (NULL, a_dir, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
    return yparse_print;
 }
 

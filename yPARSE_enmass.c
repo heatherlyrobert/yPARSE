@@ -91,7 +91,7 @@ yPARSE_read_all         (void)
          continue;
       }
       DEBUG_YPARSE  yLOG_info    ("verb"      , x_verb);
-      rc = yparse_verb_by_name   (x_verb, NULL, NULL, NULL, &x_voidr, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+      rc = yparse_verb_by_name   (x_verb, NULL, NULL, NULL, NULL, &x_voidr, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
       DEBUG_YPARSE  yLOG_point   ("reader"    , x_voidr);
       if (x_voidr == NULL) {
          DEBUG_YPARSE   yLOG_note    ("reader not assigned");
@@ -144,13 +144,13 @@ yPARSE_write_all        (void)
    while (1) {
       /*---(find next)-------------------*/
       x_lowest = 999999.0;
-      rc = yparse_verb_by_cursor (YDLST_HEAD, x_verb, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
+      rc = yparse_verb_by_cursor (YDLST_HEAD, x_verb, NULL, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
       strcpy (x_run, "");
       while (rc >= 0) {
          if      (x_done == 'y')      ;
          else if (x_seq >=  x_lowest) ;
          else    { x_lowest = x_seq;  ystrlcpy (x_run , x_verb, LEN_LABEL); }
-         rc = yparse_verb_by_cursor (YDLST_NEXT, x_verb, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
+         rc = yparse_verb_by_cursor (YDLST_NEXT, x_verb, NULL, NULL, NULL, NULL, &x_voidw, x_writer, &x_seq, x_done, NULL, NULL, NULL, NULL);
       }
       if (x_lowest > 999.0)         break;
       if (strcmp (x_run, "") == 0)  break;

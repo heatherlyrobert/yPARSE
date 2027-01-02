@@ -434,7 +434,7 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
    DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
    /*---(search for handler)-------------*/
-   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
    /*---(check existing handler)---------*/
    --rce;  if (rc >= 0)  {
@@ -531,7 +531,7 @@ yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
    /*---(find verb)----------------------*/
-   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
+   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("n"         , n);
    --rce;  if (n < 0) {
       a_queue->qu_good = 'n';
@@ -602,7 +602,7 @@ yparse_queue_deverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
       return rce;
    }
    /*---(find verb)----------------------*/
-   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
+   n = yparse_verb_by_name (a_verb, x_spec, NULL, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("n"         , n);
    --rce;  if (n < 0) {
       a_queue->qu_good = 'n';

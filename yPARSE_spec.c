@@ -628,11 +628,11 @@ yparse_in_numref        (char a_cat, char a_spec, char a_refmask, char b_field [
    --rce;  if (a_cat     == 0)              return rce;
    --rce;  if (a_spec    == 0)              return rce;
    --rce;  if (a_refmask == 0)              return rce;
-   --rce;  if (b_out     == NULL)           return rce;
+   --rce;  if (b_field   == NULL)           return rce;
    /*---(clean-up)----------------------*/
    if (strchr ("-·² ", a_refmask) != NULL)  return 0;
    /*---(quick-out)---------------------*/
-   if (b_out [0] == '\0')                   return 0;
+   if (b_field [0] == '\0')                 return 0;
    --rce;  if (myPARSE.my_numrefs [0] == '\0') {
       if (a_refmask != '-')  return rce;
       return 0;
@@ -651,7 +651,8 @@ yparse_in_numref        (char a_cat, char a_spec, char a_refmask, char b_field [
    x_ch  = b_field [l - 1];
    /*---(check that legal)---------------*/
    p = strchr (myPARSE.my_numrefs, x_ch);
-   if (p == NULL)    return 0;
+   if (p    == NULL)  return 0;
+   if (x_ch == 'á')   x_ch = '-';
    /*---(save-back)----------------------*/
    if (r_ref  != NULL)  *r_ref = x_ch;
    /*---(update field)-------------------*/
@@ -745,6 +746,10 @@ yparse_in_integer       (char a_spec, char a_field [LEN_TITLE], char a_refmask, 
    }
    /*---(convert)------------------------*/
    --rce;  if (x_save == 'c') {
+      if (l != 1) {
+         DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
       x_val  = (uchar) x_field [0];
    } else {
       rc = yconv_2float (x_field, NULL, &v);
@@ -893,6 +898,7 @@ yparse_in_string        (char a_spec, char a_field [LEN_RECD], char a_refmask, v
    double      x_val       =  0.0;
    char       *x_str       = r_string;
    char       *p           = NULL;
+   char        x_ref       =  '-';
    /*---(header)-------------------------*/
    DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
    /*---(default)-----------------------*/
@@ -983,16 +989,6 @@ yparse_in_string        (char a_spec, char a_field [LEN_RECD], char a_refmask, v
 /*===----                     output handling                          ----===*/
 /*====================------------------------------------====================*/
 static void      o___OUTPUT__________________o (void) {;};
-
-/*> char                                                                              <* 
- *> yparse_spec__out_next    (void)                                                   <* 
- *> {                                                                                 <* 
- *>    char        x_spec      =  '-';                                                <* 
- *>    if (G_qout.qu_iverb <  0       )  return -2;                                   <* 
- *>    if (G_qout.qu_count <  0       )  return -3;                                   <* 
- *>    if (G_qout.qu_count >= MAX_COLS)  return -4;                                   <* 
- *>    x_spec = S_verbs [G_qout.qu_iverb].ve_specs [G_qout.qu_count - 1];             <* 
- *> }                                                                                 <*/
 
 char
 yparse_out_numref       (char a_cat, char a_spec, char a_refmask, char a_numref, char b_out [LEN_TITLE])
