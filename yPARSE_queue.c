@@ -411,17 +411,20 @@ yparse_queue_close      (tQUEUE *a_queue)
 static void      o___VARIADIC________________o (void) {;};
 
 char
-yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE], char *r_temp)
+yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char r_speclist [LEN_TITLE], char r_refmask [LEN_TITLE], char *r_temp)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
    char        x_speclist  [LEN_TITLE] = "";
+   char        x_refmask   [LEN_TITLE] = "";
    char        x_temp      =  '-';
+   int         i           =    0;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(default)------------------------*/
    if (r_speclist != NULL)  strcpy (r_speclist, "");
+   if (r_refmask  != NULL)  strcpy (r_refmask , "");
    if (r_temp     != NULL)  *r_temp = '-';
    /*---(defense)------------------------*/
    DEBUG_YPARSE   yLOG_point   ("a_verb"    , a_verb);
@@ -434,15 +437,17 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
    DEBUG_YPARSE   yLOG_point   ("a_speclist", a_speclist);
    /*---(search for handler)-------------*/
-   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   rc = yparse_verb_by_name (a_verb, /*1*/ x_speclist, x_refmask, NULL, /*2*/ NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
+   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   DEBUG_YPARSE   yLOG_info    ("x_refmask" , x_refmask);
    /*---(check existing handler)---------*/
    --rce;  if (rc >= 0)  {
       if (a_speclist == NULL) {
          DEBUG_YPARSE   yLOG_note    ("using existing verb and speclist");
       } else {
          DEBUG_YPARSE   yLOG_note    ("using existing verb BUT NEW speclist");
-         rc = yPARSE_handler_max (NULL, a_verb, a_speclist, NULL, 0, -2, NULL, NULL, 0.0, NULL, NULL, NULL);
+         rc = yPARSE_handler_max (NULL, /*1*/ a_verb, a_speclist, NULL, /*2*/  -2, NULL, NULL, 0.0, /*3*/ NULL, NULL);
          DEBUG_YPARSE   yLOG_value   ("max"       , rc);
          if (rc >= 0) {
             ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
@@ -461,7 +466,15 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
       rc = yparse_handler_temp (a_verb, a_speclist);
       DEBUG_YPARSE   yLOG_value   ("temp"      , rc);
       if (rc >= 0) {
-         ystrlcpy (x_speclist, a_speclist, LEN_TITLE);
+         rc = yparse_verb_by_name (a_verb, /*1*/ x_speclist, x_refmask, NULL, /*2*/ NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, NULL);
+         DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
+         if (rc < 0) {
+            YPARSE_NOISY  yURG_err     ('f', "%s can not locate new temp verb å%sæ", a_label, a_verb);
+            if (x_temp == 'y')   yparse_handler_remove (a_verb);
+            rc = yparse_queue_purge   (a_queue);
+            DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
+            return rce;
+         }
       } else {
          YPARSE_NOISY  yURG_err     ('f', "%s can not create temp verb å%sæ", a_label, a_verb);
          if (x_temp == 'y')   yparse_handler_remove (a_verb);
@@ -470,6 +483,8 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
          return rce;
       }
    }
+   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   DEBUG_YPARSE   yLOG_info    ("x_refmask" , x_refmask);
    /*---(handle trouble)-----------------*/
    DEBUG_YPARSE   yLOG_value   ("handler"   , rc);
    DEBUG_YPARSE   yLOG_char    ("x_temp"    , x_temp);
@@ -490,6 +505,7 @@ yparse_queue_beg        (tQUEUE *a_queue, char a_label [LEN_TERSE], char a_verb 
    }
    /*---(save-back)----------------------*/
    if (r_speclist != NULL)  ystrlcpy (r_speclist, x_speclist, LEN_TITLE);
+   if (r_refmask  != NULL)  ystrlcpy (r_refmask , x_refmask , LEN_TITLE);
    if (r_temp     != NULL)  *r_temp = x_temp;
    /*---(complete)-----------------------*/
    DEBUG_YPARSE   yLOG_exit    (__FUNCTION__);
@@ -531,7 +547,7 @@ yparse_queue_enverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
    /*---(find verb)----------------------*/
-   n = yparse_verb__search (a_verb, -1, -1, NULL, x_spec, NULL, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
+   n = yparse_verb__search (a_verb, -1, -1, /*1*/ NULL, x_spec, NULL, NULL, /*2*/ &x_reader, &x_writer, NULL, NULL, /*3*/ NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("n"         , n);
    --rce;  if (n < 0) {
       a_queue->qu_good = 'n';
@@ -602,7 +618,7 @@ yparse_queue_deverb     (tQUEUE *a_queue, char a_verb [LEN_LABEL])
       return rce;
    }
    /*---(find verb)----------------------*/
-   n = yparse_verb_by_name (a_verb, x_spec, NULL, NULL, NULL, &x_reader, &x_writer, NULL, NULL, NULL, NULL, NULL, NULL);
+   n = yparse_verb_by_name (a_verb, /*1*/ x_spec, NULL, NULL, /*2*/ &x_reader, &x_writer, NULL, NULL, /*3*/ NULL, NULL, NULL);
    DEBUG_YPARSE   yLOG_value   ("n"         , n);
    --rce;  if (n < 0) {
       a_queue->qu_good = 'n';

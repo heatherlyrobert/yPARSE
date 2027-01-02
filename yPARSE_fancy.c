@@ -389,7 +389,7 @@ yparse_fancy_begin      (char a_verb [LEN_LABEL])
    }
    DEBUG_YPARSE   yLOG_info    ("a_verb"    , a_verb);
    /*---(get support data)---------------*/
-   rc = yparse_verb_by_name (a_verb, x_speclist, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, x_labels, x_desc, NULL);
+   rc = yparse_verb_by_name (a_verb, /*1*/ x_speclist, NULL, NULL, /*2*/ NULL, NULL, NULL, NULL, /*3*/ x_labels, x_desc, NULL);
    DEBUG_YPARSE   yLOG_value   ("by_name"   , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_note    ("verb not found");

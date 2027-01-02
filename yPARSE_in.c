@@ -223,7 +223,7 @@ yPARSE_qin_info          (char r_label [LEN_SHORT], char r_loc [LEN_PATH], void 
 static void      o___VARIADIC________________o (void) {;};
 
 char
-yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail)
+yparse_in_variadic      (char a_speclist [LEN_TITLE], char a_refmask [LEN_TITLE], va_list a_vlist, char r_numrefs [LEN_TITLE], char *r_asked, char *r_avail, char *r_pass, char *r_skip, char *r_fail)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -259,13 +259,19 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
       return rce;
    }
    DEBUG_YPARSE  yLOG_info    ("a_speclist", a_speclist);
+   DEBUG_YPARSE  yLOG_point   ("a_refmask" , a_refmask);
+   --rce;  if (a_refmask == NULL) {
+      DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_YPARSE  yLOG_info    ("a_refmask" , a_refmask);
    /*---(get asked)----------------------*/
    x_asked = strlen (a_speclist);
    DEBUG_YPARSE  yLOG_value   ("x_asked"   , x_asked);
    if (r_asked != NULL)  *r_asked = x_asked;
    /*---(format numrefs)-----------------*/
    sprintf (x_numrefs, "%*.*s", x_asked, x_asked, "------------------------------");
-   DEBUG_YPARSE  yLOG_value   ("x_numrefs" , x_numrefs);
+   DEBUG_YPARSE  yLOG_info    ("x_numrefs" , x_numrefs);
    /*---(get available)------------------*/
    x_avail = yparse_queue_count (&G_qin);
    DEBUG_YPARSE  yLOG_value   ("x_avail"   , x_avail);
@@ -291,8 +297,10 @@ yparse_in_variadic      (char a_speclist [LEN_TITLE], va_list a_vlist, char r_nu
    --rce;  for (i = 0; i < x_asked; ++i) {
       /*---(get specificition)-----------*/
       DEBUG_YPARSE  yLOG_value   ("LOOP"      , i);
-      x_spec = a_speclist [i];
+      x_spec    = a_speclist [i];
       DEBUG_YPARSE  yLOG_char    ("x_spec"    , x_spec);
+      x_refmask = a_refmask  [i];
+      DEBUG_YPARSE  yLOG_char    ("x_refmask" , x_refmask);
       /*---(get attributes)--------------*/
       x_cat = yparse_spec_cat  (x_spec);
       DEBUG_YPARSE  yLOG_char    ("x_cat"     , x_cat);
@@ -377,17 +385,20 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    char        rc          =    0;
    va_list     x_vlist;
    char        x_speclist  [LEN_TITLE] = "";
+   char        x_refmask   [LEN_TITLE] = "";
    char        x_temp      =  '-';
    char        x_asked, x_avail, x_pass, x_skip, x_fail;
    /*---(header)-------------------------*/
    DEBUG_YPARSE   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
-   rc = yparse_queue_beg (&G_qin, "scanf", a_verb, a_speclist, x_speclist, &x_temp);
+   rc = yparse_queue_beg (&G_qin, "scanf", a_verb, a_speclist, x_speclist, x_refmask, &x_temp);
    DEBUG_YPARSE  yLOG_value   ("beg"       , rc);
    --rce; if (rc < 0) {
       DEBUG_YPARSE  yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
+   DEBUG_YPARSE   yLOG_info    ("x_speclist", x_speclist);
+   DEBUG_YPARSE   yLOG_info    ("x_refmask" , x_refmask);
    /*---(full verb in queue)-------------*/
    rc = yparse_queue_deverb (&G_qin, a_verb);
    DEBUG_YPARSE   yLOG_value   ("deverb"    , rc);
@@ -402,7 +413,7 @@ yPARSE_scanf            (char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], c
    va_start (x_vlist, r_numrefs);
    DEBUG_YPARSE   yLOG_note    ("va_start successful");
    /*---(cycle fields)-------------------*/
-   rc = yparse_in_variadic  (x_speclist, x_vlist, r_numrefs, &x_asked, &x_avail, &x_pass, &x_skip, &x_fail);
+   rc = yparse_in_variadic  (x_speclist, x_refmask, x_vlist, r_numrefs, &x_asked, &x_avail, &x_pass, &x_skip, &x_fail);
    DEBUG_YPARSE   yLOG_value   ("variadic"  , rc);
    yparse_verb_stats (a_verb, 'r', x_asked, x_avail, x_pass, x_skip, x_fail, r_numrefs);
    --rce;  if (rc < 0)  {

@@ -225,8 +225,8 @@ yparse_spec_numeric     (char a_spec)
 /*====================------------------------------------====================*/
 static void      o___SEARCH__________________o (void) {;};
 
-char
-yparse_spec__search     (char a_spec, char a_dir, char a_index, char *r_spec, char r_name [LEN_TERSE], char *r_cat, char r_desc [LEN_LABEL], char *r_varg, char *r_save, short *r_size, char *r_sigs, char *r_decs, char r_format [LEN_LABEL], char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_TITLE], char d_entry [LEN_HALF])
+char   /* (18) 34661 */
+yparse_spec__search     (char a_spec, char a_dir, char a_index, /*1*/ char *r_spec, char r_name [LEN_TERSE], char *r_cat, char r_desc [LEN_LABEL], /*2*/ char *r_varg, char *r_save, short *r_size, char *r_sigs, char *r_decs, char r_format [LEN_LABEL], /*3*/ char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_TITLE], /*4*/ char d_entry [LEN_HALF])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -374,10 +374,10 @@ yparse_spec__search     (char a_spec, char a_dir, char a_index, char *r_spec, ch
    return n;
 }
 
-char
-yparse_spec_by_abbr     (char a_spec, char r_name [LEN_TERSE], char *r_cat, char *r_save, short *r_size, char r_format [LEN_LABEL], char *r_ranged, char r_mask [LEN_LABEL], llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax)
+char   /* (12) 1236  */
+yparse_spec_by_abbr     (char a_spec, /*1*/ char r_name [LEN_TERSE], char *r_cat, /*2*/ char *r_save, short *r_size, char r_format [LEN_LABEL], /*3*/ char *r_ranged, llong *r_lmin, llong *r_lmax, double *r_dmin, double *r_dmax, char r_mask [LEN_LABEL])
 {
-   return yparse_spec__search (a_spec, -1, -1, NULL, r_name, r_cat, NULL, NULL, r_save, r_size, NULL, NULL, r_format, r_ranged, r_lmin, r_lmax, r_dmin, r_dmax, r_mask, NULL);
+   return yparse_spec__search (a_spec, -1, -1, /*1*/ NULL, r_name, r_cat, NULL, /*2*/ NULL, r_save, r_size, NULL, NULL, r_format, /*3*/ r_ranged, r_lmin, r_lmax, r_dmin, r_dmax, r_mask, /*4*/ NULL);
 }
 
 int
@@ -386,7 +386,7 @@ yparse_spec_size        (char a_spec)
    char        rce         =  -10;
    char        rc          =    0;
    short       l           =    0;
-   rc = yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, &l  , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   rc = yparse_spec_by_abbr (a_spec, /*1*/ NULL, NULL, /*2*/ NULL, &l  , NULL, /*3*/ NULL, NULL, NULL, NULL, NULL, NULL);
    --rce;  if (rc < 0)  return rce;
    return l;
 }
@@ -397,7 +397,7 @@ yparse_spec_cat         (char a_spec)
    char        rce         =  -10;
    char        rc          =    0;
    char        x_cat       =  '-';
-   rc = yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, &x_cat, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   rc = yparse_spec_by_abbr (a_spec, /*1*/ NULL, &x_cat, /*2*/ NULL, NULL, NULL, /*3*/ NULL, NULL, NULL, NULL, NULL, NULL);
    --rce;  if (rc < 0)  return rce;
    return x_cat;
 }
@@ -405,7 +405,7 @@ yparse_spec_cat         (char a_spec)
 char
 yparse_spec_verify      (char a_spec)
 {
-   return yparse_spec__search (a_spec, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+   return yparse_spec_by_abbr (a_spec, /*1*/ NULL, NULL, /*2*/ NULL, NULL, NULL, /*3*/ NULL, NULL, NULL, NULL, NULL, NULL);
 }
 
 
@@ -496,7 +496,7 @@ yparse_spec__check      (char a_spec, char a_cat, char *r_save, short *r_size, c
    if (r_format != NULL)  strcpy (r_format, "");
    /*---(gather data)--------------------*/
    DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
-   rc = yparse_spec__search  (a_spec, -1, -1, NULL, x_name, &x_cat, NULL, NULL, &x_save, &x_size, NULL, NULL, x_format, NULL, NULL, NULL, NULL, NULL, x_mask, NULL);
+   rc = yparse_spec__search  (a_spec, -1, -1, /*1*/ NULL, x_name, &x_cat, NULL, /*2*/ NULL, &x_save, &x_size, NULL, NULL, x_format, /*3*/ NULL, NULL, NULL, NULL, NULL, x_mask, /*4*/ NULL);
    DEBUG_YPARSE   yLOG_value   ("search"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);
@@ -561,7 +561,7 @@ yparse_spec__range      (char a_spec, llong a_llong, double a_double, char r_out
    DEBUG_YPARSE yLOG_enter   (__FUNCTION__);
    /*---(gather data)--------------------*/
    DEBUG_YPARSE   yLOG_char    ("a_spec"    , a_spec);
-   rc = yparse_spec__search  (a_spec, -1, -1, NULL, NULL, &x_cat, NULL, NULL, NULL, NULL, NULL, NULL, NULL, &x_ranged, &x_lmin, &x_lmax, &x_dmin, &x_dmax, x_mask, NULL);
+   rc = yparse_spec__search  (a_spec, -1, -1, /*1*/ NULL, NULL, &x_cat, NULL, /*2*/ NULL, NULL, NULL, NULL, NULL, NULL, /*3*/ &x_ranged, &x_lmin, &x_lmax, &x_dmin, &x_dmax, x_mask, /*4*/ NULL);
    DEBUG_YPARSE   yLOG_value   ("search"    , rc);
    --rce;  if (rc < 0) {
       DEBUG_YPARSE   yLOG_exitr   (__FUNCTION__, rce);

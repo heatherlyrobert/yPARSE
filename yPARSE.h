@@ -220,7 +220,7 @@ char        yPARSE_sect_end         (int c);
 
 
 char*       yPARSE_verb             (int a_num);
-char        yPARSE_handler_max      (char a_source [LEN_LABEL], char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_refmask [LEN_TITLE], char a_mode, char a_mask, void *a_reader, void *a_writer, float a_seq, char a_flags [LEN_TITLE], char a_labels [LEN_FULL], char a_desc [LEN_DESC]);
+char        yPARSE_handler_max      (char a_source [LEN_LABEL], /*1*/ char a_verb [LEN_LABEL], char a_speclist [LEN_TITLE], char a_refmask [LEN_TITLE], /*2*/ char a_mask, void *a_reader, void *a_writer, float a_seq, /*3*/ char a_labels [LEN_FULL], char a_desc [LEN_DESC]);
 
 char        yPARSE_outclear         (void);
 char*       yPARSE_outrecd          (void);

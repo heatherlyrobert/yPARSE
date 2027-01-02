@@ -241,7 +241,7 @@ yparse_unit_printf      (tQUEUE *a_queue, char a_speclist [LEN_TITLE], ...)
    /*---(create variadic)----------------*/
    va_start (x_vlist, a_speclist);
    /*---(cycle fields)-------------------*/
-   rc = yparse_out_variadic (a_speclist, x_vlist, NULL, NULL, NULL, NULL, NULL, NULL);
+   rc = yparse_out_variadic (a_speclist, NULL, x_vlist, NULL, NULL, NULL, NULL, NULL, NULL);
    --rce;  if (rc < 0)  return rce;
    /*---(destroy variadic)---------------*/
    va_end (x_vlist);
@@ -266,28 +266,28 @@ yparse_queue_by_useq    (tQUEUE *a_queue, char a_seq)
 char*
 yparse_spec_by_uabbr    (char a_spec)
 {
-   yparse_spec__search (a_spec, -1   , -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_spec__search (a_spec, -1, -1, /*1*/ NULL, NULL, NULL, NULL, /*2*/ NULL, NULL, NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, NULL, NULL, NULL, NULL, /*4*/ yparse_print);
    return yparse_print;
 }
 
 char*
 yparse_spec_by_ucursor  (char a_dir)
 {
-   yparse_spec__search (-1    , a_dir, -1     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_spec__search (-1, a_dir, -1, /*1*/ NULL, NULL, NULL, NULL, /*2*/ NULL, NULL, NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, NULL, NULL, NULL, NULL, /*4*/ yparse_print);
    return yparse_print;
 }
 
 char*
 yparse_verb_by_uname    (char a_verb [LEN_LABEL])
 {
-   yparse_verb__search  (a_verb, -1, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_verb_by_name   (a_verb, /*1*/ NULL, NULL, NULL, /*2*/ NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, yparse_print);
    return yparse_print;
 }
 
 char*
 yparse_verb_by_ucursor  (char a_dir)
 {
-   yparse_verb__search  (NULL, a_dir, -1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, yparse_print);
+   yparse_verb_by_cursor (a_dir, /*1*/ NULL, NULL, NULL, NULL, /*2*/ NULL, NULL, NULL, NULL, /*3*/ NULL, NULL, yparse_print);
    return yparse_print;
 }
 
