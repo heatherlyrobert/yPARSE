@@ -1107,6 +1107,7 @@ yparse_out_integer      (char a_spec, llong a_llong, char a_refmask, char a_numr
    rc = yparse_out_numref ('n', a_spec, a_refmask, a_numref, r_out);
    DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
    --rce;  if (rc < 0) {
+      if (r_out   != NULL)  strcpy (r_out, "");
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -1204,6 +1205,7 @@ yparse_out_float        (char a_spec, double a_double, char a_refmask, char a_nu
    rc = yparse_out_numref ('f', a_spec, a_refmask, a_numref, r_out);
    DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
    --rce;  if (rc < 0) {
+      if (r_out   != NULL)  strcpy (r_out, "");
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
@@ -1283,6 +1285,7 @@ yparse_out_string       (char a_spec, char a_string [LEN_RECD], char a_refmask, 
    rc = yparse_out_numref ('s', a_spec, a_refmask, a_numref, r_out);
    DEBUG_YPARSE   yLOG_value   ("numref"    , rc);
    --rce;  if (rc < 0) {
+      if (r_out   != NULL)  strcpy (r_out, "");
       DEBUG_YPARSE yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
