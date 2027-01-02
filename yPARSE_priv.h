@@ -83,8 +83,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "0.--, preparing for prime-time"
 #define     P_VERMINOR  "0.6-, simplify, tighten, and harden"
-#define     P_VERNUM    "0.6j"
-#define     P_VERTXT    "yPARSE_spec round-trip integer conversions with numrefs (unit-tested)"
+#define     P_VERNUM    "0.6k"
+#define     P_VERTXT    "yPARSE_spec round-trip float conversions with numrefs (unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPAL "[grow a set] and build your wings on the way down (r. bradbury)"
